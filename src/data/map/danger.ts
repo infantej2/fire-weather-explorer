@@ -1,0 +1,44 @@
+// Danger statistics for the map's 2026 season: each day's share of the FWI map in each danger
+// class, and the new fire area seen that day by the class of the place it burned.
+// A port of the legacy `fcls` and `dgStats` (legacy/index.html, EN copy lines 5277–5284).
+import { MAP_DAYS } from '../map-calendar.ts'
+import type { FireAreas } from './areas.ts'
+import { fwiAt } from './decode.ts'
+import { FWI_NO_DATA, type FwiGrid } from './types.ts'
+
+/** Danger class of a grid value: 0 Low (under 5) … 4 Extreme (30 and up), −1 no value. */
+export const gridClass = (v: number): number =>
+  v === FWI_NO_DATA ? -1 : v < 5 ? 0 : v < 10 ? 1 : v < 20 ? 2 : v < 30 ? 3 : 4
+
+export interface DangerStats {
+  /** Per day: share of rated cells in each of the 5 classes, or null if no map was published */
+  share: (number[] | null)[]
+  /** Per day: km² newly seen in each class that day (index 5: no rating there) */
+  fresh: number[][]
+}
+
+export function dangerStats(grid: FwiGrid, a: FireAreas): DangerStats {
+  const FNC = grid.meta.nx * grid.meta.ny
+  const v = grid.values
+  const share: (number[] | null)[] = []
+  const fresh: number[][] = []
+  for (let d = 0; d < MAP_DAYS; d++) {
+    const n = [0, 0, 0, 0, 0]
+    let t = 0
+    for (let g = 0; g < FNC; g++) {
+      const c = gridClass(v[d * FNC + g]!)
+      if (c >= 0) {
+        n[c]!++
+        t++
+      }
+    }
+    share.push(t ? n.map((x) => x / t) : null)
+    fresh.push([0, 0, 0, 0, 0, 0])
+  }
+  for (let i = 0; i < a.N; i++) {
+    if (a.FL[i]) continue
+    const c = gridClass(fwiAt(grid, a.F1[i]!, a.X[i]! + 0.5, a.Yc[i]! + 0.5))
+    fresh[a.F1[i]!]![c < 0 ? 5 : c]!++
+  }
+  return { share, fresh }
+}
