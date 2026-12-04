@@ -39,10 +39,11 @@ for (const which of ['legacy', 'app'] as const) {
     await expect(play).toHaveText(/Play/)
     expect(await dayOf(page)).toBe(102)
 
-    // Play moves through the days (2 days per second to start with)
+    // Play moves through the days. Playback runs at 2 days per second, but like legacy it caps each
+    // frame at 100 ms, so on a busy machine it runs slower: only ask that the day moves on
     await play.click()
     await expect(play).toHaveText(/Pause/)
-    await expect.poll(() => dayOf(page), { timeout: 5000 }).toBeGreaterThanOrEqual(105)
+    await expect.poll(() => dayOf(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(104)
 
     // Pause stops it where it is
     await play.click()

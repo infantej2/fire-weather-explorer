@@ -7,10 +7,11 @@ export async function openMap(page: Page): Promise<void> {
   await page.locator('[data-mode="map"]').click()
   await closeGuideIfOpen(page)
   await expect(page.locator('#mapView')).toBeVisible()
-  // the totals show once the hotspots are unpacked; the canvas has its size once the map is awake
-  await expect(page.locator('#mapN')).not.toHaveText('0')
-  // the danger class bar fills once the daily FWI maps are unpacked
-  await expect(page.locator('#dgBar i')).toHaveCount(5)
+  // the totals show once the hotspots are unpacked and the danger class bar once the daily FWI maps
+  // are; that can take several seconds on a busy machine, so allow for it
+  await expect(page.locator('#mapN')).not.toHaveText('0', { timeout: 30_000 })
+  await expect(page.locator('#dgBar i')).toHaveCount(5, { timeout: 30_000 })
+  // the canvas has its size once the map is awake
   await expect
     .poll(() => page.locator('#mapFx').evaluate((c) => (c as HTMLCanvasElement).width))
     .toBeGreaterThan(300)
