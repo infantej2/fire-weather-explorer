@@ -1,0 +1,17 @@
+name: Feature
+description: Suggest a new feature or a change to how something works
+labels: [feature]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help with
+      description: Who it's for and what they're trying to do.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true

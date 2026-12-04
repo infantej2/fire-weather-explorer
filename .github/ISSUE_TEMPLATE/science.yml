@@ -1,0 +1,18 @@
+name: Science or data correction
+description: A number, equation, label or dataset looks wrong
+labels: [science]
+body:
+  - type: textarea
+    id: where
+    attributes:
+      label: Where
+      description: Mode, day, fuel type or dataset, and the value shown.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should be, and the source
+      description: A paper, the cffdrs R package, a CWFIS product, or another reference.
+    validations:
+      required: true
