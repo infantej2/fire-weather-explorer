@@ -7,9 +7,9 @@
 // It runs the English and the French copies of the engine code and fails if their
 // numbers differ, so the fixtures stand for both.
 //
-// Usage: npm run reference:capture   (use Node 24, the version CI runs: other Node versions can
-// differ in the last bits of Math functions, about 1e-13, which the tests tolerate but which
-// would show up as noise in the fixture diff)
+// Usage: npm run reference:capture   (on Linux with Node 24, as CI runs: other Node versions and
+// operating systems can differ in the last bits of some Math functions, up to about 1e-11, which
+// the tests tolerate but which would show up as noise in the fixture diff)
 
 import fs from 'node:fs'
 import path from 'node:path'
