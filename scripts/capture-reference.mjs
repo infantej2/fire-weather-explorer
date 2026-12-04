@@ -88,6 +88,37 @@ function pick(body, wanted, what) {
   return [...found.values()]
 }
 
+// Source text of a top-level `$("<id>").onclick=...` statement.
+function handlerSource(body, id) {
+  for (const st of body) {
+    const t = app.slice(st.start, st.end)
+    if (t.startsWith(`$("${id}").onclick=`)) return t
+  }
+  throw new Error(`handler for #${id} not found`)
+}
+
+// Slice of `text` from the first `from` through the end of the first `through` after it.
+function between(text, from, through) {
+  const a = text.indexOf(from)
+  const b = text.indexOf(through, a)
+  if (a < 0 || b < 0) throw new Error(`slice not found: ${from} ... ${through}`)
+  return text.slice(a, b + through.length)
+}
+
+// The live-weather logic, cut from the legacy click handlers into plain functions.
+function liveFunctions(body) {
+  const find = handlerSource(body, 'liveFind')
+  const load = handlerSource(body, 'liveLoad')
+  const filter = between(find, 'const rs=', 'livePlaces=rs.filter')
+  const filterEnd = find.indexOf(';', find.indexOf('livePlaces=rs.filter')) + 1
+  const loop = between(load, 'const h=j.hourly', 'if(T.length<N)throw new Error("short");')
+  const idLine = between(load, 'const id=', ';')
+  return `
+    function __liveFilter(j) { let livePlaces; ${find.slice(find.indexOf(filter), filterEnd)} return livePlaces; }
+    function __liveDays(j, p, y) { ${loop} ${idLine} return { T, H, W, R, id }; }
+  `
+}
+
 function labBody(body) {
   for (const st of body) {
     if (st.type !== 'VariableDeclaration') continue
@@ -168,10 +199,96 @@ const HARNESS = `
       return values.map((v) => { const x = v === 'NaN' ? NaN : v === 'Infinity' ? Infinity : v; return { fwi: v, dangerClass: CLASSES.indexOf(cls(x)) }; });
     },
     fuels() { return FUELS.map((f) => f[0]); },
+    liveFilter(j) { return __liveFilter(j); },
+    liveDays(j, p, y) { try { return __liveDays(j, p, y); } catch (e) { return { error: e.message }; } },
     brushes(day) { return Object.keys(BRUSH).map((k) => ({ brush: k, input: day, output: BRUSH[k].f({ ...day }) })); },
     data() { return { REAL, NORMALS, MADE_SITE, classes: CLASSES.map((c) => c.max) }; },
   };
 `
+
+// ---- live-weather cases: synthetic Open-Meteo responses (deterministic)
+function lcg(seed) {
+  let x = seed >>> 0
+  return () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296
+}
+function hourly(seed, hours, opts = {}) {
+  const r = lcg(seed)
+  const h = {
+    time: [],
+    temperature_2m: [],
+    relative_humidity_2m: [],
+    wind_speed_10m: [],
+    precipitation: [],
+  }
+  for (let k = 0; k < hours; k++) {
+    h.time.push(k)
+    h.temperature_2m.push(opts.missingAt === k ? null : Math.round((-5 + r() * 40) * 100) / 100)
+    h.relative_humidity_2m.push(Math.round((10 + r() * 90) * 10) / 10)
+    h.wind_speed_10m.push(Math.round(r() * 450) / 10)
+    h.precipitation.push(r() < 0.1 ? null : r() < 0.8 ? 0 : Math.round(r() * 80) / 10)
+  }
+  return { hourly: h }
+}
+const FULL_HOURS = 184 * 24 // Mar 31 to Sep 30
+const LIVE_PLACES = [
+  {
+    id: 5955902,
+    name: 'Fort McMurray',
+    admin1: 'Alberta',
+    latitude: 56.72,
+    longitude: -111.38,
+    elevation: 370,
+    country_code: 'CA',
+  },
+  {
+    id: 6094817,
+    name: 'Ottawa',
+    latitude: 45.41,
+    longitude: -75.7,
+    elevation: 70,
+    country_code: 'CA',
+  },
+  { id: 6185377, name: 'Yellowknife', latitude: 62.45, longitude: -114.37, country_code: 'CA' },
+  {
+    id: 5856195,
+    name: 'Honolulu',
+    latitude: 21.31,
+    longitude: -157.86,
+    elevation: 6,
+    country_code: 'US',
+  },
+  { name: 'Berlin', latitude: 52.52, longitude: 13.41, elevation: 34, country_code: 'DE' },
+]
+const LIVE_CASES = [
+  ...LIVE_PLACES.map((p, i) => ({
+    place: p,
+    year: 2021 + i,
+    response: hourly(100 + i, FULL_HOURS),
+  })),
+  { place: LIVE_PLACES[0], year: 2025, response: hourly(200, FULL_HOURS - 30) }, // short
+  {
+    place: LIVE_PLACES[1],
+    year: 2025,
+    response: hourly(201, FULL_HOURS, { missingAt: 24 * 50 + 17 }),
+  }, // missing
+]
+const GEOCODE_CASES = [
+  {
+    results: [
+      { name: 'Paris', latitude: 48.85, longitude: 2.35, country_code: 'FR' },
+      { name: 'Paris', admin1: 'Ontario', latitude: 43.2, longitude: -80.38, country_code: 'CA' },
+      { name: 'Bad lat', latitude: 95, longitude: 0, country_code: 'CA' },
+      { name: 'No coords', country_code: 'CA' },
+      { latitude: 1, longitude: 1 },
+      null,
+      { name: 'Paris', admin1: 'Texas', latitude: 33.66, longitude: -95.56, country_code: 'US' },
+      { name: 'Parisville', latitude: 'x', longitude: 2 },
+    ],
+  },
+  {},
+  { results: 'nope' },
+  null,
+]
 
 function runCopy(lang) {
   const body = copies[lang]
@@ -180,6 +297,7 @@ function runCopy(lang) {
     'const CF = CFFDRS;',
     ...pick(body, CORE, `${lang} core`),
     ...pick(labBody(body), LAB, `${lang} lab`),
+    liveFunctions(body),
     HARNESS,
   ].join('\n')
   const ctx = vm.createContext({ Math, Date, JSON, Object, Array, Number, String, Infinity, NaN })
@@ -201,8 +319,13 @@ function runCopy(lang) {
     if (fuel === 'O1a' || fuel === 'O1b')
       for (const cur of FBP_CUR) fbp.push(api.fbp(fuel, x, false, 60, { cur }))
   }
+  const live = {
+    places: GEOCODE_CASES.map((j) => ({ response: j, places: api.liveFilter(j) })),
+    seasons: LIVE_CASES.map((c) => ({ ...c, result: api.liveDays(c.response, c.place, c.year) })),
+  }
   return {
     seasons,
+    live,
     fbp,
     brushes: BRUSH_DAYS.flatMap((d) => api.brushes(d)),
     danger: api.danger(DANGER_EDGES),
@@ -227,7 +350,7 @@ const numbersOnly = (x) =>
         ? undefined
         : v,
   )
-for (const part of ['seasons', 'fbp', 'brushes', 'danger']) {
+for (const part of ['seasons', 'fbp', 'brushes', 'danger', 'live']) {
   if (numbersOnly(en[part]) !== numbersOnly(fr[part]))
     throw new Error(`FR and EN copies differ in ${part}`)
 }
@@ -249,6 +372,7 @@ write('seasons.json', { seasons: en.seasons })
 write('fbp.json', { cases: en.fbp })
 write('brushes.json', { cases: en.brushes })
 write('danger.json', { cases: en.danger })
+write('live.json', en.live)
 write('inputs.json', {
   real: en.data.REAL,
   normals: en.data.NORMALS,

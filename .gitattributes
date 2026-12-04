@@ -6,3 +6,6 @@ legacy/** -text linguist-vendored
 
 # Generated reference fixtures
 src/engine/__fixtures__/** linguist-generated
+src/data/**/*.json linguist-generated
+src/data/**/*.bin binary linguist-generated
+src/i18n/seasons.*.json linguist-generated

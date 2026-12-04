@@ -27,7 +27,9 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run test
+      - run: npm run data:check
       - run: npm run build
+      - run: npm run bundle:check
 
   cffdrs:
     name: cffdrs_ts test suite (pinned commit)
@@ -45,7 +47,7 @@ jobs:
           repository: cffdrs/cffdrs_ts
           ref: ${{ steps.pin.outputs.sha }}
           path: cffdrs_ts
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - name: Run upstream tests
