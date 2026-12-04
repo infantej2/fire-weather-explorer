@@ -17,7 +17,7 @@ jobs:
     name: Typecheck, lint, format, test, build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -33,14 +33,14 @@ jobs:
     name: cffdrs_ts test suite (pinned commit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Read the pinned commit from package-lock.json
         id: pin
         run: |
           sha=$(node -p "require('./package-lock.json').packages['node_modules/cffdrs'].resolved.split('#')[1]")
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "cffdrs_ts pinned at $sha"
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           repository: cffdrs/cffdrs_ts
           ref: ${{ steps.pin.outputs.sha }}
@@ -60,7 +60,7 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: 24
