@@ -371,7 +371,7 @@ export const en = {
 
 /** The shape every language must match: same keys, same function signatures. */
 export type Strings = typeof en extends infer T ? Widen<T> : never
-type Widen<T> = T extends string
+export type Widen<T> = T extends string
   ? string
   : T extends number
     ? number
