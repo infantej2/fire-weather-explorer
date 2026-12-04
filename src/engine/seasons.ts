@@ -1,6 +1,6 @@
 import { SEASON_DAYS } from './calendar.ts'
 import { clamp, gauss, rng, round1 } from './random.ts'
-import type { DayWeather } from './types.ts'
+import type { DayWeather, Site } from './types.ts'
 
 // ---- invented seasons
 
@@ -124,4 +124,48 @@ export interface RealSeasonColumns {
 /** Turns column arrays into one weather object per day. */
 export function realSeason(cols: RealSeasonColumns): DayWeather[] {
   return cols.T.map((T, i) => ({ T, H: cols.H[i]!, W: cols.W[i]!, R: cols.R[i]! }))
+}
+
+// ---- choosing a season
+
+/** Where a season's weather comes from. */
+export type SeasonSource =
+  | { kind: 'real'; id: string }
+  | { kind: 'made'; id: MadeSeason }
+  | { kind: 'typical'; id: string; seed: number }
+
+/** Bundled data the season sources draw on (moves to src/data in chunk 4). */
+export interface SeasonData {
+  real: Readonly<Record<string, RealSeasonColumns & Site & { year: number }>>
+  normals: Readonly<Record<string, Normals & Site>>
+  madeSite: Site
+}
+
+export interface Season {
+  days: DayWeather[]
+  /** Calendar year the season runs in: the real year, or 2026 for invented and typical seasons */
+  year: number
+  site: Site
+}
+
+/** Default year for invented and typical seasons. */
+export const DEFAULT_YEAR = 2026
+
+/** Builds a season from its source. Pure version of the legacy `seasonFor`. */
+export function seasonFromSource(source: SeasonSource, data: SeasonData): Season {
+  if (source.kind === 'real') {
+    const d = data.real[source.id]
+    if (!d) throw new Error(`Unknown real season: ${source.id}`)
+    return { days: realSeason(d), year: d.year, site: { lat: d.lat, lon: d.lon, elev: d.elev } }
+  }
+  if (source.kind === 'typical') {
+    const d = data.normals[source.id]
+    if (!d) throw new Error(`Unknown typical-season place: ${source.id}`)
+    return {
+      days: typicalSeason(d, source.seed),
+      year: DEFAULT_YEAR,
+      site: { lat: d.lat, lon: d.lon, elev: d.elev },
+    }
+  }
+  return { days: madeSeason(source.id), year: DEFAULT_YEAR, site: { ...data.madeSite } }
 }

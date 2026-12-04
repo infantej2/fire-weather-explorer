@@ -9,7 +9,10 @@ export const DANGER_CLASSES = [
 
 export type DangerKey = (typeof DANGER_CLASSES)[number]['key']
 
-/** Index (0 = low ... 4 = extreme) of the danger class for an FWI value. NaN gives -1. */
+/**
+ * Index (0 = low ... 4 = extreme) of the danger class for an FWI value.
+ * Returns -1 for NaN, as the legacy app's lookup found no class: callers must handle it.
+ */
 export function dangerClass(fwi: number): number {
   return DANGER_CLASSES.findIndex((c) => fwi < c.max)
 }

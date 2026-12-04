@@ -13,6 +13,7 @@ import {
   madeSeason,
   realSeason,
   runFbp,
+  seasonFromSource,
   typicalSeason,
   type BrushKey,
   type DayWeather,
@@ -68,6 +69,7 @@ const { seasons } = fixture<{ seasons: SeasonCase[] }>('seasons')
 
 interface FbpCase {
   input: {
+    day: number
     fuel: FuelType
     ffmc: number
     bui: number
@@ -84,6 +86,9 @@ interface FbpCase {
   output: Record<string, number | string>
 }
 const { cases: fbpCases } = fixture<{ cases: FbpCase[] }>('fbp')
+const { cases: dangerCases } = fixture<{ cases: { fwi: number | string; dangerClass: number }[] }>(
+  'danger',
+)
 const { cases: brushCases } = fixture<{
   cases: { brush: BrushKey; input: DayWeather; output: DayWeather }[]
 }>('brushes')
@@ -140,7 +145,7 @@ describe('fixtures', () => {
     for (const id of normals)
       expect(seasons.some((s) => s.source.kind === 'typical' && s.source.id === id)).toBe(true)
     expect([...new Set(fbpCases.map((c) => c.input.fuel))].sort()).toEqual([...FUEL_TYPES].sort())
-    expect(brushCases.map((c) => c.brush).sort()).toEqual(Object.keys(BRUSHES).sort())
+    expect([...new Set(brushCases.map((c) => c.brush))].sort()).toEqual(Object.keys(BRUSHES).sort())
   })
 })
 
@@ -168,17 +173,22 @@ describe('FWI codes match legacy', () => {
 })
 
 describe('FBP matches legacy', () => {
-  it.each(
-    fbpCases.map(
-      (c) =>
-        [
-          `${c.input.fuel} ffmc ${c.input.ffmc} bui ${c.input.bui} ws ${c.input.ws} ${c.input.flat ? 'flat' : `${c.input.ps}% slope`} ${c.input.et} min`,
-          c,
-        ] as const,
-    ),
-  )('%s', (_name, c) => {
+  const fbpLabel = (c: FbpCase) => {
     const i = c.input
-    expect(dayOfYear(2026, 102)).toBe(i.jd)
+    return [
+      i.fuel,
+      `ffmc ${i.ffmc} bui ${i.bui} ws ${i.ws}`,
+      i.flat ? 'flat' : `${i.ps}% slope`,
+      `${i.et} min`,
+      `wind ${i.wd}°`,
+      `day ${i.day}`,
+      `pc ${i.pc} cur ${i.cur}`,
+      `site ${i.site.lat},${i.site.lon}`,
+    ].join(' · ')
+  }
+  it.each(fbpCases.map((c) => [fbpLabel(c), c] as const))('%s', (_name, c) => {
+    const i = c.input
+    expect(dayOfYear(2026, i.day)).toBe(i.jd)
     const out = runFbp({
       fuel: i.fuel,
       ffmc: i.ffmc,
@@ -203,6 +213,29 @@ describe('brushes match legacy', () => {
       c.output as unknown as Record<string, unknown>,
       c.brush,
     )
+  })
+})
+
+describe('season sources match legacy seasonFor', () => {
+  it.each(seasons.map((s) => [label(s.source), s] as const))('%s', (_name, s) => {
+    const season = seasonFromSource(s.source, {
+      real: inputs.real,
+      normals: inputs.normals,
+      madeSite: inputs.madeSite,
+    })
+    expect(season.year).toBe(s.year)
+    expect(season.site).toEqual(s.site)
+    // Compared numerically: JSON stores the legacy -0 values as 0.
+    expect(season.days).toHaveLength(s.days.length)
+    season.days.forEach((d, i) =>
+      expectSameObject(d, s.days[i] as unknown as Record<string, unknown>, `day ${i}`),
+    )
+  })
+})
+
+describe('danger class at the bounds matches legacy', () => {
+  it.each(dangerCases.map((c) => [String(c.fwi), c] as const))('FWI %s', (_name, c) => {
+    expect(dangerClass(decode(c.fwi) as number)).toBe(c.dangerClass)
   })
 })
 

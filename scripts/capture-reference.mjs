@@ -7,7 +7,9 @@
 // It runs the English and the French copies of the engine code and fails if their
 // numbers differ, so the fixtures stand for both.
 //
-// Usage: node scripts/capture-reference.mjs
+// Usage: npm run reference:capture   (use Node 24, the version CI runs: other Node versions can
+// differ in the last bits of Math functions, about 1e-13, which the tests tolerate but which
+// would show up as noise in the fixture diff)
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -105,7 +107,35 @@ const FBP_WEATHER = [
 const FBP_LAB = { pc: 50, cur: 80, ps: 15, wd: 0 } // the lab's default inputs
 const FBP_DAY = 102 // Jul 12 in the 2026 season (the lab reads jd from the selected day)
 const TYPICAL_SEEDS = [1, 2, 3, 4, 5]
-const BRUSH_DAY = { T: 24, H: 40, W: 15, R: 0 }
+// Two days so both sides of each brush's min/max are exercised.
+const BRUSH_DAYS = [
+  { T: 24, H: 40, W: 15, R: 0 },
+  { T: 10, H: 95, W: 5, R: 3 },
+]
+// Values at and around the danger class bounds, plus the odd ones.
+const DANGER_EDGES = [
+  -1,
+  0,
+  4.999999,
+  5,
+  5.000001,
+  9.999999,
+  10,
+  19.999999,
+  20,
+  29.999999,
+  30,
+  1000,
+  'Infinity',
+  'NaN',
+]
+// Extra Fire lab cases that vary the inputs the main grid holds fixed.
+const FBP_EXTRA_WEATHER = { ffmc: 90, bui: 60, ws: 20 }
+const FBP_WIND_DIRS = [-90, 45, 270]
+const FBP_DAYS = [10, 170] // Apr 11 and Sep 18: spring and autumn foliar moisture
+const FBP_PC = [0, 25, 100] // M-1, M-2
+const FBP_CUR = [40, 60, 100] // O-1a, O-1b
+const FBP_REAL_SITE = 'jas2024' // a real site, with a different latitude, longitude and elevation
 
 // Harness appended inside the sandboxed script, so it sees the legacy `let`/`const` bindings.
 const HARNESS = `
@@ -126,10 +156,16 @@ const HARNESS = `
       return { source: s, year: YEAR, site: { ...SITE }, startDay, days: ds,
         codes: codes.map((c) => ({ ...c, dangerClass: CLASSES.indexOf(cls(c.fwi)) })) };
     },
-    fbp(fuel, w, flat, et) {
-      SITE = MADE_SITE; YEAR = 2026; sel = ${FBP_DAY};
+    fbp(fuel, w, flat, et, o = {}) {
+      SITE = o.site ? { lat: REAL[o.site].lat, lon: REAL[o.site].lon, elev: REAL[o.site].elev } : MADE_SITE;
+      YEAR = 2026; sel = o.day ?? ${FBP_DAY};
+      st.pc = o.pc ?? ${FBP_LAB.pc}; st.cur = o.cur ?? ${FBP_LAB.cur}; st.wd = o.wd ?? ${FBP_LAB.wd}; st.ps = ${FBP_LAB.ps};
       ovr.ffmc = w.ffmc; ovr.bui = w.bui; ovr.ws = w.ws;
-      return { input: { fuel, ...w, flat, et, site: { ...SITE }, jd: doy(sel), ...${JSON.stringify(FBP_LAB)} }, output: run(fuel, et, flat) };
+      return { input: { fuel, ...w, flat, et, site: { ...SITE }, day: sel, jd: doy(sel), pc: st.pc, cur: st.cur, ps: st.ps, wd: st.wd },
+        output: run(fuel, et, flat) };
+    },
+    danger(values) {
+      return values.map((v) => { const x = v === 'NaN' ? NaN : v === 'Infinity' ? Infinity : v; return { fwi: v, dangerClass: CLASSES.indexOf(cls(x)) }; });
     },
     fuels() { return FUELS.map((f) => f[0]); },
     brushes(day) { return Object.keys(BRUSH).map((k) => ({ brush: k, input: day, output: BRUSH[k].f({ ...day }) })); },
@@ -155,7 +191,23 @@ function runCopy(lang) {
     for (const w of FBP_WEATHER)
       for (const flat of [true, false])
         for (const et of [60, 120]) fbp.push(api.fbp(fuel, w, flat, et))
-  return { seasons, fbp, brushes: api.brushes(BRUSH_DAY), data: api.data() }
+  const x = FBP_EXTRA_WEATHER
+  for (const fuel of api.fuels()) {
+    for (const wd of FBP_WIND_DIRS) fbp.push(api.fbp(fuel, x, false, 60, { wd }))
+    for (const day of FBP_DAYS) fbp.push(api.fbp(fuel, x, false, 60, { day }))
+    fbp.push(api.fbp(fuel, x, false, 60, { site: FBP_REAL_SITE }))
+    if (fuel === 'M1' || fuel === 'M2')
+      for (const pc of FBP_PC) fbp.push(api.fbp(fuel, x, false, 60, { pc }))
+    if (fuel === 'O1a' || fuel === 'O1b')
+      for (const cur of FBP_CUR) fbp.push(api.fbp(fuel, x, false, 60, { cur }))
+  }
+  return {
+    seasons,
+    fbp,
+    brushes: BRUSH_DAYS.flatMap((d) => api.brushes(d)),
+    danger: api.danger(DANGER_EDGES),
+    data: api.data(),
+  }
 }
 
 const en = runCopy('en')
@@ -164,16 +216,18 @@ const fr = runCopy('fr')
 // ---- 4. FR and EN must agree on every number (display names differ, so compare numbers only)
 const numbersOnly = (x) =>
   JSON.stringify(x, (k, v) =>
-    typeof v === 'string' &&
-    k !== 'kind' &&
-    k !== 'id' &&
-    k !== 'ft' &&
-    k !== 'fuel' &&
-    k !== 'brush'
-      ? undefined
-      : v,
+    typeof v === 'number' && !Number.isFinite(v)
+      ? String(v)
+      : typeof v === 'string' &&
+          k !== 'kind' &&
+          k !== 'id' &&
+          k !== 'ft' &&
+          k !== 'fuel' &&
+          k !== 'brush'
+        ? undefined
+        : v,
   )
-for (const part of ['seasons', 'fbp', 'brushes']) {
+for (const part of ['seasons', 'fbp', 'brushes', 'danger']) {
   if (numbersOnly(en[part]) !== numbersOnly(fr[part]))
     throw new Error(`FR and EN copies differ in ${part}`)
 }
@@ -194,6 +248,7 @@ const write = (name, value) =>
 write('seasons.json', { seasons: en.seasons })
 write('fbp.json', { cases: en.fbp })
 write('brushes.json', { cases: en.brushes })
+write('danger.json', { cases: en.danger })
 write('inputs.json', {
   real: en.data.REAL,
   normals: en.data.NORMALS,
@@ -202,5 +257,5 @@ write('inputs.json', {
 })
 
 console.log(
-  `seasons ${en.seasons.length}, fbp cases ${en.fbp.length}, brushes ${en.brushes.length}; FR and EN agree`,
+  `seasons ${en.seasons.length}, fbp cases ${en.fbp.length}, brushes ${en.brushes.length}, danger ${en.danger.length}; FR and EN agree`,
 )

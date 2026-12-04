@@ -16,6 +16,10 @@ The equations come from [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts) (GPL-3.
 
 ## Parity tests
 
-`engine.test.ts` checks every output against fixtures captured from `legacy/index.html` to 6 decimal places: 24 seasons (5 real, 4 invented, 3 places × 5 seeds), 240 FBP cases (15 fuels × 4 weather cases × flat or 15 % slope × 60 or 120 min) and the 4 brushes.
+`engine.test.ts` checks every output against fixtures captured from `legacy/index.html` to 6 decimal places:
 
-Regenerate the fixtures with `npm run reference:capture`. It runs the legacy code itself in a Node sandbox, checks that the French and English copies agree, and is deterministic. Never edit the fixtures by hand.
+- 24 seasons (5 real, 4 invented, 3 places × 5 seeds): weather, year, site, start day, all six codes and the danger class for every day
+- 342 FBP cases: 15 fuels × 4 weather cases × flat or 15 % slope × 60 or 120 min, plus every fuel at three wind directions, an April and a September day and a real site, and M-1/M-2 at three conifer percentages and O-1a/O-1b at three curing levels
+- the 4 brushes on two contrasting days, and the danger class at and around each class bound
+
+Regenerate the fixtures with `npm run reference:capture`, on Node 24 (the CI version: other Node versions differ in the last bits of some Math functions, about 1e-13). It runs the legacy code itself in a Node sandbox, checks that the French and English copies agree, and is deterministic. Never edit the fixtures by hand.
