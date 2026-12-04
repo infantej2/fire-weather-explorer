@@ -1,0 +1,9 @@
+{
+  "name": "legacy-inventory-tools",
+  "private": true,
+  "type": "module",
+  "description": "Scripts that generate and check docs/legacy-inventory.md",
+  "dependencies": {
+    "acorn": "^8.14.0"
+  }
+}

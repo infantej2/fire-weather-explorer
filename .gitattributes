@@ -1,0 +1,2 @@
+# Keep the frozen legacy app byte-for-byte and out of language stats
+legacy/** -text linguist-vendored
