@@ -3,3 +3,6 @@
 
 # Keep the frozen legacy app byte-for-byte and out of language stats
 legacy/** -text linguist-vendored
+
+# Generated reference fixtures
+src/engine/__fixtures__/** linguist-generated
