@@ -1,6 +1,8 @@
 // Map data loads on demand: nothing here is imported statically by the first screen.
 // Each loader pulls its file with a dynamic import, so Vite puts it in its own chunk.
 import { inflateRaw } from '../inflate.ts'
+import { buildFireAreas, reportedFires, type FireAreas, type ReportedFire } from './areas.ts'
+import { dangerStats, type DangerStats } from './danger.ts'
 import { decodeFwiGrid, decodeHotspots } from './decode.ts'
 import type {
   BaseMap,
@@ -13,6 +15,8 @@ import type {
 
 export * from './types.ts'
 export { fwiAt, fwiCell } from './decode.ts'
+export * from './areas.ts'
+export * from './danger.ts'
 
 /** Fetches a bundled binary asset by URL. Swappable for tests. */
 export type FetchBytes = (url: string) => Promise<Uint8Array>
@@ -45,4 +49,30 @@ export async function loadFwiGrid(get: FetchBytes = fetchBytes): Promise<FwiGrid
     import('./fwi-grid.bin?url').then((m) => m.default),
   ])
   return decodeFwiGrid(meta, await inflateRaw(await get(url)))
+}
+
+/** Everything Fire map draws: the base map, the reported fires and the fire areas built from the hotspots. */
+export interface FireMapData {
+  basemap: BaseMap
+  fires: ReportedFire[]
+  areas: FireAreas
+}
+
+export async function loadFireMap(get: FetchBytes = fetchBytes): Promise<FireMapData> {
+  const [basemap, rf, hs] = await Promise.all([
+    loadBaseMap(),
+    loadReportedFires(),
+    loadHotspots(get),
+  ])
+  const fires = reportedFires(rf)
+  return { basemap, fires, areas: buildFireAreas(hs, fires) }
+}
+
+/** Loads the daily FWI grid (about 2 MB) and counts each day's danger classes for the fire areas. */
+export async function loadMapDanger(
+  areas: FireAreas,
+  get: FetchBytes = fetchBytes,
+): Promise<{ grid: FwiGrid; stats: DangerStats }> {
+  const grid = await loadFwiGrid(get)
+  return { grid, stats: dangerStats(grid, areas) }
 }

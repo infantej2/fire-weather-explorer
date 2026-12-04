@@ -12,6 +12,9 @@ Bundled datasets, their types, decoders and loaders, and network fetches (Open-M
 | `map/hotspots.json` + `.bin` | 2026 satellite hotspots, raw DEFLATE (CWFIS)                                                         | On demand          |
 | `map/fwi-grid.json` + `.bin` | Daily 2026 FWI grid, raw DEFLATE (CWFIS)                                                             | On demand          |
 | `live.ts`                    | Open-Meteo place search and ERA5 season download                                                     | When the user asks |
+| `map/areas.ts`               | Fire areas built from the hotspots: daily totals, pulses, reported-fire matches (legacy `load()`)    | With the map       |
+| `map/danger.ts`              | Each day's share of the FWI map by danger class, and new fire area by class (legacy `dgStats`)       | With the map       |
+| `map-calendar.ts`            | The map's season calendar (2026, Apr 1 to Sep 30), usable from first-load code                       | With the app       |
 
 Display text for the seasons lives in `src/i18n/seasons.{en,fr}.json`.
 
@@ -19,4 +22,5 @@ Display text for the seasons lives in `src/i18n/seasons.{en,fr}.json`.
 
 - Never import `map/` statically from code that loads with the first screen. Use `await import('./map/index.ts')`. `npm run bundle:check` fails if map data reaches the first load.
 - The JSON and `.bin` files are generated from `legacy/index.html` by `npm run data:extract`. Don't edit them by hand. `npm run data:check` (also in CI) fails if they drift from the legacy file. The `.bin` files hold the same bytes the legacy app kept as base64, so decoding gives the same values.
+- `map/areas.test.ts` checks the fire areas and danger statistics against `map/__fixtures__/areas.json`, which `npm run reference:map` captures by running the legacy `fmap` set-up itself. Daily totals are stored as numbers, the per-block arrays as SHA-256 digests.
 - The CWFIS-derived files are pending the rights check (#2) before the repo goes public.

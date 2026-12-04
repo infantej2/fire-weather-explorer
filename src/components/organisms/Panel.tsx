@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
 import { useT } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
 import { tabsFor, type PanelTab } from '../../store/modes.ts'
@@ -9,6 +9,10 @@ import { FireSetupPane } from './FireSetupPane.tsx'
 import { FuelsPane } from './FuelsPane.tsx'
 import { SourcePane } from './SourcePane.tsx'
 import { WeatherPane } from './WeatherPane.tsx'
+
+// the Map tab uses the map data, so it loads on demand with it
+const MapPane = lazy(() => import('./MapPane.tsx'))
+const AboutMapPane = lazy(() => import('./AboutMapPane.tsx'))
 
 const tabKey = (t: PanelTab) =>
   t.startsWith('about-') ? 'about' : (t as Exclude<PanelTab, `about-${string}`>)
@@ -31,6 +35,18 @@ function Pane({ tab }: { tab: PanelTab }) {
       return <FuelsPane />
     case 'about-lab':
       return <AboutLabPane />
+    case 'mapctl':
+      return (
+        <Suspense fallback={null}>
+          <MapPane />
+        </Suspense>
+      )
+    case 'about-map':
+      return (
+        <Suspense fallback={null}>
+          <AboutMapPane />
+        </Suspense>
+      )
     default:
       return (
         <div className="sec">
@@ -40,7 +56,7 @@ function Pane({ tab }: { tab: PanelTab }) {
   }
 }
 
-/** Control panel: tabs for the current mode and the open pane. Season and Fire lab panes are ported; the other modes' arrive with their chunks. */
+/** Control panel: tabs for the current mode and the open pane. Season, Fire lab and Fire map panes are ported; the other modes' arrive with their chunks. */
 export function Panel() {
   const t = useT()
   const { mode, tab, openTab, panelShut, setPanel } = useAppStore()
