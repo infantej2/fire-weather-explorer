@@ -2,12 +2,13 @@
 import { create } from 'zustand'
 import { SEASON_DAYS } from '../engine/index.ts'
 import { FIRST_TAB, MODES, TAB_MODE, type Mode, type PanelTab } from './modes.ts'
+import { createSeasonSlice, type SeasonSlice } from './season.ts'
 import { load, loadFlags, loadLang, save, saveLang } from './storage.ts'
 import { pickLang, readHash, writeHash, type Lang } from './url.ts'
 
 export type Metric = 'fwi' | 'ffmc' | 'dmc' | 'dc' | 'isi' | 'bui'
 
-export interface AppState {
+export interface AppState extends SeasonSlice {
   mode: Mode
   lang: Lang
   /** Selected season day, 0 = April 1 */
@@ -60,16 +61,16 @@ function initial(): Pick<AppState, 'mode' | 'lang' | 'panelShut' | 'dockOpen' | 
   }
 }
 
-export const useAppStore = create<AppState>()((set, get) => ({
+export const useAppStore = create<AppState>()((set, get, api) => ({
   ...initial(),
-  sel: 102,
-  playing: false,
+  // the season slice also sets `sel` (the loaded season's focus day) and `playing`
+  ...createSeasonSlice(set, get, api),
   metric: 'fwi',
   tab: { ...FIRST_TAB },
 
   setMode: (mode) => {
     if (mode === get().mode) return
-    set({ mode, playing: false, guideOpen: firstVisit(mode) })
+    set({ mode, playing: false, brush: null, guideOpen: firstVisit(mode) })
   },
   setGuide: (guideOpen) => set({ guideOpen }),
   setLang: (lang) => {
