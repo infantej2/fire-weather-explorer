@@ -1,0 +1,53 @@
+import { useT } from '../../i18n/index.ts'
+import { useAppStore, type Metric } from '../../store/app.ts'
+
+const METRICS: Metric[] = ['fwi', 'ffmc', 'dmc', 'dc', 'isi', 'bui']
+
+/** Season timeline dock. The chart and weather strip are drawn in chunk 6. */
+export function Dock() {
+  const t = useT()
+  const { metric, setMetric, dockOpen, setDock } = useAppStore()
+  return (
+    <section className="dock box tl" aria-label={t.dock.label}>
+      <div className="dockbar">
+        <span className="lbl">{t.dock.heading}</span>
+        <div className="row" role="group" aria-label={t.dock.chartShows}>
+          {METRICS.map((m) => (
+            <button
+              key={m}
+              className="btn sm"
+              data-metric={m}
+              aria-pressed={metric === m}
+              onClick={() => setMetric(m)}
+            >
+              {t.dock.metrics[m]}
+            </button>
+          ))}
+        </div>
+        <span className="spacer" />
+        <div className="legend">
+          <span>
+            <i />
+            {t.dock.legendSeason}
+          </span>
+          <span>
+            <i className="gh" />
+            {t.dock.legendGhost}
+          </span>
+        </div>
+        <button
+          className="dtoggle"
+          id="dToggle"
+          aria-expanded={dockOpen}
+          title={dockOpen ? t.dock.hide : t.dock.show}
+          onClick={() => setDock(!dockOpen)}
+        >
+          <span aria-hidden="true">▾</span>
+          <span className="dt"> {t.dock.toggle}</span>
+        </button>
+      </div>
+      <svg id="chart" tabIndex={0} role="img" />
+      <svg id="strip" tabIndex={0} role="img" />
+    </section>
+  )
+}

@@ -1,0 +1,193 @@
+{
+  "heading": "Mode d’emploi",
+  "close": "Fermer",
+  "ok": "Compris",
+  "foot": {
+    "lead": "Ce guide s’ouvre seul la première fois que vous visitez chaque mode. Rouvrez-le à tout moment avec ",
+    "bold": "? Mode d’emploi",
+    "tail": "."
+  },
+  "modes": {
+    "season": {
+      "title": "Saison : voir une saison des feux se dérouler",
+      "intro": [
+        "Ce mode est un accéléré du 1er avril au 30 septembre. La météo de chaque jour met à jour trois indices d’humidité du combustible, qui alimentent à leur tour les indices de danger d’incendie. L’image montre le parterre forestier le jour choisi."
+      ],
+      "steps": [
+        {
+          "lead": "Choisissez une saison",
+          "text": "dans l’onglet Saisons : inventée, météo typique d’un endroit ou vraie saison passée. L’étiquette en haut à gauche indique toujours laquelle est chargée."
+        },
+        {
+          "lead": "Passez d’un jour à l’autre",
+          "text": "avec Défiler ou ◀ ▶, ou cliquez sur la ligne du temps sous l’image pour aller à un jour. Chaque jour est évalué selon sa propre météo : l’image montre donc chaque jour un nouveau feu « s’il démarrait aujourd’hui ». Il monte et descend avec la météo au lieu de grandir. Pour voir de vrais feux grandir et s’éteindre, utilisez Carte des feux."
+        },
+        {
+          "lead": "Observez le feu.",
+          "text": "Les flammes montrent l’intensité qu’aurait un feu allumé ce jour-là, à l’échelle de l’indice Forêt-Météo (IFM). Les jours bas, il rampe au sol. Les jours élevés, il devient un large feu de surface. Les jours très élevés, des arbres s’embrasent, et les jours extrêmes, le feu passe aux cimes sous une haute colonne de fumée. C’est une illustration de la cote de danger, pas l’image d’un vrai feu. Pour les vraies saisons, une ligne orange pointillée sur la ligne du temps marque le début du vrai feu."
+        },
+        {
+          "lead": "Lisez le parterre forestier.",
+          "text": "La couche du dessus (litière, ICL), la couche du milieu (humus, IH) et la couche profonde (IS) mettent environ 16 heures, 15 jours et 52 jours à réagir à un changement de météo. Un sol plus foncé est plus humide."
+        },
+        {
+          "lead": "Modifiez la météo",
+          "text": "dans l’onglet Modifier, un jour à la fois, ou avec un pinceau sur plusieurs jours. Tous les jours suivants sont recalculés, et une ligne pointillée montre la saison d’avant votre changement."
+        },
+        {
+          "lead": "Indices",
+          "text": "explique chaque valeur du jour choisi, avec les mots de RNCan."
+        }
+      ],
+      "notes": [
+        "Les indices démarrent le lendemain de trois jours de suite à 12 °C ou plus, à partir des valeurs de départ habituelles : ICL 85, IH 6 et IS 15. La couverture de neige n’est pas prise en compte."
+      ],
+      "goto": {
+        "tab": "source",
+        "label": "Choisir une saison →"
+      }
+    },
+    "lab": {
+      "title": "Labo du feu : un feu, un jour",
+      "intro": [
+        "Ce mode est un essai d’une seule journée. Il allume un feu en un point et montre ce que la Méthode de prévision du comportement des incendies (PCI) prévoit pendant la durée choisie."
+      ],
+      "steps": [
+        {
+          "lead": "Choisissez le type de combustible et la pente",
+          "text": "dans l’onglet Réglage du feu, ainsi que la direction du vent."
+        },
+        {
+          "lead": "La météo vient du jour choisi dans la saison.",
+          "text": "Utilisez ◀ ▶ en haut pour choisir ce jour. Il n’y a pas de défilement de la saison ici, car chaque jour allumerait un tout nouveau feu. La vitesse du vent, l’ICL et l’ICD indiquent de quel jour ils viennent. Déplacez un curseur pour essayer votre propre valeur; « Reprendre les valeurs du jour choisi » les remet en place."
+        },
+        {
+          "lead": "Réglez le temps depuis l’allumage",
+          "text": ", ou appuyez sur Voir grandir pour faire tourner l’horloge depuis le début. C’est le seul bouton de lecture du Labo du feu : il suit un nouveau feu, avec la météo d’un seul jour, à mesure qu’il se propage depuis l’allumage."
+        },
+        {
+          "lead": "Faites glisser la vue 3D",
+          "text": "pour la tourner. La zone foncée a brûlé et les flammes marquent le front. Des flammes plus hautes signifient une intensité plus forte."
+        },
+        {
+          "lead": "Combustibles",
+          "text": "classe tous les types de combustibles pour la même météo. Cliquez sur l’un d’eux pour le charger."
+        }
+      ],
+      "notes": [
+        "La Méthode PCI suppose le même combustible, la même pente et la même météo tout autour du feu : il grandit donc en ellipse. Les vrais feux rencontrent des combustibles, un relief et une météo qui changent. Cette page n’en tient pas compte."
+      ],
+      "goto": {
+        "tab": "fire",
+        "label": "Régler un feu →"
+      }
+    },
+    "explore": {
+      "title": "Qu’est-ce qui influe sur quoi : une équation à la fois",
+      "intro": [
+        "Ce mode prend une pièce du système et vous laisse bouger une donnée pour voir à quel point le résultat change. Il n’y a ni saison ni feu ici, seulement les équations."
+      ],
+      "steps": [
+        {
+          "lead": "Choisissez une question",
+          "text": "dans Expériences."
+        },
+        {
+          "lead": "Déplacez le repère",
+          "text": "en faisant glisser sur le graphique ou avec les curseurs. Le curseur marqué axe des x est celui du bas du graphique."
+        },
+        {
+          "lead": "Appuyez sur Balayer",
+          "text": "pour faire passer cette donnée de sa plus petite à sa plus grande valeur."
+        },
+        {
+          "lead": "Utilisez les valeurs de la saison",
+          "text": "pour copier le jour choisi de la saison dans les curseurs."
+        },
+        {
+          "lead": "Lisez les phrases sous le graphique.",
+          "text": "Elles sont calculées avec les mêmes équations que le graphique."
+        }
+      ],
+      "notes": [],
+      "goto": {
+        "tab": "explore",
+        "label": "Choisir une question →"
+      }
+    },
+    "danger": {
+      "title": "Danger et feux : la cote et ce qui s’est passé",
+      "intro": [
+        "Ce mode superpose deux types de vraies données de 2026 sur une carte : la carte de l’indice Forêt-Météo publiée chaque jour par le SCIFV et les feux vus par satellite ce jour-là."
+      ],
+      "steps": [
+        {
+          "lead": "Appuyez sur Lecture",
+          "text": "sous la carte. Les couleurs changent avec la cote de chaque jour, du bleu (Bas) au rouge (Extrême). Les blocs blancs montrent où de la chaleur a été vue pour la première fois ce jour-là; les blocs foncés sont des feux qui dégagent encore de la chaleur."
+        },
+        {
+          "lead": "Lisez la ligne du temps.",
+          "text": "La bande colorée montre la part de la carte dans chaque classe, jour après jour. Les barres foncées en dessous montrent la nouvelle superficie de feu observée."
+        },
+        {
+          "lead": "Comparez les deux barres",
+          "text": "du panneau. L’une montre la cote de la carte un jour moyen. L’autre montre où la nouvelle superficie de feu a été vue, selon la cote du jour de son apparition. Les deux comptent jusqu’au jour choisi."
+        },
+        {
+          "lead": "Petits feux difficiles à voir ?",
+          "text": "Appuyez sur ◎ Feux en vedette sur la carte. Les couleurs de danger s’estompent et chaque bloc avec de la chaleur ce jour-là est dessiné plus gros. Cela change l’image seulement, pas les chiffres."
+        },
+        {
+          "lead": "Survolez la carte",
+          "text": "pour lire l’IFM à n’importe quel endroit, ou zoomez sur un feu."
+        }
+      ],
+      "notes": [
+        "L’IFM évalue l’intensité qu’aurait un feu s’il démarrait. Un feu a quand même besoin d’une étincelle : on ne s’attend donc pas à ce que les deux cartes concordent partout."
+      ],
+      "goto": {
+        "tab": "dangerctl",
+        "label": "Ouvrir la comparaison →"
+      }
+    },
+    "map": {
+      "title": "Carte des feux : la saison 2026 au Canada",
+      "intro": [
+        "C’est le seul mode où l’on voit de vrais feux grandir et s’éteindre. Il rejoue, jour après jour, ce que les satellites ont vu en 2026. Ce n’est pas un modèle."
+      ],
+      "steps": [
+        {
+          "lead": "Appuyez sur Lecture",
+          "text": "sous la carte, ou faites glisser le long de la ligne du temps. Les barres montrent la superficie de terrain nouvellement vue en feu chaque jour."
+        },
+        {
+          "lead": "Suivez les ondes.",
+          "text": "Chaque jour où un feu grandit, une onde traverse les blocs brûlés depuis l’endroit où sa chaleur a été vue en premier, et les blocs nouvellement brûlés apparaissent au bord de l’onde. Plus la poussée est forte, plus l’onde est grande. Quand un feu cesse de grandir, les ondes s’arrêtent; quand plus aucune chaleur n’est vue, ses blocs refroidissent et foncent."
+        },
+        {
+          "lead": "Zoomez et déplacez-vous.",
+          "text": "Faites défiler ou pincez pour zoomer, faites glisser pour vous déplacer, ou utilisez + et −. En vue éloignée, chaque bloc couvre plusieurs km. En zoomant, les blocs s’affinent jusqu’à 1 km chacun, le détail des données; au-delà, les blocs ne font que grossir. Les petits trous à l’intérieur d’une zone brûlée sont remplis sur l’image, mais ne sont pas comptés dans les chiffres. En vue éloignée, chaque bloc est ombré selon la part de son terrain vue en feu : quelques points chauds ne font que teinter un grand bloc. Zoomez au maximum pour voir une forêt en pixels prendre feu, brûler jusqu’aux chicots calcinés et laisser un dernier filet de fumée en refroidissant."
+        },
+        {
+          "lead": "Cliquez sur un feu",
+          "text": "pour voir sa taille et quand de la chaleur y a été vue pour la première et la dernière fois. S’il correspond à un feu signalé, la fiche ajoute la superficie officielle et la cause."
+        },
+        {
+          "lead": "Voyez comment les feux démarrent.",
+          "text": "Une nouvelle zone de feu reçoit un éclair quand le feu signalé correspondant a été causé par la foudre, et une étincelle sinon. Des flammes montent des blocs qui brûlent encore, et de la fumée s’élève des feux les plus actifs. Flammes, étincelles et fumée sont décoratives; les blocs sont les données."
+        },
+        {
+          "lead": "Passez à la météo.",
+          "text": "La fiche du plus grand feu signalé ouvre sa météo 2026 dans le mode Saison."
+        }
+      ],
+      "notes": [
+        "Un point chaud est un pixel d’image satellite où de la chaleur a été détectée. Les nuages et la fumée peuvent cacher un feu, et une zone chaude peut allumer des blocs voisins : la superficie montrée est donc plus grande que la superficie brûlée officielle. « Refroidi » signifie que plus aucune chaleur n’a été vue, ce qui n’est pas la même chose qu’un feu déclaré éteint officiellement. Les blocs qui se touchent forment une seule zone de feu : des feux qui se sont rejoints comptent pour un."
+      ],
+      "goto": {
+        "tab": "mapctl",
+        "label": "Ouvrir les réglages de la carte →"
+      }
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "heading": "How to use",
+  "close": "Close",
+  "ok": "Got it",
+  "foot": {
+    "lead": "This opens by itself the first time you visit each mode. Reopen it any time with ",
+    "bold": "? How to use",
+    "tail": "."
+  },
+  "modes": {
+    "season": {
+      "title": "Season: watch a fire season unfold",
+      "intro": [
+        "This mode is a time-lapse from April 1 to September 30. Each day's weather updates three moisture codes, and those feed the fire danger indexes. The picture shows the forest floor on the selected day."
+      ],
+      "steps": [
+        {
+          "lead": "Pick a season",
+          "text": "in the Pick season tab: made-up, typical weather for a place, or a real past season. The tag at the top left always says which one is loaded."
+        },
+        {
+          "lead": "Move through the days",
+          "text": "with Play days or ◀ ▶, or click the timeline under the picture to jump to a day. Each day is rated on its own weather, so the picture shows a fresh \"if a fire started today\" fire every day. It jumps up and down with the weather instead of growing. To watch real fires grow and fade, use Fire map."
+        },
+        {
+          "lead": "Watch the fire.",
+          "text": "The flames show how hard a fire that started that day would burn, scaled by the Fire Weather Index (FWI). On low days it creeps along the ground. On high days it becomes a wide surface fire. On very high days trees torch, and on extreme days it crowns with a towering smoke column. It is an illustration of the danger rating, not a picture of a real fire. For real seasons, a dashed orange line on the timeline marks when the real fire started."
+        },
+        {
+          "lead": "Read the forest floor.",
+          "text": "The top layer (litter, FFMC), the middle layer (duff, DMC) and the deep layer (DC) take about 16 hours, 15 days and 52 days to respond to a change in the weather. Darker soil is wetter."
+        },
+        {
+          "lead": "Change the weather",
+          "text": "in Edit day, one day at a time, or with a brush across many days. Every later day recalculates, and a dashed line shows the season before your change."
+        },
+        {
+          "lead": "Codes",
+          "text": "explains each number on the selected day, using NRCan's wording."
+        }
+      ],
+      "notes": [
+        "Codes start the day after three days in a row reach 12 °C or warmer, from the standard start values FFMC 85, DMC 6 and DC 15. Snow cover is not tracked."
+      ],
+      "goto": {
+        "tab": "source",
+        "label": "Pick a season →"
+      }
+    },
+    "lab": {
+      "title": "Fire lab: one fire on one day",
+      "intro": [
+        "This mode is a single-day test. It lights one fire at one point and shows what the Fire Behaviour Prediction (FBP) System says it does in the time you choose."
+      ],
+      "steps": [
+        {
+          "lead": "Choose the fuel type and slope",
+          "text": "in Fire setup, plus the direction the wind blows."
+        },
+        {
+          "lead": "Weather comes from the selected season day.",
+          "text": "Use ◀ ▶ at the top to choose that day. There is no season play here, because each day would light a brand-new fire. Wind speed, FFMC and BUI are labelled with that day. Move a slider to try your own value; \"Use the selected day's values\" puts them back."
+        },
+        {
+          "lead": "Set the time since ignition",
+          "text": ", or press Watch it grow to run the clock from the start. This is the only play button in Fire lab: it follows one new fire on one day's weather as it spreads from ignition."
+        },
+        {
+          "lead": "Drag the 3D view",
+          "text": "to turn it. The dark patch has burned and the flames mark the edge. Taller flames mean higher intensity."
+        },
+        {
+          "lead": "Compare fuels",
+          "text": "ranks every fuel type for the same weather. Click one to load it."
+        }
+      ],
+      "notes": [
+        "FBP assumes the same fuel, slope and weather all around the fire, so it grows as an ellipse. Real fires meet changing fuels, terrain and weather. This page does not model that."
+      ],
+      "goto": {
+        "tab": "fire",
+        "label": "Set up a fire →"
+      }
+    },
+    "explore": {
+      "title": "What drives what: one equation at a time",
+      "intro": [
+        "This mode takes one piece of the system and lets you move one input to see how much the result changes. There is no season and no fire here, only the equations."
+      ],
+      "steps": [
+        {
+          "lead": "Pick a question",
+          "text": "in Experiments."
+        },
+        {
+          "lead": "Move the marker",
+          "text": "by dragging on the chart or with the sliders. The slider marked x-axis is the one along the bottom of the chart."
+        },
+        {
+          "lead": "Press Sweep",
+          "text": "to run that input from its lowest to its highest value."
+        },
+        {
+          "lead": "Use the season's values",
+          "text": "to copy the selected season day into the sliders."
+        },
+        {
+          "lead": "Read the sentences under the chart.",
+          "text": "They are calculated from the same equations as the chart."
+        }
+      ],
+      "notes": [],
+      "goto": {
+        "tab": "explore",
+        "label": "Pick a question →"
+      }
+    },
+    "danger": {
+      "title": "Danger vs fires: the rating and what happened",
+      "intro": [
+        "This mode lays two kinds of real 2026 data on one map: the Fire Weather Index map CWFIS published each day, and the fires satellites saw that day."
+      ],
+      "steps": [
+        {
+          "lead": "Press Play",
+          "text": "under the map. The colours change with each day's rating, from blue (Low) to red (Extreme). White blocks are where heat was seen for the first time that day; dark blocks are fires still showing heat."
+        },
+        {
+          "lead": "Read the timeline.",
+          "text": "The coloured band shows how much of the map was in each class every day. The dark bars under it show how much new fire area was seen."
+        },
+        {
+          "lead": "Compare the two bars",
+          "text": "in the panel. One shows how the map was rated on an average day. The other shows where new fire area was seen, by the rating on the day it appeared. Both count up to the selected day."
+        },
+        {
+          "lead": "Small fires hard to see?",
+          "text": "Press ◎ Spotlight fires on the map. The danger colours fade, and every block with heat that day is drawn bigger. It changes the picture only, not the numbers."
+        },
+        {
+          "lead": "Hover over the map",
+          "text": "to read the FWI at any spot, or zoom in on a fire."
+        }
+      ],
+      "notes": [
+        "FWI rates how intense a fire would be if one started. Fires still need a spark, so the two maps are not expected to match everywhere."
+      ],
+      "goto": {
+        "tab": "dangerctl",
+        "label": "Open the comparison →"
+      }
+    },
+    "map": {
+      "title": "Fire map: the 2026 season across Canada",
+      "intro": [
+        "This is the one mode where you watch real fires grow and burn out. It replays what satellites saw in 2026, day by day. It is not a model."
+      ],
+      "steps": [
+        {
+          "lead": "Press Play",
+          "text": "under the map, or drag along the timeline. The bars show how much new ground was seen burning each day."
+        },
+        {
+          "lead": "Watch the pulses.",
+          "text": "On each day a fire grows, a pulse ripples through the burned blocks from where its heat was first seen, and the newly burned blocks appear at the edge of the pulse. Bigger runs make bigger pulses. When a fire stops growing, the pulses stop; when no more heat is seen, its blocks cool to dark."
+        },
+        {
+          "lead": "Zoom and move around.",
+          "text": "Scroll or pinch to zoom, drag to move, or use + and −. Zoomed out, each block covers several km. Zoom in and the blocks get finer until each is 1 km, the detail of the data; past that the blocks just get bigger. Small holes inside a burned area are filled in on the picture, but not counted in the numbers. Zoomed out, each block is shaded by how much of its ground was seen burning, so a few hotspots only tint a big block. Zoom right in to see a pixel forest catch fire, burn down to charred snags and give off a last wisp of smoke as it cools."
+        },
+        {
+          "lead": "Click any fire",
+          "text": "to see how big it got and when heat was first and last seen. If it lines up with a reported fire, the card adds the official size and cause."
+        },
+        {
+          "lead": "Watch how fires start.",
+          "text": "A new fire area gets a lightning strike when the reported fire it matches was caused by lightning, and a spark otherwise. Flames lick up from the blocks still burning, and smoke rises from the busiest fires. Flames, sparks and smoke are decoration; the blocks are the data."
+        },
+        {
+          "lead": "Jump to the weather.",
+          "text": "The biggest reported fire's card opens its 2026 weather in Season mode."
+        }
+      ],
+      "notes": [
+        "A hotspot is a satellite pixel where heat was detected. Clouds and smoke can hide a fire, and one hot area can light up neighbouring blocks, so the area shown runs larger than the official burned area. \"Burned out\" means no more heat was seen, which is not the same as officially declared out. Blocks that touch are grouped into one fire area, so fires that burned into each other count as one."
+      ],
+      "goto": {
+        "tab": "mapctl",
+        "label": "Open the map controls →"
+      }
+    }
+  }
+}

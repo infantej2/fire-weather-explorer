@@ -9,6 +9,7 @@
 //   src/data/map/hotspots.json      hotspot metadata + cluster roots;  hotspots.bin: raw deflate bytes
 //   src/data/map/fwi-grid.json      daily FWI grid metadata;           fwi-grid.bin: raw deflate bytes
 //   src/i18n/seasons.en.json, src/i18n/seasons.fr.json   display names and notes for the seasons
+//   src/i18n/guides.en.json, src/i18n/guides.fr.json     the How to use guide for each mode
 //
 // The .bin files hold exactly the bytes the legacy app kept as base64 text, so decoding them gives
 // the same values. Display text goes to src/i18n; numbers go to src/data.
@@ -118,6 +119,53 @@ const strings = (c) => ({
   normals: Object.fromEntries(Object.entries(c.NORMALS).map(([id, n]) => [id, { place: n.place }])),
 })
 
+// ---- how-to-use guides, from the guide dialog in each language's markup
+function guides(lang) {
+  const dialogs = [...src.matchAll(/<dialog id="guideDlg"[\s\S]*?<\/dialog>/g)].map((m) => m[0])
+  if (dialogs.length !== 2) throw new Error('expected 2 guide dialogs')
+  const d = lang === 'en' ? dialogs[0] : dialogs[1]
+  const text = (html) =>
+    html
+      .replace(/<[^>]+>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  const one = (re, h, what) => {
+    const m = h.match(re)
+    if (!m) throw new Error(`${lang} guide: ${what} not found`)
+    return m[1]
+  }
+  const out = {
+    heading: text(one(/<span id="guideTitle">([\s\S]*?)<\/span>/, d, 'heading')),
+    close: one(/id="guideX" aria-label="([^"]+)"/, d, 'close label'),
+    ok: text(one(/id="guideOk">([\s\S]*?)<\/button>/, d, 'ok')),
+    foot: { lead: '', bold: '', tail: '' },
+    modes: {},
+  }
+  const foot = one(/<div class="gfoot"><span class="help">([\s\S]*?)<\/span>/, d, 'foot')
+  const fm = foot.match(/^([\s\S]*?)<b>([\s\S]*?)<\/b>([\s\S]*)$/)
+  out.foot = { lead: fm[1], bold: fm[2], tail: fm[3] }
+  for (const m of d.matchAll(/<div data-guide="(\w+)" hidden>([\s\S]*?)<\/div>\s*<\/div>/g)) {
+    const [, mode, body] = m
+    const steps = [...body.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((li) => {
+      const lm = li[1].match(/^<b>([\s\S]*?)<\/b>([\s\S]*)$/)
+      if (!lm || /<(?!\/?b>)/.test(lm[2]))
+        throw new Error(`${lang} ${mode}: unexpected markup in a step`)
+      return { lead: lm[1], text: lm[2].trim() }
+    })
+    const ps = [...body.matchAll(/<p( class="help")?>([\s\S]*?)<\/p>/g)]
+    const goto = body.match(/data-goto="([\w-]+)">([\s\S]*?)<\/button>/)
+    out.modes[mode] = {
+      title: text(one(/<h2>([\s\S]*?)<\/h2>/, body, `${mode} title`)),
+      intro: ps.filter((p) => !p[1]).map((p) => text(p[2])),
+      steps,
+      notes: ps.filter((p) => p[1]).map((p) => text(p[2])),
+      goto: goto ? { tab: goto[1], label: text(goto[2]) } : null,
+    }
+  }
+  if (Object.keys(out.modes).length !== 5) throw new Error(`${lang}: expected 5 guides`)
+  return out
+}
+
 // ---- map
 const MAPVEC = sharedBlock('MAPVEC')
 const FIRES = sharedBlock('FIRES2026')
@@ -142,6 +190,8 @@ const files = {
   'src/data/map/fwi-grid.bin': Buffer.from(fwZ, 'base64'),
   'src/i18n/seasons.en.json': json(strings(en), 2),
   'src/i18n/seasons.fr.json': json(strings(fr), 2),
+  'src/i18n/guides.en.json': json(guides('en'), 2),
+  'src/i18n/guides.fr.json': json(guides('fr'), 2),
 }
 function json(v, indent) {
   return Buffer.from(JSON.stringify(v, null, indent) + '\n')
