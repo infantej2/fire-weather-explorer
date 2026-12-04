@@ -1,4 +1,5 @@
 // Pass/fail check for chunk 4: the first-load bundle excludes map data.
+// Chunk 7 adds: three.js (Fire lab's hillside) loads on demand, not in the first load.
 //
 // Builds the app plus a probe page that imports the data layer the way the app will
 // (seasons statically, map loaders dynamically), then reads Vite's manifest:
@@ -23,6 +24,7 @@ const MAP_DATA = [
   'src/data/map/fwi-grid.json',
 ]
 const MAP_ASSETS = ['src/data/map/hotspots.bin', 'src/data/map/fwi-grid.bin']
+const LAZY_MODULES = ['src/renderers/hillside.ts']
 const FIRST_LOAD_BUDGET = 400 * 1024 // bytes of JS before any user action
 
 await build({
@@ -63,11 +65,18 @@ for (const entry of ENTRIES) {
     fail.push(`${entry}: map binary referenced by the first load`)
   if (bytes > FIRST_LOAD_BUDGET)
     fail.push(`${entry}: first-load JS ${bytes} B over budget ${FIRST_LOAD_BUDGET} B`)
+  const three = [...graph].filter(
+    (k) => k.includes('node_modules/three/') || LAZY_MODULES.includes(k),
+  )
+  if (three.length) fail.push(`${entry}: three.js in the first load: ${three.join(', ')}`)
   // Map data must not be inlined into a first-load file either: look for a distinctive marker.
   const text = files.map((f) => fs.readFileSync(path.join(OUT, f), 'utf8')).join('\n')
   for (const marker of ['"lakes"', '"roots"', '"miss"', '"startDayOfYear"']) {
     if (text.includes(marker)) fail.push(`${entry}: first load contains map data (${marker})`)
   }
+  // three.js's own messages name its classes; none may be in a first-load file
+  if (text.includes('THREE.WebGLRenderer'))
+    fail.push(`${entry}: first load contains three.js (THREE.WebGLRenderer)`)
   console.log(`${entry}: first load ${files.length} file(s), ${(bytes / 1024).toFixed(1)} KB`)
 }
 
@@ -79,6 +88,17 @@ for (const key of MAP_DATA) {
     console.log(
       `${key}: own chunk ${m.file}, ${(fs.statSync(path.join(OUT, m.file)).size / 1024).toFixed(0)} KB, on demand`,
     )
+}
+for (const key of LAZY_MODULES) {
+  const m = manifest[key]
+  if (!m) fail.push(`${key}: not emitted as its own chunk`)
+  else if (!m.isDynamicEntry) fail.push(`${key}: not loaded on demand`)
+  else {
+    const kb = fs.statSync(path.join(OUT, m.file)).size / 1024
+    const hasThree = fs.readFileSync(path.join(OUT, m.file), 'utf8').includes('THREE.WebGLRenderer')
+    if (!hasThree) fail.push(`${key}: three.js is not in its chunk`)
+    console.log(`${key}: own chunk ${m.file} with three.js, ${kb.toFixed(0)} KB, on demand`)
+  }
 }
 const allAssets = new Set(Object.values(manifest).flatMap((m) => [m.file, ...(m.assets ?? [])]))
 for (const key of MAP_ASSETS) {
@@ -95,4 +115,4 @@ if (fail.length) {
   console.error('FAIL\n' + fail.map((f) => '  ' + f).join('\n'))
   process.exit(1)
 }
-console.log('PASS: first-load bundle excludes map data')
+console.log('PASS: first-load bundle excludes map data and three.js')

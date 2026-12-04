@@ -96,6 +96,7 @@ export const en = {
   reset: {
     text: '↺ Reset edits',
     title: "Put back the season's original weather",
+    labTitle: "Put back this day's wind, FFMC and BUI",
   },
   source: {
     role: {
@@ -284,6 +285,87 @@ export const en = {
     noneOn: (day: string) => `No codes on ${day}. `,
     startOn: (day: string) => `They start on ${day}.`,
     never: 'They never start this season.',
+  },
+  lab: {
+    canvasLabel:
+      'Voxel hillside showing the burned area and flame front after the chosen time. Drag to turn.',
+    clockSmall: 'Time since ignition',
+    tagSmall: 'Picture shows',
+    tagDay: "One new fire, this day's weather",
+    tagEdited: 'One new fire, your edited weather',
+    scaleSmall: 'Plot size · drag to turn',
+    out: { ros: 'Head spread', hfi: 'Intensity', ft: 'Fire type', size: 'Size now' },
+    noGl: 'The 3D view needs WebGL, which this browser has turned off. The numbers still work.',
+    noLib:
+      "The 3D view couldn't load its graphics library from the internet. The numbers still work.",
+    grow: '▶ Watch it grow',
+    pause: '❚❚ Pause',
+    fuels: {
+      C1: 'C-1 Spruce–lichen woodland',
+      C2: 'C-2 Boreal spruce',
+      C3: 'C-3 Mature jack or lodgepole pine',
+      C4: 'C-4 Immature jack or lodgepole pine',
+      C5: 'C-5 Red and white pine',
+      C6: 'C-6 Conifer plantation',
+      C7: 'C-7 Ponderosa pine–Douglas-fir',
+      D1: 'D-1 Leafless aspen',
+      M1: 'M-1 Boreal mixedwood, leafless',
+      M2: 'M-2 Boreal mixedwood, green',
+      O1a: 'O-1a Matted grass',
+      O1b: 'O-1b Standing grass',
+      S1: 'S-1 Jack or lodgepole pine slash',
+      S2: 'S-2 White spruce–balsam slash',
+      S3: 'S-3 Coastal cedar–hemlock–Douglas-fir slash',
+    },
+    fireTypes: { S: 'Surface', I: 'Intermittent crown', C: 'Crown fire' },
+    /** Head spread rate, m/min */
+    ros: (v: number) => `${v.toFixed(1)} m/min`,
+    /** Head fire intensity, kW/m */
+    hfi: (v: number) => `${Math.round(v).toLocaleString('en-CA')} kW/m`,
+    /** Fire type, with the crown fraction burned for crown fires */
+    ft: (name: string, cfb: number | null) =>
+      cfb === null ? name : `${name} ${Math.round(cfb * 100)}%`,
+    dist: (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(2)} km`),
+    size: (length: string, width: string) => `${length} × ${width}`,
+    clock: (et: number, ha: number) => `${et} min · ${ha.toFixed(1)} ha`,
+    scale: (d: string) => `${d} across`,
+    minutes: (et: number) => `${et} min`,
+    percent: (v: number) => `${v} %`,
+    windSpeed: (v: number) => `${Math.round(v)} km/h`,
+    windDir: (wd: number) => {
+      const a = Math.abs(wd)
+      return a === 0
+        ? 'uphill'
+        : a === 180
+          ? 'downhill'
+          : a === 90
+            ? 'across the slope'
+            : `${a}° off uphill`
+    },
+    srcCustom: 'custom',
+    srcFrom: (day: string) => `from ${day}`,
+    setup: {
+      where: 'Where the fire is',
+      fuel: 'Fuel type',
+      pc: 'Conifer share',
+      cur: 'Grass curing',
+      ps: 'Slope',
+      weather: 'Weather at the fire',
+      weatherHelp: 'These start from the selected day. Move a slider to try your own value.',
+      ws: 'Wind speed',
+      wd: 'Wind blows',
+      ffmc: 'FFMC (fine fuel dryness)',
+      bui: 'BUI (fuel available)',
+      useDay: "↺ Use the selected day's values",
+      time: 'Time',
+      et: 'Time since ignition',
+      help: 'FBP assumes the same fuel, slope and weather all around one fire lit at one point, and grows it as an ellipse. Real fires meet changing fuels, terrain and weather. Tracking that needs a fire growth model, which this page does not attempt. Foliar moisture uses a boreal site at 55° N, 115° W, 600 m.',
+    },
+    compare: {
+      heading: 'Every fuel on the selected day',
+      help: "Head fire spread on flat ground with the fire setup's wind. Click a fuel to load it into the 3D lab.",
+      key: { S: 'Surface', I: 'Intermittent crown', C: 'Continuous crown' },
+    },
   },
 }
 

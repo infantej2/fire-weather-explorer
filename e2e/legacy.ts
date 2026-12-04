@@ -32,8 +32,20 @@ function fontCss(): string {
 }
 
 /**
- * Opens the legacy page offline: Google Fonts is answered from node_modules and the three.js
- * CDNs are blocked (Season mode does not use them).
+ * The two three.js scripts the legacy page loads from CDNs, answered with the same files from
+ * the pinned npm package. They match the page's integrity hashes, so the browser runs them.
+ */
+const THREE_FILES: [RegExp, string][] = [
+  [/\/three\.js\/r128\/three\.min\.js$/, 'node_modules/three/build/three.min.js'],
+  [
+    /\/three@0\.128\.0\/examples\/js\/controls\/OrbitControls\.js$/,
+    'node_modules/three/examples/js/controls/OrbitControls.js',
+  ],
+]
+
+/**
+ * Opens the legacy page offline: Google Fonts and the three.js CDNs are answered from
+ * node_modules, and every other outside request is blocked.
  */
 export async function openLegacy(page: Page, hash = '#lang=en'): Promise<void> {
   const css = fontCss()
@@ -42,6 +54,17 @@ export async function openLegacy(page: Page, hash = '#lang=en'): Promise<void> {
   await page.route('https://fonts.googleapis.com/**', (r) =>
     r.fulfill({ status: 200, contentType: 'text/css', body: css }),
   )
+  for (const [url, file] of THREE_FILES) {
+    const body = readFileSync(root + file)
+    await page.route(url, (r) =>
+      r.fulfill({
+        status: 200,
+        contentType: 'text/javascript',
+        body,
+        headers: { 'access-control-allow-origin': '*' },
+      }),
+    )
+  }
   await page.goto(LEGACY_URL + hash)
   await closeGuideIfOpen(page)
 }
@@ -83,4 +106,25 @@ export async function pickSeason(page: Page, s: SeasonPick): Promise<void> {
   const sel = 'real' in s ? `[data-real="${s.real}"]` : `[data-made="${s.made}"]`
   await page.locator(sel).click()
   await expect(page.locator(sel)).toHaveAttribute('aria-pressed', 'true')
+}
+
+/** Switches to Fire lab with the header's mode button and closes its first-visit guide. */
+export async function openLab(page: Page): Promise<void> {
+  await page.locator('[data-mode="lab"]').click()
+  await closeGuideIfOpen(page)
+  await expect(page.locator('#labView')).toBeVisible()
+}
+
+/**
+ * Sets a range or select in the panel as a user would: a new value, then the input event the
+ * page listens to (React and the legacy code both react to it).
+ */
+export async function setControl(page: Page, id: string, value: number | string): Promise<void> {
+  await page.locator('#' + id).evaluate((el, v) => {
+    const proto = el instanceof HTMLSelectElement ? HTMLSelectElement : HTMLInputElement
+    Object.getOwnPropertyDescriptor(proto.prototype, 'value')!.set!.call(el, String(v))
+    el.dispatchEvent(
+      new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }),
+    )
+  }, value)
 }

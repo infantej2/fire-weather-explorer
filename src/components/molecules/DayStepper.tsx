@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { SEASON_DAYS } from '../../engine/index.ts'
 import { dayLabel, useT } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
+import { isLabCustom } from '../../store/lab.ts'
 import { isDayEdited } from '../../store/season.ts'
 
 /** Milliseconds per day while playing, as in the legacy app. */
@@ -10,10 +11,17 @@ export const PLAY_STEP_MS = 180
 /** Previous / date / next / play, in the header. */
 export function DayStepper() {
   const t = useT()
-  const { mode, sel, playing, step, select, setPlaying, year, resetEdits } = useAppStore()
+  const { mode, sel, playing, step, select, setPlaying, year, resetEdits, clearOverrides } =
+    useAppStore()
   // the readout says when the values no longer match that day's data (legacy markEdited)
   const edited = useAppStore((s) => isDayEdited(s, s.sel))
-  const showReset = (mode === 'season' || mode === 'lab') && edited
+  // in Fire lab, the user's own wind, FFMC or BUI count as edits too (legacy markEdited)
+  const custom = useAppStore((s) => s.mode === 'lab' && isLabCustom(s))
+  const showReset = (mode === 'season' || mode === 'lab') && (edited || custom)
+  const reset = () => {
+    if (custom) clearOverrides()
+    resetEdits()
+  }
 
   useEffect(() => {
     if (!playing) return
@@ -59,8 +67,8 @@ export function DayStepper() {
             className="resetlink"
             id="resetEdits"
             hidden={!showReset}
-            title={t.reset.title}
-            onClick={resetEdits}
+            title={custom ? t.reset.labTitle : t.reset.title}
+            onClick={reset}
           >
             {t.reset.text}
           </button>

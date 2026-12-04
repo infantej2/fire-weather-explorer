@@ -4,6 +4,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { goToDay, openApp, openLegacy, pickSeason, type SeasonPick } from './legacy.ts'
 
+// these tests drive two pages step by step; on shared CI runners, next to the WebGL tests in
+// other workers, they can need more than the default 30 s
+test.describe.configure({ timeout: 120_000 })
+
 interface Case {
   name: string
   season: SeasonPick
