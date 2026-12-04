@@ -1,0 +1,46 @@
+{
+  "real": {
+    "on2026": {
+      "place": "Northwestern Ontario",
+      "note": "The largest reported fire of 2026 in Canada started near here on July 12 and reached 301,240 ha.",
+      "fireLabel": "Largest 2026 fire starts"
+    },
+    "fmm2016": {
+      "place": "Fort McMurray, AB",
+      "note": "The Horse River fire started on May 1 and reached the city on May 3.",
+      "fireLabel": "Horse River fire starts"
+    },
+    "lyt2021": {
+      "place": "Lytton, BC",
+      "note": "A record heat wave peaked on June 29. The Lytton Creek fire started on June 30.",
+      "fireLabel": "Lytton Creek fire starts"
+    },
+    "ykn2023": {
+      "place": "Yellowknife, NT",
+      "note": "Fires near the city led to its evacuation in mid-August.",
+      "fireLabel": "Yellowknife evacuation"
+    },
+    "jas2024": {
+      "place": "Jasper, AB",
+      "note": "The Jasper wildfire complex started on July 22 and reached the town on July 24.",
+      "fireLabel": "Jasper fire starts"
+    }
+  },
+  "made": {
+    "spring": "Ordinary season",
+    "heat": "June heat wave",
+    "drizzle": "Only drizzle",
+    "wet": "Wet summer"
+  },
+  "normals": {
+    "fmm": {
+      "place": "Fort McMurray, AB"
+    },
+    "lyt": {
+      "place": "Lytton, BC"
+    },
+    "ykn": {
+      "place": "Yellowknife, NT"
+    }
+  }
+}

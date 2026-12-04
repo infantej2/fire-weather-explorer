@@ -23,8 +23,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build",
-    "reference:capture": "node scripts/capture-reference.mjs"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run data:check && npm run build && npm run bundle:check",
+    "reference:capture": "node scripts/capture-reference.mjs",
+    "data:extract": "node scripts/extract-legacy-data.mjs",
+    "data:check": "node scripts/extract-legacy-data.mjs --check",
+    "bundle:check": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "cffdrs": "git+https://github.com/cffdrs/cffdrs_ts.git#5c58ac90be5dec81037054919e1d6abd306a3f83",
@@ -35,7 +38,7 @@
     "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

@@ -1,0 +1,46 @@
+{
+  "real": {
+    "on2026": {
+      "place": "Nord-Ouest ontarien",
+      "note": "Le plus grand feu signalé au Canada en 2026 a démarré près d’ici le 12 juillet et a atteint 301 240 ha.",
+      "fireLabel": "Début du plus grand feu de 2026"
+    },
+    "fmm2016": {
+      "place": "Fort McMurray (Alb.)",
+      "note": "Le feu de la rivière Horse a démarré le 1er mai et a atteint la ville le 3 mai.",
+      "fireLabel": "Début du feu de la rivière Horse"
+    },
+    "lyt2021": {
+      "place": "Lytton (C.-B.)",
+      "note": "Une canicule record a culminé le 29 juin. Le feu du ruisseau Lytton a démarré le 30 juin.",
+      "fireLabel": "Début du feu du ruisseau Lytton"
+    },
+    "ykn2023": {
+      "place": "Yellowknife (T.N.-O.)",
+      "note": "Des feux près de la ville ont mené à son évacuation à la mi-août.",
+      "fireLabel": "Évacuation de Yellowknife"
+    },
+    "jas2024": {
+      "place": "Jasper (Alb.)",
+      "note": "Le complexe de feux de Jasper a démarré le 22 juillet et a atteint la ville le 24 juillet.",
+      "fireLabel": "Début du feu de Jasper"
+    }
+  },
+  "made": {
+    "spring": "Saison ordinaire",
+    "heat": "Canicule en juin",
+    "drizzle": "Bruine seulement",
+    "wet": "Été pluvieux"
+  },
+  "normals": {
+    "fmm": {
+      "place": "Fort McMurray (Alb.)"
+    },
+    "lyt": {
+      "place": "Lytton (C.-B.)"
+    },
+    "ykn": {
+      "place": "Yellowknife (T.N.-O.)"
+    }
+  }
+}
