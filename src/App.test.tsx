@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import { useAppStore } from './store/app.ts'
+import { LAB_START, NO_OVERRIDES } from './store/lab.ts'
 import { MODES } from './store/modes.ts'
 
 // jsdom has no 2D canvas: the forest floor renderer skips drawing when getContext gives null
@@ -94,5 +95,58 @@ describe('App shell', () => {
     const { container } = render(<App />)
     expect(container.querySelector('#hdrFwi')!.textContent).toBe('Codes not started')
     expect(container.querySelector('#hl1')!.textContent).toBe('–')
+  })
+
+  it('shows Fire lab numbers, and the WebGL message when the browser has no WebGL', async () => {
+    useAppStore.getState().loadSource({ kind: 'real', id: 'on2026' })
+    useAppStore.setState({ mode: 'lab', lab: { ...LAB_START }, ovr: { ...NO_OVERRIDES } })
+    const { container } = render(<App />)
+    const text = (id: string) => container.querySelector('#' + id)!.textContent
+    expect(text('oRos')).toBe('11.7 m/min')
+    expect(text('oHfi')).toBe('14,538 kW/m')
+    expect(text('oFt')).toBe('Crown fire 92%')
+    expect(text('oSize')).toBe('653 m × 314 m')
+    expect(text('labClock')).toBe('60 min · 16.1 ha')
+    expect(text('labTagT')).toBe("One new fire, this day's weather")
+    expect(text('dayLbl')).toBe('Weather from')
+    // three.js loads on demand and cannot get a WebGL context in jsdom
+    await waitFor(() =>
+      expect(container.querySelector('#noGl')!.hasAttribute('hidden')).toBe(false),
+    )
+    expect(text('noGl')).toBe(
+      'The 3D view needs WebGL, which this browser has turned off. The numbers still work.',
+    )
+  })
+
+  it('counts the user’s own wind as an edit until the reset link puts it back', () => {
+    useAppStore.getState().loadSource({ kind: 'real', id: 'on2026' })
+    useAppStore.setState({ mode: 'lab', lab: { ...LAB_START }, ovr: { ...NO_OVERRIDES } })
+    const { container } = render(<App />)
+    const reset = container.querySelector<HTMLButtonElement>('#resetEdits')!
+    expect(reset.hidden).toBe(true)
+    fireEvent.change(container.querySelector('#lws')!, { target: { value: '40' } })
+    expect(useAppStore.getState().ovr.ws).toBe(40)
+    expect(container.querySelector('#srcWs')!.textContent).toBe('custom')
+    expect(container.querySelector('#labTagT')!.textContent).toBe(
+      'One new fire, your edited weather',
+    )
+    expect(reset.hidden).toBe(false)
+    expect(reset.title).toBe("Put back this day's wind, FFMC and BUI")
+    fireEvent.click(reset)
+    expect(useAppStore.getState().ovr.ws).toBeNull()
+    expect(container.querySelector('#srcWs')!.textContent).toBe('from Jul 12')
+    expect(reset.hidden).toBe(true)
+  })
+
+  it('lists every fuel in Compare fuels and loads the one clicked', () => {
+    useAppStore.setState({ mode: 'lab', lab: { ...LAB_START }, ovr: { ...NO_OVERRIDES } })
+    const { container } = render(<App />)
+    fireEvent.click(container.querySelector('[data-ptab="fuels"]')!)
+    const rows = container.querySelectorAll('#fuelList .fuelrow')
+    expect(rows).toHaveLength(15)
+    expect(container.querySelector('#fuelList .fuelrow.on')!.getAttribute('data-fuel')).toBe('C2')
+    fireEvent.click(container.querySelector('[data-fuel="O1a"]')!)
+    expect(useAppStore.getState().lab.fuel).toBe('O1a')
+    expect(container.querySelector('#fuelList .fuelrow.on')!.getAttribute('data-fuel')).toBe('O1a')
   })
 })

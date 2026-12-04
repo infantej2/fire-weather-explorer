@@ -1,8 +1,12 @@
+import { useLayoutEffect, useRef } from 'react'
 import { useT } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
 import { tabsFor, type PanelTab } from '../../store/modes.ts'
+import { AboutLabPane } from './AboutLabPane.tsx'
 import { AboutSeasonPane } from './AboutSeasonPane.tsx'
 import { CodesPane } from './CodesPane.tsx'
+import { FireSetupPane } from './FireSetupPane.tsx'
+import { FuelsPane } from './FuelsPane.tsx'
 import { SourcePane } from './SourcePane.tsx'
 import { WeatherPane } from './WeatherPane.tsx'
 
@@ -21,6 +25,12 @@ function Pane({ tab }: { tab: PanelTab }) {
       return <CodesPane />
     case 'about-season':
       return <AboutSeasonPane />
+    case 'fire':
+      return <FireSetupPane />
+    case 'fuels':
+      return <FuelsPane />
+    case 'about-lab':
+      return <AboutLabPane />
     default:
       return (
         <div className="sec">
@@ -30,12 +40,17 @@ function Pane({ tab }: { tab: PanelTab }) {
   }
 }
 
-/** Control panel: tabs for the current mode and the open pane. Season's panes are ported; the other modes' arrive with their chunks. */
+/** Control panel: tabs for the current mode and the open pane. Season and Fire lab panes are ported; the other modes' arrive with their chunks. */
 export function Panel() {
   const t = useT()
   const { mode, tab, openTab, panelShut, setPanel } = useAppStore()
   const open = !panelShut[mode]
   const current = tab[mode]
+  // a newly opened tab starts at its top, as legacy openTab did (also on a mode change)
+  const body = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (body.current) body.current.scrollTop = 0
+  }, [mode, current])
   return (
     <section className="panel box" aria-label={t.panel.label}>
       <div className="tabs" role="tablist" aria-label={t.panel.label}>
@@ -63,7 +78,7 @@ export function Panel() {
           <span className="pt">{open ? t.panel.hideText : t.panel.showText}</span>
         </button>
       </div>
-      <div className="pbody" id="pbody">
+      <div className="pbody" id="pbody" ref={body}>
         <div data-pane={current} key={current}>
           <Pane tab={current} />
         </div>
