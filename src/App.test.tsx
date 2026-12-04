@@ -1,8 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import { useAppStore } from './store/app.ts'
 import { MODES } from './store/modes.ts'
+
+// jsdom has no 2D canvas: the forest floor renderer skips drawing when getContext gives null
+beforeAll(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+})
 
 beforeEach(() => {
   localStorage.clear()
@@ -62,5 +67,32 @@ describe('App shell', () => {
     expect(JSON.parse(localStorage.getItem('fwp-panel')!)).toEqual({ season: true })
     fireEvent.click(container.querySelector('#dToggle')!)
     expect(JSON.parse(localStorage.getItem('fwp-dock')!)).toBe(true)
+  })
+
+  it('shows the loaded season in the header, stage and Codes tab', () => {
+    useAppStore.getState().loadSource({ kind: 'real', id: 'on2026' })
+    const { container } = render(<App />)
+    expect(container.querySelector('#hdrDate')!.textContent).toBe('Jul 12')
+    expect(container.querySelector('#hdrFwi')!.textContent).toBe('FWI 23.3 · Very high')
+    expect(container.querySelector('#srcText')!.textContent).toBe('Northwestern Ontario 2026')
+    expect(container.querySelector('#hl3')!.textContent).toBe('305.0')
+    fireEvent.click(container.querySelector('[data-ptab="codes"]')!)
+    const tiles = [...container.querySelectorAll('.code .lbl')].map((e) => e.textContent)
+    expect(tiles).toEqual([
+      'FFMC · Fine Fuel Moisture Code',
+      'DMC · Duff Moisture Code',
+      'ISI · Initial Spread Index',
+      'BUI · Buildup Index',
+      'DC · Drought Code',
+      'FWI · Fire Weather Index',
+    ])
+  })
+
+  it('says when codes have not started', () => {
+    useAppStore.getState().loadSource({ kind: 'real', id: 'on2026' })
+    useAppStore.setState({ sel: 3 })
+    const { container } = render(<App />)
+    expect(container.querySelector('#hdrFwi')!.textContent).toBe('Codes not started')
+    expect(container.querySelector('#hl1')!.textContent).toBe('–')
   })
 })

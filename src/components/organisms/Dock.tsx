@@ -1,12 +1,13 @@
 import { useT } from '../../i18n/index.ts'
 import { useAppStore, type Metric } from '../../store/app.ts'
+import { Timeline } from './Timeline.tsx'
 
 const METRICS: Metric[] = ['fwi', 'ffmc', 'dmc', 'dc', 'isi', 'bui']
 
-/** Season timeline dock. The chart and weather strip are drawn in chunk 6. */
+/** Season timeline dock: metric buttons, brush bar, chart and weather strip. */
 export function Dock() {
   const t = useT()
-  const { metric, setMetric, dockOpen, setDock } = useAppStore()
+  const { metric, setMetric, dockOpen, setDock, brush, setBrush } = useAppStore()
   return (
     <section className="dock box tl" aria-label={t.dock.label}>
       <div className="dockbar">
@@ -17,6 +18,7 @@ export function Dock() {
               key={m}
               className="btn sm"
               data-metric={m}
+              data-term={m}
               aria-pressed={metric === m}
               onClick={() => setMetric(m)}
             >
@@ -46,8 +48,14 @@ export function Dock() {
           <span className="dt"> {t.dock.toggle}</span>
         </button>
       </div>
-      <svg id="chart" tabIndex={0} role="img" />
-      <svg id="strip" tabIndex={0} role="img" />
+      <div className="paintbar" id="paintBar" hidden={!brush}>
+        <span id="paintMsg">{brush ? t.paint.message(t.paint.names[brush]) : ''}</span>
+        <span className="spacer" />
+        <button className="btn sm" id="paintDone" onClick={() => setBrush(null)}>
+          {t.paint.done}
+        </button>
+      </div>
+      <Timeline />
     </section>
   )
 }

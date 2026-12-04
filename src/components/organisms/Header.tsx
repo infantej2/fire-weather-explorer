@@ -1,6 +1,7 @@
 import { useT } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
 import { DayStepper } from '../molecules/DayStepper.tsx'
+import { FwiPill } from '../molecules/FwiPill.tsx'
 import { ModeTabs } from '../molecules/ModeTabs.tsx'
 
 export function Header({ onHelp }: { onHelp: () => void }) {
@@ -21,15 +22,7 @@ export function Header({ onHelp }: { onHelp: () => void }) {
       <ModeTabs />
       <span className="spacer" />
       <DayStepper />
-      {/* Season values arrive in chunk 6; until then it reads as the legacy "not started" state. */}
-      <span
-        className="pill fwipill"
-        id="hdrFwi"
-        data-term="fwi"
-        style={{ background: 'var(--muted)' }}
-      >
-        {t.codesNotStarted}
-      </span>
+      <FwiPill />
       <div className="hbtns">
         <button
           className="btn sm langbtn"
