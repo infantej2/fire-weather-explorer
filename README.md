@@ -11,6 +11,17 @@ The app is being migrated from a single HTML file to React + Vite + TypeScript. 
 - `legacy/index.html` is the original app, kept unchanged as the reference for the migration. Open it in a browser to run it.
 - `docs/legacy-inventory.md` maps the legacy code.
 
+## Run it locally
+
+Needs Node 22.12 or later (Node 24 recommended).
+
+```sh
+npm ci
+npm run dev       # http://localhost:5173
+npm run check     # typecheck, lint, format check, unit tests, build
+npm run e2e       # end-to-end tests (first run: npx playwright install chromium)
+```
+
 ## Credits
 
 The FWI and FBP calculations come from [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts). Weather and map data come from ERA5 through Open-Meteo, ECCC Climate Normals, Natural Earth and CWFIS. A full attribution file will follow before the first public release.

@@ -1,2 +1,5 @@
+# LF everywhere, so Prettier's check passes on Windows checkouts too
+* text=auto eol=lf
+
 # Keep the frozen legacy app byte-for-byte and out of language stats
 legacy/** -text linguist-vendored

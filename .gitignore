@@ -1,3 +1,29 @@
+# Dependencies and build output
 node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Test output
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.sw?
+
+# Inventory tool build outputs
 docs/tools/items.json
 docs/tools/rows.json
