@@ -1,0 +1,87 @@
+// Helpers for the Fire map parity tests: open the map on either page and move it to a day.
+import { expect, type Page } from '@playwright/test'
+import { closeGuideIfOpen } from './legacy.ts'
+
+/** Switches to Fire map, closes its first-visit guide and waits until the fire data is drawn. */
+export async function openMap(page: Page): Promise<void> {
+  await page.locator('[data-mode="map"]').click()
+  await closeGuideIfOpen(page)
+  await expect(page.locator('#mapView')).toBeVisible()
+  // the totals show once the hotspots are unpacked; the canvas has its size once the map is awake
+  await expect(page.locator('#mapN')).not.toHaveText('0')
+  // the danger class bar fills once the daily FWI maps are unpacked
+  await expect(page.locator('#dgBar i')).toHaveCount(5)
+  await expect
+    .poll(() => page.locator('#mapFx').evaluate((c) => (c as HTMLCanvasElement).width))
+    .toBeGreaterThan(300)
+}
+
+/** Map days used by the tests: 0 = April 1, 2026. */
+export const MAP_DAYS = 183
+
+/**
+ * Clicks the timeline under the map a little past the middle of day `d` (whole-pixel clicks stay inside it), as a user would. Both pages lay the
+ * timeline out the same way (8 px margins, 183 equal slots), so the same click lands on the same day.
+ */
+export async function clickMapDay(page: Page, d: number): Promise<void> {
+  const tl = page.locator('#mapTl')
+  const box = (await tl.boundingBox())!
+  const vb = await tl.evaluate((s) => (s as SVGSVGElement).viewBox.baseVal.width)
+  const L = 8
+  const pw = vb - 16
+  const x = ((L + ((d + 0.8) * pw) / MAP_DAYS) / vb) * box.width
+  await tl.click({ position: { x, y: box.height / 2 } })
+}
+
+/** The HUD text both pages show for the map's day. */
+export async function mapHud(page: Page) {
+  const text = (id: string) => page.locator('#' + id).evaluate((e) => e.textContent ?? '')
+  return {
+    date: await text('mapDate'),
+    sub: await text('mapHudSub'),
+    seen: await text('mapN'),
+    today: await text('mapHa'),
+    burning: await text('mapNew'),
+  }
+}
+
+/** Today's danger numbers and the class bar's segment widths (shown in both map modes). */
+export async function mapDangerHud(page: Page) {
+  return page.evaluate(() => ({
+    high: document.getElementById('dgHi')!.textContent,
+    fresh: document.getElementById('dgNewT')!.textContent,
+    freshHigh: document.getElementById('dgNewHi')!.textContent,
+    bar: [...document.querySelectorAll<HTMLElement>('#dgBar i')].map(
+      (i) => i.className + ' ' + i.style.width,
+    ),
+  }))
+}
+
+/**
+ * Finds a point on the map canvas over a fire area seen by the map's day: moves the mouse over a
+ * grid of points until the map shows the pointer cursor (legacy `pick` sets it over a fire area).
+ * With `hot`, the area must also show heat on the day (its tip has a "with heat on" line); with
+ * `minKm`, it must have been seen burning over at least that many km² so far (the tip's first line).
+ * Returns the point relative to the canvas.
+ */
+export async function findFire(
+  page: Page,
+  { hot = false, minKm = 0, from = { x: 0.2, y: 0.2 } } = {},
+): Promise<{ x: number; y: number }> {
+  const fx = page.locator('#mapFx')
+  const box = (await fx.boundingBox())!
+  for (let j = 0; j < 40; j++)
+    for (let i = 0; i < 40; i++) {
+      const x = Math.round(box.width * (from.x + (i / 40) * 0.6))
+      const y = Math.round(box.height * (from.y + (j / 40) * 0.6))
+      await page.mouse.move(box.x + x, box.y + y)
+      if ((await fx.evaluate((c) => (c as HTMLElement).style.cursor)) !== 'pointer') continue
+      if (hot && !(await page.locator('#tip:not([hidden]) .hot').count())) continue
+      if (minKm) {
+        const first = (await page.locator('#tip b').first().textContent()) ?? ''
+        if (Number(first.replace(/ km².*/, '').replace(/\D/g, '')) < minKm) continue
+      }
+      return { x, y }
+    }
+  throw new Error('no fire area under the pointer')
+}

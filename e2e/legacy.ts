@@ -75,7 +75,7 @@ export async function openApp(page: Page, hash = '#lang=en'): Promise<void> {
   await closeGuideIfOpen(page)
 }
 
-async function closeGuideIfOpen(page: Page) {
+export async function closeGuideIfOpen(page: Page) {
   await expect(page.locator('#guideDlg')).toBeVisible()
   await page.locator('#guideOk').click()
   await expect(page.locator('#guideDlg')).not.toBeVisible()
