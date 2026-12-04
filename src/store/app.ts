@@ -1,0 +1,122 @@
+// The one shared app store.
+import { create } from 'zustand'
+import { SEASON_DAYS } from '../engine/index.ts'
+import { FIRST_TAB, MODES, TAB_MODE, type Mode, type PanelTab } from './modes.ts'
+import { load, loadFlags, loadLang, save, saveLang } from './storage.ts'
+import { pickLang, readHash, writeHash, type Lang } from './url.ts'
+
+export type Metric = 'fwi' | 'ffmc' | 'dmc' | 'dc' | 'isi' | 'bui'
+
+export interface AppState {
+  mode: Mode
+  lang: Lang
+  /** Selected season day, 0 = April 1 */
+  sel: number
+  playing: boolean
+  metric: Metric
+  /** Last open panel tab per mode */
+  tab: Record<Mode, PanelTab>
+  /** Panel closed, per mode (saved as fwp-panel) */
+  panelShut: Partial<Record<Mode, boolean>>
+  dockOpen: boolean
+  /** The How to use guide is showing */
+  guideOpen: boolean
+
+  setMode: (m: Mode) => void
+  setLang: (l: Lang) => void
+  select: (i: number) => void
+  step: (d: number) => void
+  setPlaying: (p: boolean) => void
+  setMetric: (m: Metric) => void
+  openTab: (t: PanelTab) => void
+  setPanel: (open: boolean) => void
+  setDock: (open: boolean) => void
+  setGuide: (open: boolean) => void
+}
+
+/** Marks a mode's guide as seen (fwp-guides) and says whether this was the first visit. */
+function firstVisit(m: Mode): boolean {
+  const seen = loadFlags('fwp-guides')
+  if (seen[m]) return false
+  save('fwp-guides', { ...seen, [m]: true })
+  return true
+}
+
+const clampDay = (i: number) => Math.max(0, Math.min(SEASON_DAYS - 1, i))
+
+function initial(): Pick<AppState, 'mode' | 'lang' | 'panelShut' | 'dockOpen' | 'guideOpen'> {
+  const h = typeof location === 'undefined' ? {} : readHash(location.hash)
+  const browser =
+    typeof navigator === 'undefined' ? [] : (navigator.languages ?? [navigator.language])
+  const mode = h.mode ?? 'season'
+  return {
+    mode,
+    // the guide opens by itself the first time each mode is visited
+    guideOpen: firstVisit(mode),
+    lang: pickLang(h.lang, loadLang(), browser),
+    panelShut: loadFlags('fwp-panel'),
+    // the legacy app saved `true` for a closed dock
+    dockOpen: load('fwp-dock') !== true,
+  }
+}
+
+export const useAppStore = create<AppState>()((set, get) => ({
+  ...initial(),
+  sel: 102,
+  playing: false,
+  metric: 'fwi',
+  tab: { ...FIRST_TAB },
+
+  setMode: (mode) => {
+    if (mode === get().mode) return
+    set({ mode, playing: false, guideOpen: firstVisit(mode) })
+  },
+  setGuide: (guideOpen) => set({ guideOpen }),
+  setLang: (lang) => {
+    saveLang(lang)
+    set({ lang })
+  },
+  select: (i) => set({ sel: clampDay(i) }),
+  step: (d) => set({ sel: clampDay(get().sel + d) }),
+  setPlaying: (playing) => set({ playing }),
+  setMetric: (metric) => set({ metric }),
+  openTab: (t) => {
+    const m = TAB_MODE[t]
+    set({ tab: { ...get().tab, [m]: t } })
+    if (get().panelShut[get().mode]) get().setPanel(true)
+  },
+  setPanel: (open) => {
+    const panelShut = { ...get().panelShut, [get().mode]: !open }
+    save('fwp-panel', panelShut)
+    set({ panelShut })
+  },
+  setDock: (open) => {
+    save('fwp-dock', !open)
+    set({ dockOpen: open })
+  },
+}))
+
+/** Keeps the URL hash, page language and title in step with the store. */
+export function syncDocument(title: (l: Lang) => string): () => void {
+  const apply = (s: AppState) => {
+    const hash = writeHash(s.mode, s.lang)
+    if (location.hash !== hash) history.replaceState(null, '', hash)
+    document.documentElement.lang = s.lang
+    document.title = title(s.lang)
+  }
+  apply(useAppStore.getState())
+  const unsub = useAppStore.subscribe(apply)
+  const onHash = () => {
+    const h = readHash(location.hash)
+    const s = useAppStore.getState()
+    if (h.mode && h.mode !== s.mode) s.setMode(h.mode)
+    if (h.lang && h.lang !== s.lang) s.setLang(h.lang)
+  }
+  window.addEventListener('hashchange', onHash)
+  return () => {
+    unsub()
+    window.removeEventListener('hashchange', onHash)
+  }
+}
+
+export { MODES }

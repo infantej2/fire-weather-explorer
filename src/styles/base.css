@@ -1,0 +1,8 @@
+/* What the legacy page got from its host page, plus the React mount point. */
+body {
+  margin: 0;
+  padding: 0;
+}
+#root {
+  height: 100%;
+}
