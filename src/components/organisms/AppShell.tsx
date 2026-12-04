@@ -6,6 +6,7 @@ import { Dock } from './Dock.tsx'
 import { Header } from './Header.tsx'
 import { Panel } from './Panel.tsx'
 import { Stage } from './Stage.tsx'
+import { Tooltip } from './Tooltip.tsx'
 
 /** The app frame: header, stage, timeline dock and control panel, with the legacy layout classes. */
 export function AppShell() {
@@ -18,7 +19,9 @@ export function AppShell() {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase() ?? ''
       if (tag === 'input' || tag === 'select' || tag === 'textarea') return
-      const m = useAppStore.getState().mode
+      const s = useAppStore.getState()
+      if (e.key === 'Escape') return s.setBrush(null)
+      const m = s.mode
       if (m !== 'season' && m !== 'lab') return
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
@@ -46,6 +49,7 @@ export function AppShell() {
 
   return (
     <>
+      <Tooltip />
       <GuideDialog mode={mode} open={guideOpen} onClose={() => setGuide(false)} />
       <div className={cls}>
         <Header onHelp={() => setGuide(true)} />

@@ -1,8 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import { useAppStore } from './store/app.ts'
 import { MODES } from './store/modes.ts'
+
+// jsdom has no 2D canvas: the forest floor renderer skips drawing when getContext gives null
+beforeAll(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+})
 
 beforeEach(() => {
   localStorage.clear()

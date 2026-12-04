@@ -1,11 +1,36 @@
 import { useT } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
 import { tabsFor, type PanelTab } from '../../store/modes.ts'
+import { AboutSeasonPane } from './AboutSeasonPane.tsx'
+import { CodesPane } from './CodesPane.tsx'
+import { SourcePane } from './SourcePane.tsx'
+import { WeatherPane } from './WeatherPane.tsx'
 
 const tabKey = (t: PanelTab) =>
   t.startsWith('about-') ? 'about' : (t as Exclude<PanelTab, `about-${string}`>)
 
-/** Control panel: tabs for the current mode and the open pane. Pane contents arrive with each mode. */
+/** The open tab's contents. Tabs of modes not yet ported say so. */
+function Pane({ tab }: { tab: PanelTab }) {
+  const t = useT()
+  switch (tab) {
+    case 'source':
+      return <SourcePane />
+    case 'weather':
+      return <WeatherPane />
+    case 'codes':
+      return <CodesPane />
+    case 'about-season':
+      return <AboutSeasonPane />
+    default:
+      return (
+        <div className="sec">
+          <p className="help">{t.panel.rebuilding}</p>
+        </div>
+      )
+  }
+}
+
+/** Control panel: tabs for the current mode and the open pane. Season's panes are ported; the other modes' arrive with their chunks. */
 export function Panel() {
   const t = useT()
   const { mode, tab, openTab, panelShut, setPanel } = useAppStore()
@@ -40,9 +65,7 @@ export function Panel() {
       </div>
       <div className="pbody" id="pbody">
         <div data-pane={current} key={current}>
-          <div className="sec">
-            <p className="help">{t.panel.rebuilding}</p>
-          </div>
+          <Pane tab={current} />
         </div>
       </div>
     </section>

@@ -1,19 +1,19 @@
 import { useEffect } from 'react'
-import { SEASON_DAYS, seasonDate } from '../../engine/index.ts'
-import { useT } from '../../i18n/index.ts'
+import { SEASON_DAYS } from '../../engine/index.ts'
+import { dayLabel, useT } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
+import { isDayEdited } from '../../store/season.ts'
 
 /** Milliseconds per day while playing, as in the legacy app. */
 export const PLAY_STEP_MS = 180
 
-/** Year shown until a season is loaded (chunk 6 passes the season's year). */
-const DEFAULT_YEAR = 2026
-
 /** Previous / date / next / play, in the header. */
-export function DayStepper({ year = DEFAULT_YEAR }: { year?: number }) {
+export function DayStepper() {
   const t = useT()
-  const { mode, sel, playing, step, select, setPlaying } = useAppStore()
-  const d = seasonDate(year, sel)
+  const { mode, sel, playing, step, select, setPlaying, year, resetEdits } = useAppStore()
+  // the readout says when the values no longer match that day's data (legacy markEdited)
+  const edited = useAppStore((s) => isDayEdited(s, s.sel))
+  const showReset = (mode === 'season' || mode === 'lab') && edited
 
   useEffect(() => {
     if (!playing) return
@@ -50,11 +50,20 @@ export function DayStepper({ year = DEFAULT_YEAR }: { year?: number }) {
             {mode === 'lab' ? t.day.weatherFrom : t.day.selected}
           </span>
           <span className="date" id="hdrDate">
-            {t.day.date(t.day.months[d.getUTCMonth()] ?? '', d.getUTCDate())}
+            {dayLabel(t, year, sel)}
           </span>
-          <span className="of" id="hdrOf">
+          <span className="of" id="hdrOf" hidden={showReset}>
             {t.day.of(sel + 1, SEASON_DAYS)}
           </span>
+          <button
+            className="resetlink"
+            id="resetEdits"
+            hidden={!showReset}
+            title={t.reset.title}
+            onClick={resetEdits}
+          >
+            {t.reset.text}
+          </button>
         </div>
         <button
           className="btn sm sq"
