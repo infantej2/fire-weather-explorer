@@ -1,0 +1,20 @@
+# Fire Weather Playground
+
+An interactive, non-profit learning tool for the Canadian Forest Fire Danger Rating System (CFFDRS). It shows how daily weather builds the Fire Weather Index (FWI) codes over a fire season, and how fuel and weather drive fire behaviour (FBP). The interface is in English and French.
+
+> **Not an official product.** This is a personal project. It is not an official product of the Canadian Wildland Fire Information System (CWFIS), Natural Resources Canada or the Government of Canada, and must not be used for operational decisions.
+
+## Status
+
+The app is being migrated from a single HTML file to React + Vite + TypeScript. Progress is tracked in the roadmap issue and the milestones.
+
+- `legacy/index.html` is the original app, kept unchanged as the reference for the migration. Open it in a browser to run it.
+- `docs/legacy-inventory.md` maps the legacy code.
+
+## Credits
+
+The FWI and FBP calculations come from [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts). Weather and map data come from ERA5 through Open-Meteo, ECCC Climate Normals, Natural Earth and CWFIS. A full attribution file will follow before the first public release.
+
+## Licence
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
