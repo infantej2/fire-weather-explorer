@@ -111,6 +111,7 @@ export const fr: Strings = {
   reset: {
     text: '↺ Annuler les modifications',
     title: 'Remettre la météo d’origine de la saison',
+    labTitle: 'Remettre le vent, l’ICL et l’ICD de ce jour',
   },
   source: {
     role: { season: 'Saison chargée', lab: 'Météo de', explore: 'Valeurs de', map: '', danger: '' },
@@ -313,5 +314,91 @@ export const fr: Strings = {
     noneOn: (day: string) => `Pas d’indices le ${day}. `,
     startOn: (day: string) => `Ils démarrent le ${day}.`,
     never: 'Ils ne démarrent jamais cette saison.',
+  },
+  lab: {
+    canvasLabel:
+      'Versant en voxels montrant la zone brûlée et le front de flammes après la durée choisie. Faites glisser pour tourner.',
+    clockSmall: 'Temps depuis l’allumage',
+    tagSmall: 'L’image montre',
+    tagDay: 'Un nouveau feu, météo de ce jour',
+    tagEdited: 'Un nouveau feu, votre météo modifiée',
+    scaleSmall: 'Taille du terrain · glisser pour tourner',
+    out: {
+      ros: 'Propagation du front',
+      hfi: 'Intensité',
+      ft: 'Type de feu',
+      size: 'Taille actuelle',
+    },
+    noGl: 'La vue 3D a besoin de WebGL, que ce navigateur a désactivé. Les chiffres fonctionnent quand même.',
+    noLib:
+      'La vue 3D n’a pas pu charger sa bibliothèque graphique depuis Internet. Les chiffres fonctionnent quand même.',
+    grow: '▶ Voir grandir',
+    pause: '❚❚ Pause',
+    fuels: {
+      C1: 'C-1 Pessière à lichens',
+      C2: 'C-2 Pessière boréale',
+      C3: 'C-3 Pins gris ou pins tordus latifoliés matures',
+      C4: 'C-4 Jeunes pins gris ou pins tordus latifoliés',
+      C5: 'C-5 Pins rouges et pins blancs',
+      C6: 'C-6 Plantation de conifères',
+      C7: 'C-7 Pins ponderosa et douglas verts',
+      D1: 'D-1 Peupliers faux-trembles, sans feuilles',
+      M1: 'M-1 Forêt boréale mixte, sans feuilles',
+      M2: 'M-2 Forêt boréale mixte, avec feuilles',
+      O1a: 'O-1a Herbes aplaties',
+      O1b: 'O-1b Herbes mortes sur pied',
+      S1: 'S-1 Rémanents de pins gris ou de pins tordus latifoliés',
+      S2: 'S-2 Rémanents d’épinettes blanches et de sapins baumiers',
+      S3: 'S-3 Rémanents de thuyas, de pruches et de douglas verts côtiers',
+    },
+    fireTypes: { S: 'Surface', I: 'Cimes intermittent', C: 'Cimes continu' },
+    ros: (v: number) => `${v.toFixed(1).replace('.', ',')} m/min`,
+    hfi: (v: number) => `${Math.round(v).toLocaleString('fr-CA')} kW/m`,
+    // the legacy French copy puts a non-breaking space before the per cent sign here
+    ft: (name: string, cfb: number | null) =>
+      cfb === null ? name : `${name} ${Math.round(cfb * 100)}\u00a0%`,
+    dist: (m: number) =>
+      m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(2).replace('.', ',')} km`,
+    size: (length: string, width: string) => `${length} × ${width}`,
+    clock: (et: number, ha: number) => `${et} min · ${ha.toFixed(1).replace('.', ',')} ha`,
+    scale: (d: string) => `${d} de côté`,
+    minutes: (et: number) => `${et} min`,
+    percent: (v: number) => `${v} %`,
+    windSpeed: (v: number) => `${Math.round(v)} km/h`,
+    windDir: (wd: number) => {
+      const a = Math.abs(wd)
+      return a === 0
+        ? 'vers l’amont'
+        : a === 180
+          ? 'vers l’aval'
+          : a === 90
+            ? 'en travers de la pente'
+            : `${a}° de l’amont`
+    },
+    srcCustom: 'personnalisé',
+    srcFrom: (day: string) => `du ${day}`,
+    setup: {
+      where: 'Où est le feu',
+      fuel: 'Type de combustible',
+      pc: 'Proportion de conifères',
+      cur: 'Degré de dessèchement des herbes',
+      ps: 'Pente',
+      weather: 'Météo au feu',
+      weatherHelp:
+        'Ces valeurs partent du jour choisi. Déplacez un curseur pour essayer votre propre valeur.',
+      ws: 'Vitesse du vent',
+      wd: 'Le vent souffle',
+      ffmc: 'ICL (combustible léger)',
+      bui: 'ICD (combustible disponible)',
+      useDay: '↺ Reprendre les valeurs du jour choisi',
+      time: 'Durée',
+      et: 'Temps depuis l’allumage',
+      help: 'La Méthode PCI suppose le même combustible, la même pente et la même météo tout autour d’un feu allumé en un point, et le fait grandir en ellipse. Les vrais feux rencontrent des combustibles, un relief et une météo qui changent. Suivre cela demande un modèle de croissance des feux, ce que cette page ne tente pas de faire. La teneur en eau du feuillage est calculée pour un site boréal à 55° N, 115° O, 600 m.',
+    },
+    compare: {
+      heading: 'Tous les combustibles le jour choisi',
+      help: 'Propagation du front sur terrain plat avec le vent du réglage du feu. Cliquez sur un combustible pour le charger dans le labo 3D.',
+      key: { S: 'Surface', I: 'Cimes intermittent', C: 'Cimes continu' },
+    },
   },
 }
