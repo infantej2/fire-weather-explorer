@@ -1,5 +1,6 @@
 // Pass/fail check for chunk 4: the first-load bundle excludes map data.
 // Chunk 7 adds: three.js (Fire lab's hillside) loads on demand, not in the first load.
+// Chunk 9 adds: Fire map's view, renderers and strings load on demand with the map data.
 //
 // Builds the app plus a probe page that imports the data layer the way the app will
 // (seasons statically, map loaders dynamically), then reads Vite's manifest:
@@ -25,6 +26,15 @@ const MAP_DATA = [
 ]
 const MAP_ASSETS = ['src/data/map/hotspots.bin', 'src/data/map/fwi-grid.bin']
 const LAZY_MODULES = ['src/renderers/hillside.ts']
+// Fire map's UI: each is an on-demand chunk, and none of their code or text is in the first load
+const MAP_UI = [
+  'src/components/organisms/MapView.tsx',
+  'src/components/organisms/MapPane.tsx',
+  'src/components/organisms/AboutMapPane.tsx',
+  'src/renderers/map.ts',
+]
+// distinctive text of the map renderer (a property name) and of the map strings, EN and FR
+const MAP_UI_MARKERS = ['lightningLabel', 'Pixel map of Canada', 'Carte du Canada en pixels']
 const FIRST_LOAD_BUDGET = 400 * 1024 // bytes of JS before any user action
 
 await build({
@@ -74,6 +84,9 @@ for (const entry of ENTRIES) {
   for (const marker of ['"lakes"', '"roots"', '"miss"', '"startDayOfYear"']) {
     if (text.includes(marker)) fail.push(`${entry}: first load contains map data (${marker})`)
   }
+  for (const marker of MAP_UI_MARKERS) {
+    if (text.includes(marker)) fail.push(`${entry}: first load contains Fire map UI (${marker})`)
+  }
   // three.js's own messages name its classes; none may be in a first-load file
   if (text.includes('THREE.WebGLRenderer'))
     fail.push(`${entry}: first load contains three.js (THREE.WebGLRenderer)`)
@@ -100,6 +113,15 @@ for (const key of LAZY_MODULES) {
     console.log(`${key}: own chunk ${m.file} with three.js, ${kb.toFixed(0)} KB, on demand`)
   }
 }
+for (const key of MAP_UI) {
+  const m = manifest[key]
+  if (!m) fail.push(`${key}: not emitted as its own chunk`)
+  else if (!m.isDynamicEntry) fail.push(`${key}: not loaded on demand`)
+  else
+    console.log(
+      `${key}: own chunk ${m.file}, ${(fs.statSync(path.join(OUT, m.file)).size / 1024).toFixed(0)} KB, on demand`,
+    )
+}
 const allAssets = new Set(Object.values(manifest).flatMap((m) => [m.file, ...(m.assets ?? [])]))
 for (const key of MAP_ASSETS) {
   const m = manifest[key]
@@ -115,4 +137,4 @@ if (fail.length) {
   console.error('FAIL\n' + fail.map((f) => '  ' + f).join('\n'))
   process.exit(1)
 }
-console.log('PASS: first-load bundle excludes map data and three.js')
+console.log('PASS: first-load bundle excludes map data, the map UI and three.js')
