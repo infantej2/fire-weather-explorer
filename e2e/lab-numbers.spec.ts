@@ -6,6 +6,10 @@ import { expect, test, type Page } from '@playwright/test'
 import { LAB_CASES, setUpCase } from './lab.ts'
 import { openApp, openLegacy, setControl } from './legacy.ts'
 
+// these tests drive two pages step by step; on shared CI runners, next to the WebGL tests in
+// other workers, they can need more than the default 30 s
+test.describe.configure({ timeout: 120_000 })
+
 /** Everything Fire lab shows for the current setup: outputs, labels, header and Compare fuels. */
 async function readout(page: Page) {
   // textContent, not innerText, so non-breaking spaces count
