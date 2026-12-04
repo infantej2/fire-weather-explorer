@@ -29,6 +29,31 @@ jobs:
       - run: npm run test
       - run: npm run build
 
+  cffdrs:
+    name: cffdrs_ts test suite (pinned commit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read the pinned commit from package-lock.json
+        id: pin
+        run: |
+          sha=$(node -p "require('./package-lock.json').packages['node_modules/cffdrs'].resolved.split('#')[1]")
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "cffdrs_ts pinned at $sha"
+      - uses: actions/checkout@v5
+        with:
+          repository: cffdrs/cffdrs_ts
+          ref: ${{ steps.pin.outputs.sha }}
+          path: cffdrs_ts
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Run upstream tests
+        working-directory: cffdrs_ts
+        run: |
+          npm ci
+          npm test
+
   e2e:
     name: Playwright (Chromium)
     if: github.event_name == 'push' || github.base_ref == 'main'
