@@ -43,3 +43,19 @@ export async function openTab(page: Page, tab: string) {
   await expect(page.locator(`[data-pane="${tab}"]`)).toBeAttached()
   await expect(page.locator(`[data-pane="${tab}"] > *`).first()).toBeAttached()
 }
+
+/**
+ * Waits for running transitions and animations that end (a button changing colour, the panel
+ * sliding), so a check sees the settled page and not a frame in between.
+ */
+export async function settled(page: Page) {
+  await page.waitForTimeout(100)
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  )
+}

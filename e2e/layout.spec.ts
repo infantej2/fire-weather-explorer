@@ -8,37 +8,29 @@
 // - against legacy: the header, stage, panel, timeline and every control with an id sit at the
 //   same place and size as on the legacy page (within 1 px).
 import { expect, test, type Page } from '@playwright/test'
-import { BREAKPOINTS, MODES, openMode } from './a11y.ts'
+import { BREAKPOINTS, MODES, openMode, settled } from './a11y.ts'
 import { openApp, openLegacy } from './legacy.ts'
 
 /**
  * Problems inherited from legacy whose fix changes the look, with the issue that fixes them (mockup
- * first). Still found and printed, but they don't fail the test until their issue lands.
+ * first). Still found and printed, but they don't fail the test until their issue lands. Empty
+ * since #32.
  */
-const TRACKED: Record<string, string> = {
-  // on a phone, in French, the long question title pushes the stage bar's Sweep button past the
-  // clipped edge of the stage bar
-  'explore, panel closed: #qSweep sticks out sideways': '#32',
+const TRACKED: Record<string, string> = {}
+
+/**
+ * Intended differences from legacy's layout: which positions not to compare, and when. The own
+ * checks still apply to them.
+ */
+const INTENDED: Record<string, (width: number, where: string) => boolean> = {
+  // #32: below 600 px the question title shrinks, so the stage bar's Sweep button sits further left
+  '#qSweep': (width, where) => width <= 600 && where.startsWith('explore'),
 }
 
 const REGIONS = ['header.top', '.stage', '.panel', '.dock']
 const CONTROLS = 'button, input, select, a[href], summary, [tabindex="0"]'
 // compared with legacy by id: the controls and the views (some gained tabindex in this chunk)
 const PLACED = 'button, input, select, a[href], summary, canvas, svg'
-
-/** Waits for running transitions and animations that end (the panel sliding open or shut). */
-async function settled(page: Page) {
-  await page.waitForTimeout(100)
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => {})),
-    ),
-  )
-  await page.waitForTimeout(100)
-}
 
 /** Checks that need no reference: returns a list of problems, empty when the layout holds. */
 async function problems(page: Page): Promise<string[]> {
@@ -204,6 +196,7 @@ for (const bp of BREAKPOINTS)
           const got = await geometry(app)
           if (hasLive) await live.evaluate((e) => ((e as HTMLElement).hidden = false))
           for (const k of Object.keys({ ...want, ...got })) {
+            if (INTENDED[k]?.(bp.width, where)) continue
             const a = want[k]
             const b = got[k]
             if (!a || !b) found.push(`${where}: ${k} ${a ? 'missing in the app' : 'not in legacy'}`)

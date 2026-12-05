@@ -33,6 +33,7 @@ function Tile({ k, wide }: { k: Code; wide?: boolean }) {
             {' '}
             <span
               className="pill"
+              data-c={c.i + 1}
               style={{ background: c.color, fontSize: '12px', verticalAlign: '4px' }}
             >
               {c.name}

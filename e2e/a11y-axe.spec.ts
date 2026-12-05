@@ -3,25 +3,28 @@
 // guide open and with a fire's card open on the map.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { BREAKPOINTS, MODES, openMode, openTab, panelTabs } from './a11y.ts'
+import { BREAKPOINTS, MODES, openMode, openTab, panelTabs, settled } from './a11y.ts'
 
 /**
  * Rules whose findings are tracked elsewhere, with the issue that fixes them. They are still
- * scanned and printed, but don't fail the test until their issue lands.
+ * scanned and printed, but don't fail the test until their issue lands. Empty since #32.
  */
-const TRACKED: Record<string, string> = {
-  // white text on orange, green and blue: a design change, mockup first
-  'color-contrast': '#32',
-}
+const TRACKED: Record<string, string> = {}
 
 interface Finding {
   where: string
   rule: string
   impact: string
   targets: string[]
+  /** axe's own explanation of the first node (colours and ratio for contrast) */
+  detail: string
 }
 
 async function scan(page: Page, where: string, out: Finding[]) {
+  // the pointer rests in a corner (not over the control just clicked, where a hover style or a
+  // tooltip could cover it) and every transition has ended before axe measures colours
+  await page.mouse.move(1, 1)
+  await settled(page)
   const r = await new AxeBuilder({ page }).analyze()
   for (const v of r.violations) {
     if (v.impact !== 'serious' && v.impact !== 'critical') continue
@@ -30,6 +33,7 @@ async function scan(page: Page, where: string, out: Finding[]) {
       rule: v.id,
       impact: v.impact,
       targets: v.nodes.map((n) => n.target.join(' ')),
+      detail: (v.nodes[0]?.any[0] ?? v.nodes[0]?.all[0] ?? v.nodes[0]?.none[0])?.message ?? '',
     })
   }
 }
@@ -65,6 +69,16 @@ for (const bp of BREAKPOINTS)
             }
             await page.waitForTimeout(300)
             await scan(page, `${mode}/${tab}`, found)
+            scans++
+          }
+          // Season with a weather brush picked: the paint bar shows over the timeline
+          if (mode === 'season') {
+            await openTab(page, 'weather')
+            await page.locator('[data-brush]').first().click()
+            await expect(page.locator('#paintBar')).toBeVisible()
+            await scan(page, 'season/brush picked', found)
+            await page.keyboard.press('Escape')
+            await expect(page.locator('#paintBar')).toBeHidden()
             scans++
           }
           // the panel closed: quick bars take its place

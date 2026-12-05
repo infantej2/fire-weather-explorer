@@ -20,22 +20,29 @@ There are also two keyboard additions, neither of them in legacy:
 
 Both canvases are in the Tab order, with `role="img"`, their existing label and the keys as `aria-description` (EN and FR). A view that uses an arrow key marks the event as handled, and the global ← / → day stepping skips it. Everywhere else, ← and → still step the day.
 
-## Left for #32 (they change the look: mockup first)
+## Fixed in #32 (changes the look, from the approved mockup)
 
-- **Colour contrast:** white text on orange, green and blue (hot buttons, the FWI pill, the danger cell, the source kind badges): 2.5 to 4.0:1 against the 4.5:1 AA asks.
-- **Phone, French, panel closed:** in What drives what, the long question title pushes the stage bar's Sweep button past the stage bar's clipped edge.
+Option A of the mockup: **keep the colours, pick the text.** Nothing on the charts, maps or flames changes colour.
 
-Each test keeps a `TRACKED` list for these. The findings are still scanned and printed, but they don't fail the test. #32 empties the list.
+- **Text on the fire orange** (hot buttons, the Made badge, the source chip, the paint bar, the reset link): new variables `--hot` and `--on-hot`. In light theme the orange behind the text is one shade deeper (`#b8430f`, white text 5.5:1). In dark theme it keeps the bright `--fire` with dark text (6.3:1).
+- **Danger-class pills** (header FWI pill, Codes tab): each carries `data-c` (1–5). Moderate, High and Very high get dark text (4.6 to 7.9:1); Low and Extreme keep white (5.3 and 5.5:1).
+- **Season kind badges:** Typical gets dark text on green (4.6:1). Real keeps white on blue in light theme (4.9:1) and gets dark text on the dark theme's light blue (6.5:1).
+- **Phone stage bar:** below 600 px the question title shrinks and ends in "…", so the quick Sweep button always fits.
+
+The CSS is in `src/styles/a11y.css`, after `legacy.css`. Both tests' `TRACKED` lists are now empty. The layout test's `INTENDED` list skips the legacy position check for `#qSweep` in What drives what below 600 px; the test's own checks still run on it.
+
+The screenshot parity specs still pass, with the same tolerance, because the changed elements are small. Where a hot button shows on the stage (the map's controls, Fire lab's quick bar), up to 0.19 % of pixels now differ from legacy; before they matched exactly.
 
 ## The checks
 
-- **`e2e/a11y-axe.spec.ts`:** runs axe (`@axe-core/playwright`) at 1440×900, 900×1000 and 390×844, light and dark, English and French. That's 12 runs of 19 scans each:
+- **`e2e/a11y-axe.spec.ts`:** runs axe (`@axe-core/playwright`) at 1440×900, 900×1000 and 390×844, light and dark, English and French. That's 12 runs of 20 scans each:
   - the first-visit guide;
   - every panel tab of every mode;
   - each mode with the panel closed;
-  - the map with a fire's card open.
+  - the map with a fire's card open;
+  - Season with a weather brush picked (the paint bar).
 
-  _Pass:_ no serious or critical finding outside `TRACKED`.
+  _Pass:_ no serious or critical finding, with no exceptions.
 
 - **`e2e/layout.spec.ts`:** at the same three widths, EN and FR, in every mode, with the panel open and closed.
   - _Against legacy:_ the header, stage, panel, timeline and every control, canvas and SVG with an id are at the same position and size, within 1 px. Legacy hides the Live weather option when it can't reach Open-Meteo, as in these offline tests; the app always shows it, so it is set aside while comparing.
