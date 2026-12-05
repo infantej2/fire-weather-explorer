@@ -1,10 +1,14 @@
-// Helpers for the Fire map parity tests: open the map on either page and move it to a day.
+// Helpers for the Fire map and Danger vs fires parity tests: open a map mode on either page and
+// move it to a day.
 import { expect, type Page } from '@playwright/test'
 import { closeGuideIfOpen } from './legacy.ts'
 
-/** Switches to Fire map, closes its first-visit guide and waits until the fire data is drawn. */
-export async function openMap(page: Page): Promise<void> {
-  await page.locator('[data-mode="map"]').click()
+/**
+ * Switches to Fire map (or Danger vs fires), closes its first-visit guide and waits until the fire
+ * data and the daily FWI maps are in.
+ */
+export async function openMap(page: Page, mode: 'map' | 'danger' = 'map'): Promise<void> {
+  await page.locator(`[data-mode="${mode}"]`).click()
   await closeGuideIfOpen(page)
   await expect(page.locator('#mapView')).toBeVisible()
   // the totals show once the hotspots are unpacked and the danger class bar once the daily FWI maps
@@ -44,6 +48,22 @@ export async function mapHud(page: Page) {
     today: await text('mapHa'),
     burning: await text('mapNew'),
   }
+}
+
+/** The Danger vs fires tab: both bars (segment widths and titles), the summary and the table. */
+export async function dangerPanel(page: Page) {
+  return page.evaluate(() => {
+    const segs = (id: string) =>
+      [...document.querySelectorAll<HTMLElement>('#' + id + ' i')].map(
+        (i) => i.className + ' ' + i.style.width + ' ' + i.title,
+      )
+    return {
+      area: segs('dgArea'),
+      fire: segs('dgFire'),
+      sum: document.getElementById('dgSum')!.textContent,
+      table: document.getElementById('dgTab')!.textContent,
+    }
+  })
 }
 
 /** Today's danger numbers and the class bar's segment widths (shown in both map modes). */
