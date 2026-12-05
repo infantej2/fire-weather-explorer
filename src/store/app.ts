@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { SEASON_DAYS } from '../engine/index.ts'
 import { FIRST_TAB, MODES, TAB_MODE, type Mode, type PanelTab } from './modes.ts'
 import { createLabSlice, type LabSlice } from './lab.ts'
+import { createExploreSlice, type ExploreSlice } from './explore.ts'
 import { createMapSlice, type MapSlice } from './map.ts'
 import { createSeasonSlice, type SeasonSlice } from './season.ts'
 import { load, loadFlags, loadLang, save, saveLang } from './storage.ts'
@@ -10,7 +11,7 @@ import { pickLang, readHash, writeHash, type Lang } from './url.ts'
 
 export type Metric = 'fwi' | 'ffmc' | 'dmc' | 'dc' | 'isi' | 'bui'
 
-export interface AppState extends SeasonSlice, LabSlice, MapSlice {
+export interface AppState extends SeasonSlice, LabSlice, MapSlice, ExploreSlice {
   mode: Mode
   lang: Lang
   /** Selected season day, 0 = April 1 */
@@ -69,6 +70,7 @@ export const useAppStore = create<AppState>()((set, get, api) => ({
   ...createSeasonSlice(set, get, api),
   ...createLabSlice(set, get, api),
   ...createMapSlice(set, get, api),
+  ...createExploreSlice(set, get, api),
   metric: 'fwi',
   tab: { ...FIRST_TAB },
 

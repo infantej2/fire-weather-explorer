@@ -16,6 +16,7 @@ npm run format        # fix formatting
 npm run data:extract  # regenerate src/data and season strings from legacy/index.html
 npm run reference:capture  # regenerate engine fixtures from legacy/index.html (Linux, Node 24)
 npm run reference:map      # regenerate the Fire map data fixture from legacy/index.html
+npm run reference:explore  # regenerate the What drives what curve fixture from legacy/index.html
 ```
 
 ## Layout and rules

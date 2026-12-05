@@ -2,15 +2,17 @@
 
 Fire weather (FWI) and fire behaviour (FBP) maths, and the season builder. Pure TypeScript: no React, no DOM, no fetch, no module state.
 
-| Module        | What it does                                                                                             |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| `calendar.ts` | Season calendar: April 1 to September 30, 183 days                                                       |
-| `fwi.ts`      | `computeSeason(days, { lat, year })`: spring start-up rule, then FFMC, DMC, DC, ISI, BUI, FWI day by day |
-| `danger.ts`   | `dangerClass(fwi)`: index into the five danger classes                                                   |
-| `seasons.ts`  | Season weather: `madeSeason`, `typicalSeason`, `realSeason`                                              |
-| `brush.ts`    | `applyBrush(day, brush)`: the four weather brushes                                                       |
-| `fbp.ts`      | `runFbp(input)`: the Fire lab's FBP call (point-source fire, accelerating)                               |
-| `random.ts`   | Seeded generator and helpers shared by the season generators                                             |
+| Module              | What it does                                                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `calendar.ts`       | Season calendar: April 1 to September 30, 183 days                                                                                             |
+| `fwi.ts`            | `computeSeason(days, { lat, year })`: spring start-up rule, then FFMC, DMC, DC, ISI, BUI, FWI day by day                                       |
+| `danger.ts`         | `dangerClass(fwi)`: index into the five danger classes                                                                                         |
+| `seasons.ts`        | Season weather: `madeSeason`, `typicalSeason`, `realSeason`                                                                                    |
+| `brush.ts`          | `applyBrush(day, brush)`: the four weather brushes                                                                                             |
+| `fbp.ts`            | `runFbp(input)`: the Fire lab's FBP call (point-source fire, accelerating)                                                                     |
+| `random.ts`         | Seeded generator and helpers shared by the season generators                                                                                   |
+| `explore-inputs.ts` | What drives what's inputs and starting values (the part the store needs in the first load)                                                     |
+| `explore.ts`        | What drives what's experiments: curves, y ranges and the numbers under the chart. Loads on demand; import it directly, it is not in `index.ts` |
 
 The equations come from [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts) (GPL-3.0-or-later), pinned to the commit the legacy app bundled. See `docs/decisions/cffdrs-ts-pin.md`.
 
@@ -23,3 +25,5 @@ The equations come from [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts) (GPL-3.
 - the 4 brushes on two contrasting days, and the danger class at and around each class bound
 
 Regenerate the fixtures with `npm run reference:capture`, on Linux with Node 24, as CI runs. Other Node versions and operating systems can differ in the last bits of some Math functions (up to about 1e-11 in FBP intensity), which the tests tolerate but which shows up as noise in the fixture diff. It runs the legacy code itself in a Node sandbox, checks that the French and English copies agree, and is deterministic. Never edit the fixtures by hand.
+
+`explore.test.ts` checks every What drives what curve at 10 sampled x values (heat maps: 20 points on the diagonals) for two input sets, against `__fixtures__/explore.json` from `npm run reference:explore` (same method and Node advice as above).

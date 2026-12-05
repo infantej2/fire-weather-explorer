@@ -26,6 +26,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run data:check && npm run build && npm run bundle:check",
     "reference:capture": "node scripts/capture-reference.mjs",
     "reference:map": "node scripts/capture-map-reference.mjs",
+    "reference:explore": "node scripts/capture-explore-reference.mjs",
     "data:extract": "node scripts/extract-legacy-data.mjs",
     "data:check": "node scripts/extract-legacy-data.mjs --check",
     "bundle:check": "node scripts/check-bundle.mjs"

@@ -1,6 +1,7 @@
 // Pass/fail check for chunk 4: the first-load bundle excludes map data.
 // Chunk 7 adds: three.js (Fire lab's hillside) loads on demand, not in the first load.
 // Chunk 9 adds: Fire map's view, renderers and strings load on demand with the map data.
+// Chunk 8 adds: What drives what's view, panes, chart renderer and strings load on demand.
 //
 // Builds the app plus a probe page that imports the data layer the way the app will
 // (seasons statically, map loaders dynamically), then reads Vite's manifest:
@@ -42,6 +43,20 @@ const MAP_UI_MARKERS = [
   'Carte du Canada en pixels',
   'Was the danger high where fires burned?',
   'Le danger était-il élevé là où les feux ont brûlé?',
+]
+// the UI of What drives what: each is an on-demand chunk, and none of its code or text is in the first load
+const EXPLORE_UI = [
+  'src/components/organisms/ExploreView.tsx',
+  'src/components/organisms/ExplorePane.tsx',
+  'src/components/organisms/AboutExplorePane.tsx',
+]
+// distinctive text of the chart renderer and of the mode's strings and Sources tab, EN and FR
+const EXPLORE_UI_MARKERS = [
+  'stroke-dasharray="4 4"',
+  'How much does wind push ISI?',
+  'À quel point le vent fait-il monter l’IPI?',
+  'Sources and method: What drives what',
+  'Sources et méthode : Qui influe sur quoi',
 ]
 const FIRST_LOAD_BUDGET = 400 * 1024 // bytes of JS before any user action
 
@@ -95,6 +110,10 @@ for (const entry of ENTRIES) {
   for (const marker of MAP_UI_MARKERS) {
     if (text.includes(marker)) fail.push(`${entry}: first load contains Fire map UI (${marker})`)
   }
+  for (const marker of EXPLORE_UI_MARKERS) {
+    if (text.includes(marker))
+      fail.push(`${entry}: first load contains What drives what UI (${marker})`)
+  }
   // three.js's own messages name its classes; none may be in a first-load file
   if (text.includes('THREE.WebGLRenderer'))
     fail.push(`${entry}: first load contains three.js (THREE.WebGLRenderer)`)
@@ -121,7 +140,7 @@ for (const key of LAZY_MODULES) {
     console.log(`${key}: own chunk ${m.file} with three.js, ${kb.toFixed(0)} KB, on demand`)
   }
 }
-for (const key of MAP_UI) {
+for (const key of [...MAP_UI, ...EXPLORE_UI]) {
   const m = manifest[key]
   if (!m) fail.push(`${key}: not emitted as its own chunk`)
   else if (!m.isDynamicEntry) fail.push(`${key}: not loaded on demand`)
@@ -145,4 +164,6 @@ if (fail.length) {
   console.error('FAIL\n' + fail.map((f) => '  ' + f).join('\n'))
   process.exit(1)
 }
-console.log('PASS: first-load bundle excludes map data, the map UI and three.js')
+console.log(
+  'PASS: first-load bundle excludes map data, the map UI, the What drives what UI and three.js',
+)
