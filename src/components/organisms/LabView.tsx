@@ -115,7 +115,14 @@ export function LabView({ hidden }: { hidden: boolean }) {
   const p = (((h.lab.et - 1) / 119) * 100).toFixed(1) + '%'
   return (
     <div className="view" id="labView" hidden={hidden}>
-      <canvas id="labCanvas" ref={canvas} aria-label={t.lab.canvasLabel} />
+      <canvas
+        id="labCanvas"
+        ref={canvas}
+        tabIndex={0}
+        role="img"
+        aria-label={t.lab.canvasLabel}
+        aria-description={t.lab.canvasKeys}
+      />
       <div className="hud tl">
         <small>{t.lab.clockSmall}</small>
         <span id="labClock">{out.clock}</span>
@@ -141,6 +148,8 @@ export function LabView({ hidden }: { hidden: boolean }) {
         </label>
         <input
           id="qEt"
+          // its visible label word is hidden below 1000 px, so name it directly (chunk 10)
+          aria-label={t.lab.clockSmall}
           type="range"
           min={1}
           max={120}

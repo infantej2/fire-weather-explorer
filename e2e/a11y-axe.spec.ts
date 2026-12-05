@@ -1,0 +1,87 @@
+// Issue #11: no serious or critical axe findings, in every mode and panel tab, at the three
+// breakpoints, light and dark, English and French; also with the panel closed, with the first-visit
+// guide open and with a fire's card open on the map.
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { BREAKPOINTS, MODES, openMode, openTab, panelTabs } from './a11y.ts'
+
+/**
+ * Rules whose findings are tracked elsewhere, with the issue that fixes them. They are still
+ * scanned and printed, but don't fail the test until their issue lands.
+ */
+const TRACKED: Record<string, string> = {
+  // white text on orange, green and blue: a design change, mockup first
+  'color-contrast': '#32',
+}
+
+interface Finding {
+  where: string
+  rule: string
+  impact: string
+  targets: string[]
+}
+
+async function scan(page: Page, where: string, out: Finding[]) {
+  const r = await new AxeBuilder({ page }).analyze()
+  for (const v of r.violations) {
+    if (v.impact !== 'serious' && v.impact !== 'critical') continue
+    out.push({
+      where,
+      rule: v.id,
+      impact: v.impact,
+      targets: v.nodes.map((n) => n.target.join(' ')),
+    })
+  }
+}
+
+for (const bp of BREAKPOINTS)
+  for (const lang of ['en', 'fr'] as const)
+    for (const scheme of ['light', 'dark'] as const)
+      test(`axe: no serious or critical findings · ${bp.name} · ${lang} · ${scheme}`, async ({
+        browser,
+      }, info) => {
+        test.setTimeout(300_000)
+        const ctx = await browser.newContext({
+          viewport: { width: bp.width, height: bp.height },
+          colorScheme: scheme,
+          baseURL: info.project.use.baseURL,
+        })
+        const page = await ctx.newPage()
+        await page.goto(`/#lang=${lang}`)
+        // the first-visit guide, open
+        await expect(page.locator('#guideDlg')).toBeVisible()
+        const found: Finding[] = []
+        await scan(page, 'guide dialog', found)
+        await page.locator('#guideOk').click()
+        let scans = 1
+        for (const mode of MODES) {
+          await openMode(page, mode)
+          for (const tab of await panelTabs(page)) {
+            await openTab(page, tab)
+            // the map's fire card, opened from the list of fires
+            if (tab === 'mapctl' && mode === 'map') {
+              await page.locator('#mapTop [data-fire]').first().click()
+              await expect(page.locator('#mapCard')).toBeVisible()
+            }
+            await page.waitForTimeout(300)
+            await scan(page, `${mode}/${tab}`, found)
+            scans++
+          }
+          // the panel closed: quick bars take its place
+          await page.locator('#pToggle').click()
+          await scan(page, `${mode}/panel closed`, found)
+          await page.locator('#pToggle').click()
+          scans++
+        }
+        const tracked = found.filter((f) => TRACKED[f.rule])
+        const failing = found.filter((f) => !TRACKED[f.rule])
+        for (const f of tracked)
+          console.log(
+            `tracked in ${TRACKED[f.rule]}: ${f.where} ${f.rule} ${f.targets.join(' | ')}`,
+          )
+        console.log(
+          `${bp.name} ${lang} ${scheme}: ${scans} scans, ${failing.length} failing findings`,
+        )
+        expect(failing).toEqual([])
+        await ctx.close()
+      })

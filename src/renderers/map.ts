@@ -1272,7 +1272,12 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
     raf = requestAnimationFrame(frame)
   }
 
-  /* zoom and pan: wheel, pinch, drag, buttons */
+  /* zoom and pan: wheel, pinch, drag, buttons, keys */
+  function fitCanada() {
+    kz = kzFit
+    cx = (CANADA.x0 + CANADA.x1) / 2
+    cy = (CANADA.y0 + CANADA.y1) / 2
+  }
   function zoomAt(f: number, mx: number, my: number) {
     const wx = cx + ((mx - vw / 2) / B) * s
     const wy = cy + ((my - vh / 2) / B) * s
@@ -1327,6 +1332,22 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
       if (k < 1 && running) requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
+  }
+
+  // keyboard (chunk 10, not in legacy): arrows pan an eighth of the view, + and - zoom about the
+  // centre as the zoom buttons do, 0 fits Canada
+  function onKey(e: KeyboardEvent) {
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+      e.key
+    ]
+    if (step) {
+      cx += ((step[0]! * vw) / 8 / B) * s
+      cy += ((step[1]! * vh) / 8 / B) * s
+    } else if (e.key === '+' || e.key === '=') zoomAt(1 / 1.6, vw / 2, vh / 2)
+    else if (e.key === '-' || e.key === '_') zoomAt(1.6, vw / 2, vh / 2)
+    else if (e.key === '0') fitCanada()
+    else return
+    e.preventDefault()
   }
 
   /* picking: the satellite fire area under the pointer */
@@ -1495,6 +1516,7 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
     wired = true
     fx.addEventListener('wheel', onWheel, { passive: false })
     fx.addEventListener('pointerdown', onDown)
+    fx.addEventListener('keydown', onKey)
     fx.addEventListener('pointermove', onMove)
     fx.addEventListener('pointerup', onUp)
     fx.addEventListener('pointercancel', onCancel)
@@ -1521,6 +1543,7 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
       raf = 0
       fx.removeEventListener('wheel', onWheel)
       fx.removeEventListener('pointerdown', onDown)
+      fx.removeEventListener('keydown', onKey)
       fx.removeEventListener('pointermove', onMove)
       fx.removeEventListener('pointerup', onUp)
       fx.removeEventListener('pointercancel', onCancel)
@@ -1531,11 +1554,7 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
     },
     zoomIn: () => zoomAt(1 / 1.6, vw / 2, vh / 2),
     zoomOut: () => zoomAt(1.6, vw / 2, vh / 2),
-    fit: () => {
-      kz = kzFit
-      cx = (CANADA.x0 + CANADA.x1) / 2
-      cy = (CANADA.y0 + CANADA.y1) / 2
-    },
+    fit: () => fitCanada(),
     showFire: (f) => {
       sel = { x: f.x, y: f.y }
       selComp = -1

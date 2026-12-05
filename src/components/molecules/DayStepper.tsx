@@ -84,7 +84,7 @@ export function DayStepper() {
         >
           ▶
         </button>
-        <button className="btn sm hot" id="play" aria-label={t.day.playLabel} onClick={play}>
+        <button className="btn sm hot" id="play" aria-description={t.day.playLabel} onClick={play}>
           <span aria-hidden="true">{playing ? '❚❚' : '▶'}</span> {playing ? t.day.stop : t.day.play}
         </button>
       </div>

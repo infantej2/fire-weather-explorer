@@ -4,6 +4,8 @@
 export const mapEn = {
   canvasLabel:
     'Pixel map of Canada. Fires of 200 ha or more appear on their reported start date and leave a burned scar. Click a fire for details.',
+  /** Keyboard help for the focused map (not in legacy) */
+  canvasKeys: 'Arrow keys move the map; + and - zoom; 0 shows all of Canada.',
   hudSub: '2026 · satellite heat detections, 1 km blocks',
   unpackFail: "This browser can't unpack the fire data. Try an up-to-date browser.",
   /** "Jul 12, 2026" */

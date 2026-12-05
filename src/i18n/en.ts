@@ -36,7 +36,7 @@ export const en = {
   },
   fwiShort: 'FWI',
   codesNotStarted: 'Codes not started',
-  lang: { other: 'fr', button: 'FR', title: 'Afficher la page en français', label: 'Français' },
+  lang: { other: 'fr', button: 'FR', title: 'Afficher la page en français', label: 'FR, Français' },
   help: { button: 'How to use', label: 'How to use' },
   stage: {
     label: 'Scene',
@@ -289,6 +289,8 @@ export const en = {
   lab: {
     canvasLabel:
       'Voxel hillside showing the burned area and flame front after the chosen time. Drag to turn.',
+    /** Keyboard help for the focused hillside (not in legacy) */
+    canvasKeys: 'Arrow keys turn and tilt it; + and - zoom.',
     clockSmall: 'Time since ignition',
     tagSmall: 'Picture shows',
     tagDay: "One new fire, this day's weather",
