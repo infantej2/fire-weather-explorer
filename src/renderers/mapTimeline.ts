@@ -1,5 +1,6 @@
-// The timeline under Fire map: new fire area per day (bars) and the total so far (line), with the
-// day cursor and a veil over later days. Click or drag to move through the season.
+// The timeline under the map: on Fire map, new fire area per day (bars) and the total so far (line);
+// on Danger vs fires, each day's map by danger class (stacked bars, hatched where no map was
+// published) over the new fire area. A day cursor and a veil over later days; click or drag to move.
 // A port of the legacy `renderTl`, `seek` and their pointer handlers (legacy/index.html, EN copy
 // lines 5663–5692). The bars are built once per size; playing only moves the cursor and the veil.
 import { MAP_DAYS } from '../data/map-calendar.ts'
@@ -11,6 +12,8 @@ export interface MapTimelineData {
   /** km² newly seen each day, and the running total */
   newKm: number[]
   cumKm: number[]
+  /** Danger vs fires: each day's share of the map in each danger class (null: no map that day) */
+  share?: (number[] | null)[] | null
 }
 
 export interface MapTimelineCallbacks {
@@ -53,7 +56,8 @@ export function createMapTimeline(
     const ph = H - T - Bt
     const xw = pw / ND
     const ready = !!data
-    const key = [w, H, false, ready, months.join()].join()
+    const share = data?.share ?? null
+    const key = [w, H, !!share, ready, months.join()].join()
     if (key !== tlKey || !move) {
       tlKey = key
       tl.setAttribute('viewBox', '0 0 ' + w + ' ' + H)
@@ -70,45 +74,105 @@ export function createMapTimeline(
         months[3 + m] +
         '</text>'
       let o = ''
-      MSTART.forEach((i, m) => {
-        const x = (L + i * xw).toFixed(1)
+      if (share) {
+        const h1 = Math.round(ph * 0.6)
+        const h2 = ph - h1 - 3
         o +=
-          '<line x1="' +
-          x +
-          '" x2="' +
-          x +
-          '" y1="' +
-          T +
-          '" y2="' +
-          (T + ph) +
-          '" stroke="var(--soft)"/>' +
-          mon(i, m)
-      })
-      newKm.forEach((n, i) => {
-        if (!n) return
-        const h = Math.max(2, (n / maxN) * ph)
-        o +=
-          '<rect x="' +
-          (L + i * xw).toFixed(1) +
-          '" y="' +
-          (T + ph - h).toFixed(1) +
-          '" width="' +
-          Math.max(1, xw - 0.6).toFixed(1) +
-          '" height="' +
-          h.toFixed(1) +
-          '" fill="var(--fire)" opacity=".95"/>'
-      })
-      if (cumKm.length) {
-        let d = ''
-        cumKm.forEach((c, i) => {
-          d +=
-            (i ? 'L' : 'M') +
-            (L + (i + 0.5) * xw).toFixed(1) +
-            ' ' +
-            (T + ph - (c / maxH) * ph).toFixed(1)
+          '<defs><pattern id="tlhatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="var(--surface2)"/><line x1="0" y1="0" x2="0" y2="4" stroke="var(--soft)" stroke-width="2"/></pattern></defs>'
+        MSTART.forEach((i, m) => {
+          o += mon(i, m)
         })
-        o +=
-          '<path d="' + d + '" fill="none" stroke="var(--ink)" stroke-width="1.5" opacity=".55"/>'
+        share.forEach((sh, i) => {
+          const x = (L + i * xw).toFixed(1)
+          const ww = Math.max(1, xw + 0.3).toFixed(1)
+          if (!sh) {
+            o +=
+              '<rect x="' +
+              x +
+              '" y="' +
+              T +
+              '" width="' +
+              ww +
+              '" height="' +
+              h1 +
+              '" fill="url(#tlhatch)"/>'
+            return
+          }
+          let y = T + h1
+          sh.forEach((v, c) => {
+            const hh = v * h1
+            if (hh < 0.05) return
+            y -= hh
+            o +=
+              '<rect x="' +
+              x +
+              '" y="' +
+              y.toFixed(2) +
+              '" width="' +
+              ww +
+              '" height="' +
+              (hh + 0.2).toFixed(2) +
+              '" fill="var(--c' +
+              (c + 1) +
+              ')"/>'
+          })
+        })
+        const y2 = T + h1 + 3
+        newKm.forEach((n, i) => {
+          if (!n) return
+          const hh = Math.max(1, (n / maxN) * h2)
+          o +=
+            '<rect x="' +
+            (L + i * xw).toFixed(1) +
+            '" y="' +
+            (y2 + h2 - hh).toFixed(1) +
+            '" width="' +
+            Math.max(1, xw - 0.6).toFixed(1) +
+            '" height="' +
+            hh.toFixed(1) +
+            '" fill="var(--ink)" opacity=".85"/>'
+        })
+      } else {
+        MSTART.forEach((i, m) => {
+          const x = (L + i * xw).toFixed(1)
+          o +=
+            '<line x1="' +
+            x +
+            '" x2="' +
+            x +
+            '" y1="' +
+            T +
+            '" y2="' +
+            (T + ph) +
+            '" stroke="var(--soft)"/>' +
+            mon(i, m)
+        })
+        newKm.forEach((n, i) => {
+          if (!n) return
+          const h = Math.max(2, (n / maxN) * ph)
+          o +=
+            '<rect x="' +
+            (L + i * xw).toFixed(1) +
+            '" y="' +
+            (T + ph - h).toFixed(1) +
+            '" width="' +
+            Math.max(1, xw - 0.6).toFixed(1) +
+            '" height="' +
+            h.toFixed(1) +
+            '" fill="var(--fire)" opacity=".95"/>'
+        })
+        if (cumKm.length) {
+          let d = ''
+          cumKm.forEach((c, i) => {
+            d +=
+              (i ? 'L' : 'M') +
+              (L + (i + 0.5) * xw).toFixed(1) +
+              ' ' +
+              (T + ph - (c / maxH) * ph).toFixed(1)
+          })
+          o +=
+            '<path d="' + d + '" fill="none" stroke="var(--ink)" stroke-width="1.5" opacity=".55"/>'
+        }
       }
       o +=
         '<rect y="' +
