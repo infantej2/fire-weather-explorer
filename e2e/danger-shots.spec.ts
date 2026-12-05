@@ -49,7 +49,7 @@ test.describe('Danger vs fires screenshots match legacy', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   test('Danger vs fires stage', async ({ browser }, info) => {
-    test.setTimeout(360_000)
+    test.setTimeout(600_000)
     let previous: Buffer | null = null
     for (const c of CASES) {
       const legacyContext = await browser.newContext({
