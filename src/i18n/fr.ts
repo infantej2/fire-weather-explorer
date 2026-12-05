@@ -48,7 +48,7 @@ export const fr: Strings = {
   },
   fwiShort: 'IFM',
   codesNotStarted: 'Indices en attente',
-  lang: { other: 'en', button: 'EN', title: 'Show this page in English', label: 'English' },
+  lang: { other: 'en', button: 'EN', title: 'Show this page in English', label: 'EN, English' },
   help: { button: 'Mode d’emploi', label: 'Mode d’emploi' },
   stage: {
     label: 'Scène',
@@ -318,6 +318,7 @@ export const fr: Strings = {
   lab: {
     canvasLabel:
       'Versant en voxels montrant la zone brûlée et le front de flammes après la durée choisie. Faites glisser pour tourner.',
+    canvasKeys: 'Flèches : tourner et incliner ; + et - : zoom.',
     clockSmall: 'Temps depuis l’allumage',
     tagSmall: 'L’image montre',
     tagDay: 'Un nouveau feu, météo de ce jour',

@@ -98,19 +98,22 @@ export function Panel() {
   }, [mode, current])
   return (
     <section className="panel box" aria-label={t.panel.label}>
-      <div className="tabs" role="tablist" aria-label={t.panel.label}>
-        {tabsFor(mode).map((p) => (
-          <button
-            key={p}
-            role="tab"
-            data-ptab={p}
-            data-for={mode}
-            aria-selected={current === p}
-            onClick={() => openTab(p)}
-          >
-            {t.panel.tabs[tabKey(p)]}
-          </button>
-        ))}
+      <div className="tabs">
+        {/* the tab list holds only the tabs; the panel toggle sits beside it (display: contents keeps the legacy layout) */}
+        <div className="tablist" role="tablist" aria-label={t.panel.label}>
+          {tabsFor(mode).map((p) => (
+            <button
+              key={p}
+              role="tab"
+              data-ptab={p}
+              data-for={mode}
+              aria-selected={current === p}
+              onClick={() => openTab(p)}
+            >
+              {t.panel.tabs[tabKey(p)]}
+            </button>
+          ))}
+        </div>
         <button
           className="ptoggle"
           id="pToggle"
@@ -123,7 +126,7 @@ export function Panel() {
           <span className="pt">{open ? t.panel.hideText : t.panel.showText}</span>
         </button>
       </div>
-      <div className="pbody" id="pbody" ref={body}>
+      <div className="pbody" id="pbody" ref={body} tabIndex={0}>
         <div data-pane={current} key={current}>
           <Pane tab={current} />
         </div>

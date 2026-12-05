@@ -103,7 +103,14 @@ export function MapView({ hidden }: { hidden: boolean }) {
   return (
     <div className="view" id="mapView" hidden={hidden} ref={view}>
       <canvas id="mapBase" aria-hidden="true" ref={base} />
-      <canvas id="mapFx" aria-label={m.canvasLabel} ref={fx} />
+      <canvas
+        id="mapFx"
+        tabIndex={0}
+        role="img"
+        aria-label={m.canvasLabel}
+        aria-description={m.canvasKeys}
+        ref={fx}
+      />
       <div className="hud tl maphud">
         <small id="mapHudSub">{sub}</small>
         <span className="mapdate" id="mapDate">
@@ -193,7 +200,7 @@ export function MapView({ hidden }: { hidden: boolean }) {
           <button
             className="btn sm"
             id="mapSpeed"
-            aria-label={m.speedLabel}
+            aria-description={m.speedLabel}
             onClick={cycleMapSpeed}
           >
             {m.speed(speed)}

@@ -17,6 +17,8 @@ export function AppShell() {
   // ← and → move one day in Season and Fire lab, as in the legacy app.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // a focused view that used the key itself (the Fire lab hillside turns with arrows)
+      if (e.defaultPrevented) return
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase() ?? ''
       if (tag === 'input' || tag === 'select' || tag === 'textarea') return
       const s = useAppStore.getState()

@@ -4,6 +4,7 @@ import type { MapStrings } from './map.ts'
 export const mapFr: MapStrings = {
   canvasLabel:
     'Carte du Canada en pixels. Les feux de 200 ha ou plus apparaissent à leur date de début signalée et laissent une cicatrice brûlée. Cliquez sur un feu pour les détails.',
+  canvasKeys: 'Flèches : déplacer la carte ; + et - : zoom ; 0 : tout le Canada.',
   hudSub: '2026 · chaleur détectée par satellite, blocs de 1 km',
   unpackFail:
     'Ce navigateur ne peut pas décompresser les données sur les feux. Essayez un navigateur à jour.',

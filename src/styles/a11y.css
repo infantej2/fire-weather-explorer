@@ -1,0 +1,7 @@
+/* Accessibility fixes that legacy doesn't have and that must not change the look (chunk 10, #11). */
+
+/* The panel's tab list wraps only the tabs, so the panel toggle beside them isn't a child of the
+   tablist. The wrapper takes no box of its own, so legacy's layout of .tabs is unchanged. */
+.tabs > .tablist {
+  display: contents;
+}

@@ -161,6 +161,30 @@ export function createHillside(cv: HTMLCanvasElement, opts: HillsideOptions): Hi
   touch()
   cv.addEventListener('pointerdown', touch)
   cv.addEventListener('wheel', touch, { passive: true })
+  // keyboard (chunk 10, not in legacy): arrows turn the diorama around its centre and tilt it,
+  // + and - move closer or further, within the same limits as dragging and the wheel
+  const orbit = new T.Spherical()
+  const offset = new T.Vector3()
+  const onKey = (e: KeyboardEvent) => {
+    const turn = { ArrowLeft: -0.15, ArrowRight: 0.15 }[e.key] ?? 0
+    const tilt = { ArrowUp: -0.1, ArrowDown: 0.1 }[e.key] ?? 0
+    const zoom = { '+': 0.9, '=': 0.9, '-': 1.1, _: 1.1 }[e.key] ?? 1
+    if (!turn && !tilt && zoom === 1) return
+    e.preventDefault()
+    touch()
+    offset.copy(camera.position).sub(controls.target)
+    orbit.setFromVector3(offset)
+    orbit.theta += turn
+    orbit.phi = Math.min(controls.maxPolarAngle, Math.max(0.1, orbit.phi + tilt))
+    orbit.radius = Math.min(
+      controls.maxDistance,
+      Math.max(controls.minDistance, orbit.radius * zoom),
+    )
+    offset.setFromSpherical(orbit)
+    camera.position.copy(controls.target).add(offset)
+    controls.update()
+  }
+  cv.addEventListener('keydown', onKey)
 
   scene.add(new T.HemisphereLight(0xffffff, 0x4a4034, 0.75))
   const sun = new T.DirectionalLight(0xffffff, 0.65)
@@ -785,6 +809,7 @@ export function createHillside(cv: HTMLCanvasElement, opts: HillsideOptions): Hi
       mo.disconnect()
       cv.removeEventListener('pointerdown', touch)
       cv.removeEventListener('wheel', touch)
+      cv.removeEventListener('keydown', onKey)
       controls.dispose()
       scene.traverse((o) => {
         const m = o as Partial<THREE.Mesh>
