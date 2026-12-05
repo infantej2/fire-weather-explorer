@@ -7,8 +7,17 @@ import { LabView } from './LabView.tsx'
 
 // the map's view, renderer and data load on demand, the first time a map mode is shown
 const MapView = lazy(() => import('./MapView.tsx'))
+// What drives what's view, chart and strings load on demand too
+const ExploreView = lazy(() => import('./ExploreView.tsx'))
+const ExploreTitle = lazy(() =>
+  import('./ExploreView.tsx').then((m) => ({ default: m.ExploreTitle })),
+)
+const ExploreSub = lazy(() => import('./ExploreView.tsx').then((m) => ({ default: m.ExploreSub })))
+const ExploreQuick = lazy(() =>
+  import('./ExploreView.tsx').then((m) => ({ default: m.ExploreQuick })),
+)
 
-/** Stage frame: title bar and one view per mode. Season's forest floor, Fire lab's hillside and the map (Fire map and Danger vs fires share it) are drawn here; What drives what is filled in its chunk. */
+/** Stage frame: title bar and one view per mode. Season's forest floor, Fire lab's hillside, What drives what's chart and the map (Fire map and Danger vs fires share it) are drawn here. */
 export function Stage() {
   const t = useT()
   const mode = useAppStore((s) => s.mode)
@@ -17,15 +26,39 @@ export function Stage() {
   const onMap = view === 'map'
   const [mapOpened, setMapOpened] = useState(onMap)
   if (onMap && !mapOpened) setMapOpened(true)
+  const onExplore = view === 'explore'
+  const [exploreOpened, setExploreOpened] = useState(onExplore)
+  if (onExplore && !exploreOpened) setExploreOpened(true)
   return (
     <section className="stage box" aria-label={t.stage.label}>
       <div className="stagebar">
-        <span id="stageTitle">{t.stage[mode].title}</span>
+        <span id="stageTitle">
+          {onExplore ? (
+            <Suspense fallback={t.stage.explore.title}>
+              <ExploreTitle />
+            </Suspense>
+          ) : (
+            t.stage[mode].title
+          )}
+        </span>
         <SourceChip />
-        {t.stage[mode].sub && (
+        {onExplore ? (
           <span className="lbl" id="stageSub">
-            {t.stage[mode].sub}
+            <Suspense fallback={null}>
+              <ExploreSub />
+            </Suspense>
           </span>
+        ) : (
+          t.stage[mode].sub && (
+            <span className="lbl" id="stageSub">
+              {t.stage[mode].sub}
+            </span>
+          )
+        )}
+        {onExplore && (
+          <Suspense fallback={null}>
+            <ExploreQuick />
+          </Suspense>
         )}
       </div>
       <FloorView hidden={view !== 'season'} />
@@ -37,7 +70,13 @@ export function Stage() {
       ) : (
         <div className="view" id="mapView" hidden />
       )}
-      <div className="view" id="exploreView" hidden={view !== 'explore'} />
+      {onExplore || exploreOpened ? (
+        <Suspense fallback={<div className="view" id="exploreView" hidden={!onExplore} />}>
+          <ExploreView hidden={!onExplore} />
+        </Suspense>
+      ) : (
+        <div className="view" id="exploreView" hidden />
+      )}
     </section>
   )
 }

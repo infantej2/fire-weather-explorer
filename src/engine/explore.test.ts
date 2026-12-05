@@ -10,7 +10,7 @@ import {
   type ExploreInputs,
   type LineTopic,
   type TopicId,
-} from './index.ts'
+} from './explore.ts'
 
 interface LineCase {
   id: TopicId

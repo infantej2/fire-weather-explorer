@@ -15,6 +15,9 @@ const MapPane = lazy(() => import('./MapPane.tsx'))
 const AboutMapPane = lazy(() => import('./AboutMapPane.tsx'))
 const DangerPane = lazy(() => import('./DangerPane.tsx'))
 const AboutDangerPane = lazy(() => import('./AboutDangerPane.tsx'))
+// so do What drives what's, with its strings
+const ExplorePane = lazy(() => import('./ExplorePane.tsx'))
+const AboutExplorePane = lazy(() => import('./AboutExplorePane.tsx'))
 
 const tabKey = (t: PanelTab) =>
   t.startsWith('about-') ? 'about' : (t as Exclude<PanelTab, `about-${string}`>)
@@ -37,6 +40,18 @@ function Pane({ tab }: { tab: PanelTab }) {
       return <FuelsPane />
     case 'about-lab':
       return <AboutLabPane />
+    case 'explore':
+      return (
+        <Suspense fallback={null}>
+          <ExplorePane />
+        </Suspense>
+      )
+    case 'about-explore':
+      return (
+        <Suspense fallback={null}>
+          <AboutExplorePane />
+        </Suspense>
+      )
     case 'mapctl':
       return (
         <Suspense fallback={null}>
@@ -70,7 +85,7 @@ function Pane({ tab }: { tab: PanelTab }) {
   }
 }
 
-/** Control panel: tabs for the current mode and the open pane. Season, Fire lab, Fire map and Danger vs fires panes are ported; the other modes' arrive with their chunks. */
+/** Control panel: tabs for the current mode and the open pane. Every mode's panes are ported. */
 export function Panel() {
   const t = useT()
   const { mode, tab, openTab, panelShut, setPanel } = useAppStore()

@@ -6,4 +6,5 @@ export * from './seasons.ts'
 export * from './brush.ts'
 export * from './fbp.ts'
 export { rng, gauss } from './random.ts'
-export * from './explore.ts'
+// explore.ts is not re-exported: it loads on demand with What drives what (import it directly)
+export * from './explore-inputs.ts'

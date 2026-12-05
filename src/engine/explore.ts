@@ -4,27 +4,10 @@
 import { bui, dc, dmc, fbp, ffmc, fwi, isi, type FbpOutput } from 'cffdrs'
 import { dangerClass } from './danger.ts'
 import { GRASS_FUEL_LOAD, type FuelType } from './fbp.ts'
+import type { ExploreControl, ExploreInputs, ExploreKey, TopicId } from './explore-inputs.ts'
 
-/** The inputs the experiments' sliders move. */
-export type ExploreKey = 'ws' | 'ffmc' | 'dmc' | 'dc' | 'isi' | 'bui' | 'rain'
-/** One control of an experiment: a slider, or the fuel picker. */
-export type ExploreControl = ExploreKey | 'fuel'
-
-export interface ExploreInputs extends Record<ExploreKey, number> {
-  fuel: FuelType
-}
-
-/** Starting values (legacy `P`). */
-export const EXPLORE_DEFAULTS: Readonly<ExploreInputs> = {
-  ws: 20,
-  ffmc: 90,
-  dmc: 40,
-  dc: 300,
-  isi: 10,
-  bui: 60,
-  rain: 5,
-  fuel: 'C2',
-}
+export * from './explore-inputs.ts'
+export { FUEL_TYPES, type FuelType } from './fbp.ts'
 
 /** Slider ranges (legacy `SPEC`, without labels and formats). */
 export const EXPLORE_SPEC: Readonly<
@@ -85,8 +68,6 @@ export const fuelSet = (P: ExploreInputs): FuelType[] =>
   FUEL_SET.includes(P.fuel) ? [...FUEL_SET] : [...FUEL_SET, P.fuel]
 
 // ---- experiments
-
-export type TopicId = 'wind' | 'dry' | 'rain' | 'bui' | 'fwi' | 'fuel'
 
 /** What a line's end label says; src/i18n turns it into text. */
 export type LineLabel =
