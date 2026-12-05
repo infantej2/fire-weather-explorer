@@ -8,7 +8,7 @@
 // - against legacy: the header, stage, panel, timeline and every control with an id sit at the
 //   same place and size as on the legacy page (within 1 px).
 import { expect, test, type Page } from '@playwright/test'
-import { BREAKPOINTS, MODES, openMode } from './a11y.ts'
+import { BREAKPOINTS, MODES, openMode, settled } from './a11y.ts'
 import { openApp, openLegacy } from './legacy.ts'
 
 /**
@@ -31,20 +31,6 @@ const REGIONS = ['header.top', '.stage', '.panel', '.dock']
 const CONTROLS = 'button, input, select, a[href], summary, [tabindex="0"]'
 // compared with legacy by id: the controls and the views (some gained tabindex in this chunk)
 const PLACED = 'button, input, select, a[href], summary, canvas, svg'
-
-/** Waits for running transitions and animations that end (the panel sliding open or shut). */
-async function settled(page: Page) {
-  await page.waitForTimeout(100)
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => {})),
-    ),
-  )
-  await page.waitForTimeout(100)
-}
 
 /** Checks that need no reference: returns a list of problems, empty when the layout holds. */
 async function problems(page: Page): Promise<string[]> {

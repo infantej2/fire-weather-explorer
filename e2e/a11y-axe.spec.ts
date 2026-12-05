@@ -3,7 +3,7 @@
 // guide open and with a fire's card open on the map.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { BREAKPOINTS, MODES, openMode, openTab, panelTabs } from './a11y.ts'
+import { BREAKPOINTS, MODES, openMode, openTab, panelTabs, settled } from './a11y.ts'
 
 /**
  * Rules whose findings are tracked elsewhere, with the issue that fixes them. They are still
@@ -16,9 +16,15 @@ interface Finding {
   rule: string
   impact: string
   targets: string[]
+  /** axe's own explanation of the first node (colours and ratio for contrast) */
+  detail: string
 }
 
 async function scan(page: Page, where: string, out: Finding[]) {
+  // the pointer rests in a corner (not over the control just clicked, where a hover style or a
+  // tooltip could cover it) and every transition has ended before axe measures colours
+  await page.mouse.move(1, 1)
+  await settled(page)
   const r = await new AxeBuilder({ page }).analyze()
   for (const v of r.violations) {
     if (v.impact !== 'serious' && v.impact !== 'critical') continue
@@ -27,6 +33,7 @@ async function scan(page: Page, where: string, out: Finding[]) {
       rule: v.id,
       impact: v.impact,
       targets: v.nodes.map((n) => n.target.join(' ')),
+      detail: (v.nodes[0]?.any[0] ?? v.nodes[0]?.all[0] ?? v.nodes[0]?.none[0])?.message ?? '',
     })
   }
 }
