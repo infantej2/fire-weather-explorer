@@ -20,6 +20,13 @@ export async function openMode(page: Page, mode: Mode, firstVisit = mode !== 'se
   await page.locator(`[data-mode="${mode}"]`).click()
   if (firstVisit) await closeGuideIfOpen(page)
   await expect(page.locator(`[data-mode="${mode}"]`)).toHaveAttribute('aria-selected', 'true')
+  // the map modes: wait until the data is unpacked and the canvas has its size (as e2e/map.ts)
+  if (mode === 'map' || mode === 'danger') {
+    await expect(page.locator('#mapN')).not.toHaveText('0', { timeout: 30_000 })
+    await expect
+      .poll(() => page.locator('#mapFx').evaluate((c) => (c as HTMLCanvasElement).width))
+      .toBeGreaterThan(300)
+  }
 }
 
 /** The panel tabs of the current mode, in order. */
