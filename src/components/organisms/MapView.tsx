@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useT } from '../../i18n/index.ts'
 import { useMapT, type MapStrings } from '../../i18n/map.ts'
-import type { DangerStats } from '../../data/map/danger.ts'
+import { gridClass, type DangerStats } from '../../data/map/danger.ts'
+import type { MapDanger } from '../../data/map/index.ts'
 import type { MapHover, MapRenderer } from '../../renderers/map.ts'
 import { useAppStore } from '../../store/app.ts'
 import { mapDayLabel, mapView, useMapDanger, useMapData } from '../map.ts'
@@ -11,9 +12,10 @@ import { MapCardView } from './MapCard.tsx'
 import { MapTimeline } from './MapTimeline.tsx'
 
 /**
- * Fire map's stage: the pixel map of Canada (canvas, loaded with the map data the first time the
- * map is shown), the date and the day's totals, zoom buttons, the card for a picked fire, and
- * the playback bar with the season timeline.
+ * The stage of Fire map and Danger vs fires: the pixel map of Canada (canvas, loaded with the map
+ * data the first time a map mode is shown), the date and the day's totals, zoom buttons (and in
+ * Danger vs fires the spotlight), the card for a picked fire, and the playback bar with the season
+ * timeline. Danger vs fires draws the day's FWI map under the fires.
  */
 export function MapView({ hidden }: { hidden: boolean }) {
   const t = useT()
@@ -21,7 +23,9 @@ export function MapView({ hidden }: { hidden: boolean }) {
   const day = useAppStore((s) => Math.floor(s.mapDay))
   const playing = useAppStore((s) => s.mapPlaying)
   const speed = useAppStore((s) => s.mapSpeed)
-  const { stepMapDay, toggleMapPlay, cycleMapSpeed } = useAppStore.getState()
+  const isDanger = useAppStore((s) => s.mode === 'danger')
+  const spot = useAppStore((s) => s.mapOpt.spot)
+  const { stepMapDay, toggleMapPlay, cycleMapSpeed, setMapSpot } = useAppStore.getState()
 
   // the map has been shown at least once (state adjusted during render, as React recommends)
   const [opened, setOpened] = useState(!hidden)
@@ -29,6 +33,7 @@ export function MapView({ hidden }: { hidden: boolean }) {
   const data = useMapData()
   const ready = opened && data ? data : null
   const danger = useMapDanger(ready?.areas ?? null)
+  const dangerRef = useRef<MapDanger | null>(danger)
 
   const view = useRef<HTMLDivElement>(null)
   const base = useRef<HTMLCanvasElement>(null)
@@ -43,7 +48,8 @@ export function MapView({ hidden }: { hidden: boolean }) {
     hiddenRef.current = hidden
     tRef.current = t
     mRef.current = m
-  }, [hidden, t, m])
+    dangerRef.current = danger
+  }, [hidden, t, m, danger])
 
   // the renderer loads with the map data, the first time the map is shown
   useEffect(() => {
@@ -61,6 +67,8 @@ export function MapView({ hidden }: { hidden: boolean }) {
         speed: () => st().mapSpeed,
         opt: () => st().mapOpt,
         isHidden: () => hiddenRef.current,
+        isDanger: () => st().mode === 'danger',
+        grid: () => dangerRef.current?.grid ?? null,
         reduce: reduceMotion,
         hover: (h, x, y) => {
           if (h) showTip(hoverHtml(tRef.current, mRef.current, h), x, y)
@@ -87,12 +95,17 @@ export function MapView({ hidden }: { hidden: boolean }) {
   }, [hidden])
 
   const a = ready?.areas
+  const sub = !isDanger
+    ? m.hudSub
+    : danger?.grid.meta.miss.includes(day)
+      ? m.danger.hudSubMissing
+      : m.danger.hudSub
   return (
     <div className="view" id="mapView" hidden={hidden} ref={view}>
       <canvas id="mapBase" aria-hidden="true" ref={base} />
       <canvas id="mapFx" aria-label={m.canvasLabel} ref={fx} />
       <div className="hud tl maphud">
-        <small id="mapHudSub">{m.hudSub}</small>
+        <small id="mapHudSub">{sub}</small>
         <span className="mapdate" id="mapDate">
           {m.date(mapDayLabel(t, day))}
         </span>
@@ -119,7 +132,7 @@ export function MapView({ hidden }: { hidden: boolean }) {
           </small>
           <b id="mapNew">{a ? m.num(a.activeN[day]!) : '0'}</b>
         </span>
-        <DangerStatsHud m={m} danger={danger} day={day} />
+        <DangerStatsHud m={m} danger={danger?.stats ?? null} day={day} />
         <span className="mscale">
           <i id="mapScaleBar" style={scale ? { width: scale.width + 'px' } : undefined} />
           <small id="mapScaleT">{scale ? m.scale(scale.km, scale.block) : ''}</small>
@@ -144,6 +157,15 @@ export function MapView({ hidden }: { hidden: boolean }) {
         </button>
         <button className="btn sm" id="mapFit" onClick={() => scene.current?.fit()}>
           {m.fit}
+        </button>
+        <button
+          className="btn sm spotbtn"
+          id="mapSpot"
+          aria-pressed={spot}
+          title={m.danger.spotTitle}
+          onClick={() => setMapSpot(!spot)}
+        >
+          {m.danger.spot}
         </button>
       </div>
       <MapCardView data={ready} />
@@ -176,6 +198,17 @@ export function MapView({ hidden }: { hidden: boolean }) {
           >
             {m.speed(speed)}
           </button>
+          <span className="lbl maplegend dglegend" id="dgLegend">
+            {t.dangerClasses.map((c, k) => (
+              <Fragment key={k}>
+                <i className={'lg sg' + (k + 1)} />
+                {c}{' '}
+              </Fragment>
+            ))}
+            <i className="lg dnew" />
+            {m.danger.legend.fresh} <i className="lg dburn" />
+            {m.danger.legend.burn}
+          </span>
           <span className="lbl maplegend" id="mapLegend">
             <i className="lg new" />
             {m.legend.new} <i className="lg burn" />
@@ -185,7 +218,7 @@ export function MapView({ hidden }: { hidden: boolean }) {
           </span>
           <span className="lbl maphint">{m.hint}</span>
         </div>
-        <MapTimeline data={a ?? null} />
+        <MapTimeline data={a ?? null} danger={isDanger ? (danger?.stats ?? null) : null} />
       </div>
     </div>
   )
@@ -240,21 +273,36 @@ function DangerStatsHud({
   )
 }
 
-/** The hover tip over a fire area (legacy `pick`, fire map). Built only from the page's own strings and numbers. */
+/**
+ * The hover tip (legacy `pick`): on Danger vs fires the FWI and its class first, then the fire
+ * area's lines (its first line in bold on Fire map only). Built only from the page's own strings and numbers.
+ */
 function hoverHtml(t: ReturnType<typeof useT>, m: MapStrings, h: MapHover): string {
   const n = m.num
+  const day = mapDayLabel(t, h.day)
+  let o = ''
+  if (h.fwi !== null)
+    o =
+      '<b>' +
+      escapeHtml(m.danger.tip.fwi(h.fwi, t.dangerClasses[gridClass(h.fwi)]!)) +
+      '</b> <span class="k">' +
+      escapeHtml(m.danger.tip.on(day)) +
+      '</span>'
+  const a = h.area
+  if (!a) return o
   const heat =
-    h.day >= h.first && h.day <= h.last && h.now
-      ? '<span class="hot">' + escapeHtml(m.tip.heatOn(n(h.now), mapDayLabel(t, h.day))) + '</span>'
-      : '<span class="k">' + escapeHtml(m.tip.noHeat(mapDayLabel(t, h.day))) + '</span>'
+    h.day >= a.first && h.day <= a.last && a.now
+      ? '<span class="hot">' + escapeHtml(m.tip.heatOn(n(a.now), day)) + '</span>'
+      : '<span class="k">' + escapeHtml(m.tip.noHeat(day)) + '</span>'
+  const seen = escapeHtml(m.tip.seen(n(a.tot)))
   return (
-    '<b>' +
-    escapeHtml(m.tip.seen(n(h.tot))) +
-    '</b><br>' +
+    (o ? o + '<br>' : '') +
+    (h.danger ? seen : '<b>' + seen + '</b>') +
+    '<br>' +
     heat +
     '<br><span class="k">' +
-    escapeHtml(m.tip.firstSeen(mapDayLabel(t, h.first))) +
-    (h.fire ? escapeHtml(m.tip.reported(n(h.fire.ha))) : '') +
+    escapeHtml(m.tip.firstSeen(mapDayLabel(t, a.first))) +
+    (a.fire ? escapeHtml(m.tip.reported(n(a.fire.ha))) : '') +
     '</span>'
   )
 }

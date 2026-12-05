@@ -26,15 +26,23 @@ const MAP_DATA = [
 ]
 const MAP_ASSETS = ['src/data/map/hotspots.bin', 'src/data/map/fwi-grid.bin']
 const LAZY_MODULES = ['src/renderers/hillside.ts']
-// Fire map's UI: each is an on-demand chunk, and none of their code or text is in the first load
+// the UI of Fire map and Danger vs fires: each is an on-demand chunk, and none of their code or text is in the first load
 const MAP_UI = [
   'src/components/organisms/MapView.tsx',
   'src/components/organisms/MapPane.tsx',
   'src/components/organisms/AboutMapPane.tsx',
+  'src/components/organisms/DangerPane.tsx',
+  'src/components/organisms/AboutDangerPane.tsx',
   'src/renderers/map.ts',
 ]
 // distinctive text of the map renderer (a property name) and of the map strings, EN and FR
-const MAP_UI_MARKERS = ['lightningLabel', 'Pixel map of Canada', 'Carte du Canada en pixels']
+const MAP_UI_MARKERS = [
+  'lightningLabel',
+  'Pixel map of Canada',
+  'Carte du Canada en pixels',
+  'Was the danger high where fires burned?',
+  'Le danger était-il élevé là où les feux ont brûlé?',
+]
 const FIRST_LOAD_BUDGET = 400 * 1024 // bytes of JS before any user action
 
 await build({
