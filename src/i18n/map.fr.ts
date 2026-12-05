@@ -111,7 +111,7 @@ export const mapFr: MapStrings = {
     panel: {
       heading: 'Le danger était-il élevé là où les feux ont brûlé?',
       intro:
-        'Les couleurs sont la carte quotidienne de l’<span class="term" data-term="fwi">indice Forêt-Météo</span> publiée par le SCIFV pour chaque jour de 2026. Les blocs par-dessus sont les mêmes <span class="term" data-term="hotspot">points chauds</span> satellitaires que dans Carte des feux : blancs là où de la chaleur a été vue pour la première fois ce jour-là, foncés là où un feu dégageait encore de la chaleur.',
+        'Les couleurs sont la carte quotidienne de l’<span class="term" data-term="fwi">indice Forêt-Météo</span> publiée par le SCIFV pour chaque jour de 2026. Les blocs par-dessus sont les mêmes <span class="term" data-term="hotspot">points chauds</span> satellitaires que dans Carte des feux : blancs là où de la chaleur a été vue pour la première fois ce jour-là, foncés là où un feu dégageait encore de la chaleur.',
       area: 'Superficie de la carte, jour moyen jusqu’ici',
       fire: 'Nouvelle superficie de feu jusqu’ici, selon sa cote ce jour-là',
       loading: 'Chargement des cartes…',
@@ -130,11 +130,11 @@ export const mapFr: MapStrings = {
         ['Extrême', '30 et plus'],
       ],
       classesHelp:
-        'Ce sont les mêmes classes que dans le reste de la page. Un IFM plus élevé signifie qu’un feu qui démarre serait plus intense. Il ne dit pas où des feux vont démarrer : il faut pour cela une étincelle, de la foudre ou des gens. Une cote élevée sans feu, ou un feu un jour modéré, c’est donc normal.',
+        'Ce sont les mêmes classes que dans le reste de la page. Un IFM plus élevé signifie qu’un feu qui démarre serait plus intense. Il ne dit pas où des feux vont démarrer : il faut pour cela une étincelle, de la foudre ou des gens. Une cote élevée sans feu, ou un feu un jour modéré, c’est donc normal.',
       show: 'Afficher',
       opt: {
         fires: 'Feux par-dessus la carte',
-        spot: 'Feux en vedette : estomper les couleurs, grossir les points chauds',
+        spot: 'Feux en vedette : estomper les couleurs, grossir les points chauds',
         pulse: 'Onde quand un feu grandit',
       },
       showHelp:
