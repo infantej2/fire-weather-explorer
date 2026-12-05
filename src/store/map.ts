@@ -1,5 +1,5 @@
-// Fire map state: the map's own day, playback and the Map tab's options.
-// Ported from the legacy `fmap` module's playback state (legacy/index.html, EN copy lines 5341–5344, 5693–5700).
+// Fire map state, shared by Fire map and Danger vs fires: the map's own day, playback and the options.
+// Ported from the legacy `fmap` module's playback state (legacy/index.html, EN copy lines 5341–5344, 5693–5706).
 import type { StateCreator } from 'zustand'
 import { MAP_DAYS } from '../data/map-calendar.ts'
 import type { MapAreaPick } from '../renderers/map.ts'
@@ -11,6 +11,10 @@ export interface MapOptions {
   bob: boolean
   /** Flames, embers and smoke */
   flames: boolean
+  /** Danger vs fires: fires drawn on top of the danger map */
+  fires: boolean
+  /** Danger vs fires: faded danger colours, bigger hotspots */
+  spot: boolean
 }
 
 /** Playback speeds, days per second; the Speed button steps through them. */
@@ -39,6 +43,8 @@ export interface MapSlice {
   setMapPlaying: (on: boolean) => void
   cycleMapSpeed: () => void
   setMapOpt: (k: keyof MapOptions, on: boolean) => void
+  /** Spotlight on or off; turning it on also puts the fires back on top (legacy setSpot) */
+  setMapSpot: (on: boolean) => void
 }
 
 const reduce =
@@ -50,7 +56,7 @@ export const createMapSlice: StateCreator<MapSlice, [], [], MapSlice> = (set, ge
   mapDay: MAP_START_DAY,
   mapPlaying: false,
   mapSpeed: 2,
-  mapOpt: { pulse: !reduce, bob: !reduce, flames: !reduce },
+  mapOpt: { pulse: !reduce, bob: !reduce, flames: !reduce, fires: true, spot: false },
   mapCard: null,
   setMapCard: (mapCard) => set({ mapCard }),
   setMapDay: (d) => set({ mapDay: clampMapDay(d) }),
@@ -66,4 +72,8 @@ export const createMapSlice: StateCreator<MapSlice, [], [], MapSlice> = (set, ge
     set({ mapSpeed: MAP_SPEEDS[(i + 1) % MAP_SPEEDS.length]! })
   },
   setMapOpt: (k, on) => set({ mapOpt: { ...get().mapOpt, [k]: on } }),
+  setMapSpot: (on) => {
+    const o = get().mapOpt
+    set({ mapOpt: { ...o, spot: on, fires: on || o.fires } })
+  },
 })

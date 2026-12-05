@@ -2,7 +2,7 @@
 
 Date: 2026-12-04 · Issue: #10
 
-Fire map and Danger vs fires share one legacy module, `fmap`. This first part ports Fire map. Danger vs fires follows in a second pull request that closes #10.
+Fire map and Danger vs fires share one legacy module, `fmap`. The first pull request (#26) ported Fire map; the second ports Danger vs fires and closes #10. Both modes use the same view, renderer, timeline and store: the mode decides what `drawBase`, `drawFx`, the hover tip and the timeline draw, as in legacy.
 
 ## Data: value for value
 
@@ -58,3 +58,32 @@ Result: all four cases within 0.002 % of pixels, so no looser tolerance and no m
 - **The danger class bar shows on Fire map too.** Legacy forces it visible (`.dgbar { display: flex !important }`) in both map modes, so this part already loads the daily FWI grid, about 2 MB, after the hotspots, and computes the danger statistics. The danger numbers next to it stay hidden on Fire map, as in legacy.
 - **Everything map-related loads on demand.** That covers the map's view, Map tab, Sources tab, both renderers, its strings and its data. The first load stays at about 382 KB of the 400 KB budget. Fire map's strings live in `src/i18n/map.{en,fr}.ts` and `map-sources.{en,fr}.json` rather than `en.ts`/`fr.ts` for that reason. `npm run bundle:check` now fails if the map's view, renderer or strings reach the first load.
 - **Fly-to animations are not screenshotted.** Picking a fire from the list or "Zoom in here" animates the view with `performance.now()`, which the fake clock does not control. The tests compare those actions' text and day, not their picture.
+
+## Danger vs fires
+
+`src/data/map/danger.ts` already ported `dgStats` value for value (above). The renderer now keeps the FWI grid itself and ports the danger branches of `drawBase` (class colours per FWI byte, the blend into the next day in sixths while playing, the spotlight's faded colours and 8-neighbour spread), the danger colours in `palette()` and the FWI hover tip. In this mode, as in legacy, the glow, flames, smoke, pixel forest and lightning are not drawn; pulses, jostling, picking and the card work as on Fire map.
+
+`e2e/danger-numbers.spec.ts` opens both pages in Danger vs fires and clicks the timeline at Apr 1, May 10, Jul 12, Aug 29 and Sep 30. May 10 is the day the FWI service returned no map. For each date it requires exact text equality of:
+
+- the date and the data line (on May 10: "no FWI map was published for this day");
+- the day's three danger numbers and the class bar's segment widths;
+- the tab's two bars (each segment's width and title), the summary and the table;
+- the timeline's tip.
+
+It then compares, on the start-up day, every heading, paragraph, table cell, label and key entry of the tab, and the Sources tab the same way. Legacy's markup is indented, so runs of ASCII white space count as one space there; non-breaking spaces still count. It compares two map tips: over rated land with no fire (the FWI line alone) and over a burning fire area (the FWI line, then the area's lines). It also compares the legend and the spotlight button's text and title. Last, it runs the same clicks on both pages to show the spotlight button and the boxes stay in step: the spotlight turns the fires back on, and the tab's pulse box is the same option as Fire map's. Everything runs in English and French.
+
+`e2e/danger-shots.spec.ts` screenshots the whole stage with the Fire map method and tolerance unchanged. Its six cases:
+
+- the start-up day at Fit Canada (light EN);
+- May 10, the day with no map (dark FR);
+- the spotlight on Aug 29 at Fit Canada, where each burning block also paints its eight neighbours (light EN);
+- the spotlight three wheel steps in toward a large burning fire (dark EN);
+- fires switched off, Jun 15 (light FR);
+- playing: Play pressed on Jul 12 and eight frames drawn, so the map is 0.6 into a day and the next day's colours are blending in (dark EN).
+
+Result: all six cases within 0.002 % of pixels (four at 0.000 %), so no looser tolerance and no masks were needed.
+
+### Things specific to Danger vs fires
+
+- **The grid is kept, not only its statistics.** The loader returns the grid and the statistics together, and the renderer reads the grid through its host. The FWI grid's cell index for each land block waits for the grid, which loads after the map. Legacy builds it in `drawLand`, from metadata it always has. The picture is the same once the grid is in.
+- **The panel is computed, not patched.** Legacy rebuilt the tab's bars and table with `innerHTML` when the day changed. Here the tab renders from the store's day, with the same text. The table gets a `<tbody>`, which the browser also inserts in legacy.

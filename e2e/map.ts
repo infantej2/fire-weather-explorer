@@ -1,10 +1,14 @@
-// Helpers for the Fire map parity tests: open the map on either page and move it to a day.
+// Helpers for the Fire map and Danger vs fires parity tests: open a map mode on either page and
+// move it to a day.
 import { expect, type Page } from '@playwright/test'
 import { closeGuideIfOpen } from './legacy.ts'
 
-/** Switches to Fire map, closes its first-visit guide and waits until the fire data is drawn. */
-export async function openMap(page: Page): Promise<void> {
-  await page.locator('[data-mode="map"]').click()
+/**
+ * Switches to Fire map (or Danger vs fires), closes its first-visit guide and waits until the fire
+ * data and the daily FWI maps are in.
+ */
+export async function openMap(page: Page, mode: 'map' | 'danger' = 'map'): Promise<void> {
+  await page.locator(`[data-mode="${mode}"]`).click()
   await closeGuideIfOpen(page)
   await expect(page.locator('#mapView')).toBeVisible()
   // the totals show once the hotspots are unpacked and the danger class bar once the daily FWI maps
@@ -46,6 +50,22 @@ export async function mapHud(page: Page) {
   }
 }
 
+/** The Danger vs fires tab: both bars (segment widths and titles), the summary and the table. */
+export async function dangerPanel(page: Page) {
+  return page.evaluate(() => {
+    const segs = (id: string) =>
+      [...document.querySelectorAll<HTMLElement>('#' + id + ' i')].map(
+        (i) => i.className + ' ' + i.style.width + ' ' + i.title,
+      )
+    return {
+      area: segs('dgArea'),
+      fire: segs('dgFire'),
+      sum: document.getElementById('dgSum')!.textContent,
+      table: document.getElementById('dgTab')!.textContent,
+    }
+  })
+}
+
 /** Today's danger numbers and the class bar's segment widths (shown in both map modes). */
 export async function mapDangerHud(page: Page) {
   return page.evaluate(() => ({
@@ -62,7 +82,8 @@ export async function mapDangerHud(page: Page) {
  * Finds a point on the map canvas over a fire area seen by the map's day: moves the mouse over a
  * grid of points until the map shows the pointer cursor (legacy `pick` sets it over a fire area).
  * With `hot`, the area must also show heat on the day (its tip has a "with heat on" line); with
- * `minKm`, it must have been seen burning over at least that many km² so far (the tip's first line).
+ * `minKm`, it must have been seen burning over at least that many km² so far (the tip's first
+ * line about the area).
  * Returns the point relative to the canvas.
  */
 export async function findFire(
@@ -79,7 +100,9 @@ export async function findFire(
       if ((await fx.evaluate((c) => (c as HTMLElement).style.cursor)) !== 'pointer') continue
       if (hot && !(await page.locator('#tip:not([hidden]) .hot').count())) continue
       if (minKm) {
-        const first = (await page.locator('#tip b').first().textContent()) ?? ''
+        // the area's first line (on Danger vs fires it comes after the FWI line)
+        const lines = (await page.locator('#tip').innerHTML()).split('<br>')
+        const first = lines.find((l) => l.includes('km²')) ?? ''
         if (Number(first.replace(/ km².*/, '').replace(/\D/g, '')) < minKm) continue
       }
       return { x, y }

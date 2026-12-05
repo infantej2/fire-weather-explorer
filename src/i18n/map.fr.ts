@@ -91,6 +91,56 @@ export const mapFr: MapStrings = {
       `Correspond à un feu signalé à proximité : ${ha} ha, ${prov}, cause : ${cause}.`,
     zoom: '⊕ Zoomer ici',
   },
+  danger: {
+    hudSub: '2026 · indice Forêt-Météo, cellules de 15 km',
+    hudSubMissing: '2026 · aucune carte de l’IFM publiée ce jour-là',
+    spot: '◎ Feux en vedette',
+    spotTitle: 'Estomper les couleurs de danger et grossir chaque point chaud',
+    legend: { fresh: 'nouveau feu', burn: 'en feu' },
+    pct: (x: number) => (x > 0 && x < 0.005 ? '<1' : Math.round(x * 100)) + '\u00a0%',
+    segTitle: (name: string, x: number) => `${name}\u00a0: ${Math.round(x * 100)}\u00a0%`,
+    noRating: 'Sans cote',
+    tip: {
+      fwi: (v: number, cls: string) => `IFM ${v} · ${cls}`,
+      on: (day: string) => `le ${day}`,
+      highMap: (pct: string) => `${pct} de la carte cotée Élevé ou plus`,
+      noMap: 'aucune carte de l’IFM publiée',
+      fresh: (km: string) => `${km} km² de nouvelle superficie de feu`,
+      inHigh: (pct: string) => `· ${pct} en Élevé+`,
+    },
+    panel: {
+      heading: 'Le danger était-il élevé là où les feux ont brûlé?',
+      intro:
+        'Les couleurs sont la carte quotidienne de l’<span class="term" data-term="fwi">indice Forêt-Météo</span> publiée par le SCIFV pour chaque jour de 2026. Les blocs par-dessus sont les mêmes <span class="term" data-term="hotspot">points chauds</span> satellitaires que dans Carte des feux : blancs là où de la chaleur a été vue pour la première fois ce jour-là, foncés là où un feu dégageait encore de la chaleur.',
+      area: 'Superficie de la carte, jour moyen jusqu’ici',
+      fire: 'Nouvelle superficie de feu jusqu’ici, selon sa cote ce jour-là',
+      loading: 'Chargement des cartes…',
+      sum: (day: string, ah: string, fh: string) =>
+        `Du 1er avril au ${day}, les endroits cotés <b>Élevé ou plus</b> couvraient <b>${ah}</b> de la carte un jour moyen. <b>${fh}</b> de la nouvelle superficie de feu vue pendant cette période se trouvait dans des endroits cotés Élevé ou plus le jour où elle a été vue pour la première fois.`,
+      noFire: 'Aucune nouvelle superficie de feu vue jusqu’ici cette saison.',
+      cols: ['Classe', 'Carte, jour moyen', 'Nouvelle superficie'],
+      count:
+        'Les deux barres comptent jusqu’au jour choisi. Appuyez sur Lecture sous la carte pour les voir se remplir.',
+      classes: 'Classes de danger',
+      key: [
+        ['Bas', 'IFM sous 5'],
+        ['Modéré', '5 à 10'],
+        ['Élevé', '10 à 20'],
+        ['Très élevé', '20 à 30'],
+        ['Extrême', '30 et plus'],
+      ],
+      classesHelp:
+        'Ce sont les mêmes classes que dans le reste de la page. Un IFM plus élevé signifie qu’un feu qui démarre serait plus intense. Il ne dit pas où des feux vont démarrer : il faut pour cela une étincelle, de la foudre ou des gens. Une cote élevée sans feu, ou un feu un jour modéré, c’est donc normal.',
+      show: 'Afficher',
+      opt: {
+        fires: 'Feux par-dessus la carte',
+        spot: 'Feux en vedette : estomper les couleurs, grossir les points chauds',
+        pulse: 'Onde quand un feu grandit',
+      },
+      showHelp:
+        'Survolez la carte pour lire l’IFM sous le pointeur. Faites défiler ou pincez pour zoomer.',
+    },
+  },
   panel: {
     playback: 'Lecture',
     playbackHelp:

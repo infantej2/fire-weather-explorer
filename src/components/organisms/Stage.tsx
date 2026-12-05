@@ -5,17 +5,18 @@ import { SourceChip } from '../molecules/SourceChip.tsx'
 import { FloorView } from './FloorView.tsx'
 import { LabView } from './LabView.tsx'
 
-// Fire map's view, renderer and data load on demand, the first time the map is shown
+// the map's view, renderer and data load on demand, the first time a map mode is shown
 const MapView = lazy(() => import('./MapView.tsx'))
 
-/** Stage frame: title bar and one view per mode. Season's forest floor, Fire lab's hillside and Fire map are drawn here; What drives what and Danger vs fires are filled in their chunks. */
+/** Stage frame: title bar and one view per mode. Season's forest floor, Fire lab's hillside and the map (Fire map and Danger vs fires share it) are drawn here; What drives what is filled in its chunk. */
 export function Stage() {
   const t = useT()
   const mode = useAppStore((s) => s.mode)
   const view = mode === 'danger' ? 'map' : mode
   // once opened, the map stays mounted so it keeps its view and loaded data
-  const [mapOpened, setMapOpened] = useState(mode === 'map')
-  if (mode === 'map' && !mapOpened) setMapOpened(true)
+  const onMap = view === 'map'
+  const [mapOpened, setMapOpened] = useState(onMap)
+  if (onMap && !mapOpened) setMapOpened(true)
   return (
     <section className="stage box" aria-label={t.stage.label}>
       <div className="stagebar">
@@ -29,9 +30,9 @@ export function Stage() {
       </div>
       <FloorView hidden={view !== 'season'} />
       <LabView hidden={view !== 'lab'} />
-      {mode === 'map' || mapOpened ? (
-        <Suspense fallback={<div className="view" id="mapView" hidden={mode !== 'map'} />}>
-          <MapView hidden={mode !== 'map'} />
+      {onMap || mapOpened ? (
+        <Suspense fallback={<div className="view" id="mapView" hidden={!onMap} />}>
+          <MapView hidden={!onMap} />
         </Suspense>
       ) : (
         <div className="view" id="mapView" hidden />

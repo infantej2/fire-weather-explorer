@@ -10,9 +10,11 @@ import { FuelsPane } from './FuelsPane.tsx'
 import { SourcePane } from './SourcePane.tsx'
 import { WeatherPane } from './WeatherPane.tsx'
 
-// the Map tab uses the map data, so it loads on demand with it
+// the map modes' tabs use the map data, so they load on demand with it
 const MapPane = lazy(() => import('./MapPane.tsx'))
 const AboutMapPane = lazy(() => import('./AboutMapPane.tsx'))
+const DangerPane = lazy(() => import('./DangerPane.tsx'))
+const AboutDangerPane = lazy(() => import('./AboutDangerPane.tsx'))
 
 const tabKey = (t: PanelTab) =>
   t.startsWith('about-') ? 'about' : (t as Exclude<PanelTab, `about-${string}`>)
@@ -47,6 +49,18 @@ function Pane({ tab }: { tab: PanelTab }) {
           <AboutMapPane />
         </Suspense>
       )
+    case 'dangerctl':
+      return (
+        <Suspense fallback={null}>
+          <DangerPane />
+        </Suspense>
+      )
+    case 'about-danger':
+      return (
+        <Suspense fallback={null}>
+          <AboutDangerPane />
+        </Suspense>
+      )
     default:
       return (
         <div className="sec">
@@ -56,7 +70,7 @@ function Pane({ tab }: { tab: PanelTab }) {
   }
 }
 
-/** Control panel: tabs for the current mode and the open pane. Season, Fire lab and Fire map panes are ported; the other modes' arrive with their chunks. */
+/** Control panel: tabs for the current mode and the open pane. Season, Fire lab, Fire map and Danger vs fires panes are ported; the other modes' arrive with their chunks. */
 export function Panel() {
   const t = useT()
   const { mode, tab, openTab, panelShut, setPanel } = useAppStore()

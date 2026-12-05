@@ -1,32 +1,48 @@
-// Fire map: Canada in pixel blocks, the 2026 satellite fire areas growing day by day, with pulses,
-// flames, smoke, lightning starts and, close up, a pixel forest. Zoom, pan, pinch and picking.
+// Fire map and Danger vs fires: Canada in pixel blocks, the 2026 satellite fire areas growing day
+// by day, with pulses, flames, smoke, lightning starts and, close up, a pixel forest; in Danger vs
+// fires, the day's Fire Weather Index map under the fires instead. Zoom, pan, pinch and picking.
 // A faithful port of the legacy `fmap` module's view, drawing passes and pointer handling
 // (legacy/index.html, EN copy lines 5336–5731), so screenshots can be compared frame for frame.
 // The app loads this module on demand, with the map data.
 import { CANADA, MAP_DAYS, type FireAreas, type ReportedFire } from '../data/map/areas.ts'
-import type { BaseMap } from '../data/map/types.ts'
+import { gridClass } from '../data/map/danger.ts'
+import { fwiAt, fwiCell } from '../data/map/decode.ts'
+import type { BaseMap, FwiGrid } from '../data/map/types.ts'
 import { cssVar, hex, mix, pack, type RGB } from './color.ts'
 
 const ND = MAP_DAYS
 
-/** Playback and look options from the Map tab. */
+/** Playback and look options from the Map and Danger vs fires tabs. */
 export interface MapOptions {
   pulse: boolean
   bob: boolean
   flames: boolean
+  /** Danger vs fires: fires on top of the danger map */
+  fires: boolean
+  /** Danger vs fires: faded danger colours, bigger hotspots */
+  spot: boolean
 }
 
-/** What the pointer is over: a fire area and its numbers on the day. */
-export interface MapHover {
+/** A fire area under the pointer and its numbers on the day. */
+export interface MapAreaHover {
   c: number
-  day: number
-  /** km² seen so far, with heat on the day, and over the whole season */
+  /** km² seen so far and with heat on the day */
   tot: number
   now: number
   /** First and last day the area had heat */
   first: number
   last: number
   fire: ReportedFire | null
+}
+
+/** What the pointer is over on the day: the FWI there (Danger vs fires) and a fire area. */
+export interface MapHover {
+  day: number
+  /** True in Danger vs fires */
+  danger: boolean
+  /** FWI under the pointer, when the danger map rates that place */
+  fwi: number | null
+  area: MapAreaHover | null
 }
 
 /** A fire area picked with a click: its numbers at that moment (the card does not change after). */
@@ -54,9 +70,13 @@ export interface MapHost {
   opt: () => MapOptions
   /** True while the map view is hidden: the loop stops until `start` */
   isHidden: () => boolean
+  /** True in Danger vs fires */
+  isDanger: () => boolean
+  /** The daily FWI grid, once loaded */
+  grid: () => FwiGrid | null
   /** prefers-reduced-motion */
   reduce: boolean
-  /** Mouse hover over a fire area (null: nothing to show), at a client position */
+  /** Mouse hover over a fire area or a rated place (null: nothing to show), at a client position */
   hover: (h: MapHover | null, x: number, y: number) => void
   /** A click picked a fire area, or empty ground (null) */
   pick: (p: MapAreaPick | null) => void
@@ -103,6 +123,12 @@ interface Pal {
   dark: boolean
   char: RGB
   cool: Uint32Array
+  /** Danger class colours, plain and faded for the spotlight, and the colour of places with no rating */
+  dg: RGB[]
+  dgF: RGB[]
+  nr: RGB
+  /** Packed danger colour for each FWI byte value, plain and faded */
+  lut: [Uint32Array, Uint32Array]
 }
 
 interface Strike {
@@ -127,6 +153,10 @@ const HOT: RGB = [255, 140, 40]
 const RED: RGB = [200, 52, 30]
 const NEW = steps(EMB, HOT)
 const LIVE = steps(RED, HOT)
+// on the danger map: new fire white, burning dark red, burned out grey (spotlight) or dimmed
+const DGLIVE = steps([34, 20, 16], [120, 36, 24])
+const DGNEW = pack([255, 255, 250])
+const DGOLD = pack([150, 142, 136])
 
 /** Pulses and strikes run in real seconds, so they stay slow whatever the playback speed. */
 const PDUR = 1.8
@@ -213,15 +243,30 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
     const dark =
       (matchMedia('(prefers-color-scheme: dark)').matches && th !== 'light') || th === 'dark'
     const char: RGB = dark ? [70, 40, 36] : [64, 40, 34]
+    const landA = hex(cssVar('--map-land'))
+    const dg = [1, 2, 3, 4, 5].map((n) => mix(hex(cssVar('--c' + n)), landA, 0.2))
+    const dgF = dg.map((c) => mix(mix(c, landA, 0.55), [236, 234, 228], dark ? 0 : 0.25))
+    const nr = mix(landA, [128, 128, 128], 0.5)
+    // packed danger colour for each FWI byte value, plain and faded (spotlight)
+    const lut = [dg, dgF].map((cs) =>
+      Uint32Array.from({ length: 256 }, (_, v) => {
+        const c = gridClass(v)
+        return pack(c < 0 ? nr : cs[c]!)
+      }),
+    ) as [Uint32Array, Uint32Array]
     pal = {
       sea: hex(cssVar('--map-sea')),
       other: hex(cssVar('--map-other')),
       lake: hex(cssVar('--map-lake')),
-      landA: hex(cssVar('--map-land')),
+      landA,
       edge: hex(cssVar('--map-edge')),
       dark,
       char,
       cool: steps(RED, char),
+      dg,
+      dgF,
+      nr,
+      lut,
     }
     landKey = ''
   }
@@ -326,12 +371,72 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
       }
   }
 
-  // per frame: blocks with heat today (hotK), and how many each fire area has (hotN, for the smoke)
+  // which FWI cell each land block reads (province borders keep their line), for the view drawn by
+  // drawLand; legacy builds it in drawLand, here it waits for the grid, which loads after the map
+  let dgIdx: Int32Array = new Int32Array(0)
+  let dgIdxKey = ''
+  function dangerIndex(g: FwiGrid) {
+    if (dgIdxKey === landKey) return
+    dgIdxKey = landKey
+    const o = origin()
+    const edg = pack(pal!.edge)
+    dgIdx = new Int32Array(bw * bh).fill(-1)
+    for (let j = 0; j < bh; j++)
+      for (let i = 0; i < bw; i++) {
+        const k = j * bw + i
+        const v = landIdx[k]!
+        if (v < 1 || v > 13 || landPix[k] === edg) continue
+        dgIdx[k] = fwiCell(g.meta, (i + o.gx + 0.5) * s, (j + o.gy + 0.5) * s)
+      }
+  }
+
+  // per frame: blocks with heat today (hotK), and on the fire map how many each fire area has (hotN, for the smoke)
   let scaleKey = ''
+  let dgKey = ''
+  let basePx: Uint32Array = new Uint32Array(0)
   let hotK: number[] = []
   let hotC: number[] = []
   const hotN = new Uint32Array(nc)
   const evA = new Float64Array(ND)
+  // the day's danger colours under the fires: each land block takes its FWI cell's class colour;
+  // while playing, blocks whose class changes the next day blend into it in 6 steps
+  function danger(g: FwiGrid, t: number, sp: boolean) {
+    const p = pal!
+    dangerIndex(g)
+    const FNC = g.meta.nx * g.meta.ny
+    const FWV = g.values
+    const d0 = Math.min(ND - 1, Math.floor(t))
+    const d1 = Math.min(ND - 1, d0 + 1)
+    const fr = host.isPlaying() ? Math.round(((t - d0) * 1.6 - 0.6) * 6) / 6 : 0
+    const key = d0 + '|' + fr + '|' + sp + '|' + landKey
+    if (basePx.length !== landPix.length) {
+      basePx = new Uint32Array(landPix.length)
+      dgKey = ''
+    }
+    if (key === dgKey) return
+    dgKey = key
+    const lut = p.lut[sp ? 1 : 0]
+    const cs = sp ? p.dgF : p.dg
+    const col = (c: number) => (c < 0 ? p.nr : cs[c]!)
+    const o0 = d0 * FNC
+    const o1 = d1 * FNC
+    basePx.set(landPix)
+    for (let k = 0; k < basePx.length; k++) {
+      const gi = dgIdx[k]!
+      if (gi < 0) continue
+      const v = FWV[o0 + gi]!
+      if (fr > 0) {
+        const a = gridClass(v)
+        const b = gridClass(FWV[o1 + gi]!)
+        if (a !== b) {
+          basePx[k] = pack(mix(col(a), col(b), fr))
+          continue
+        }
+      }
+      basePx[k] = lut[v]!
+    }
+  }
+
   function drawBase(now: number) {
     geom()
     const o = origin()
@@ -348,14 +453,31 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
     if (!selMask || selMask.length !== prio.length) selMask = new Uint8Array(prio.length)
     else selMask.fill(0)
     const sm = selMask
-    px.set(landPix)
-    const L0 = landPix
-    const tk: number[] = [] // blocks with any fire on them
     const t = day()
     const td = Math.floor(t)
+    const opt = host.opt()
+    const g = host.isDanger() ? host.grid() : null
+    const DG = !!g
+    if (g) {
+      // the danger colours only change with the day, the blend into the next day (in 6 steps), the spotlight and the view
+      danger(g, t, opt.spot)
+      px.set(basePx)
+    } else px.set(landPix)
+    const L0 = DG ? basePx : landPix
+    const SH = 0.66
+    const dim = (v: number) =>
+      ((255 << 24) |
+        ((((v >> 16) & 255) * SH) << 16) |
+        ((((v >> 8) & 255) * SH) << 8) |
+        ((v & 255) * SH)) >>>
+      0
+    const tk: number[] = [] // blocks with any fire on them
     const is = 1 / s
     const cool = pal!.cool
-    for (let i = 0; i < N; i++) {
+    const spot = opt.spot
+    // on the danger map the fires can be switched off
+    const nf = DG && !opt.fires ? 0 : N
+    for (let i = 0; i < nf; i++) {
       const f = F1[i]!
       if (f > td) break
       const ev = evA[f]!
@@ -370,32 +492,63 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
       const by = Math.floor((Yc[i]! + 0.5) * is) - o.gy
       if (bx < 0 || by < 0 || bx >= bw || by >= bh) continue
       const k = by * bw + bx
-      const p = f === td || nw < 1 ? 3 : L1[i]! >= td ? 2 : 1
+      const q = f === td || nw < 1 ? 3 : L1[i]! >= td ? 2 : 1
       const n0 = cntA[k]!
       if (!n0) tk.push(k)
       if (n0 < 65535) cntA[k] = n0 + 1
       if (CI[i] === selComp) sm[k] = sm[k]! | 1
       else if (CI[i] === hovComp) sm[k] = sm[k]! | 2
-      if (p >= 2) {
+      if (q >= 2 && !DG) {
         const c = CI[i]!
         if (!hotN[c]) hotC.push(c)
         hotN[c] = hotN[c]! + 1
       }
-      if (p < prio[k]!) continue
-      if (p >= 2 && prio[k]! < 2) hotK.push(k)
-      prio[k] = p
+      if (q < prio[k]!) continue
+      if (q >= 2 && prio[k]! < 2) hotK.push(k)
+      prio[k] = q
       // newest blocks glow, live ones flicker, burned-out ones cool to char
+      // (on the danger map: white, dark red, grey or dimmed)
       const fl = 0.5 + 0.5 * Math.sin(now * 5 + i * 0.37)
-      px[k] =
-        p === 3
+      px[k] = DG
+        ? q === 3
+          ? DGNEW
+          : q === 2
+            ? at(DGLIVE, 0.6 * fl)
+            : spot
+              ? DGOLD
+              : dim(L0[k]!)
+        : q === 3
           ? at(NEW, f === td ? Math.min(nw, 0.75) : nw)
-          : p === 2
+          : q === 2
             ? at(LIVE, 0.5 * fl)
             : at(cool, (t - L1[i]! - 1) / 8)
     }
+    // spotlight, zoomed out: each block with heat today also paints its eight neighbours, so single hotspots stay easy to find
+    if (DG && spot && s > 1.5) {
+      const n = hotK.length
+      const HP = hotK.map((k) => prio[k]!)
+      const HC = hotK.map((k) => px[k]!)
+      for (let m = 0; m < n; m++) {
+        const k = hotK[m]!
+        const q = HP[m]!
+        const i = k % bw
+        const j = (k / bw) | 0
+        for (let dj = -1; dj <= 1; dj++)
+          for (let di = -1; di <= 1; di++) {
+            const ii = i + di
+            const jj = j + dj
+            if (ii < 0 || jj < 0 || ii >= bw || jj >= bh) continue
+            const r = jj * bw + ii
+            if (prio[r]! >= q) continue
+            if (prio[r]! < 2) hotK.push(r)
+            prio[r] = q
+            px[r] = HC[m]!
+          }
+      }
+    }
     // zoomed out, a block is shaded by how much of its ground has been seen burning, so a few
     // hotspots don't paint a whole 30 km block (fires with heat today stay easy to see)
-    if (s > 1.5) {
+    else if (s > 1.5) {
       const ar = s * s
       for (const k of tk) {
         const n = cntA[k]!
@@ -536,8 +689,9 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
       ((x / s - o.gx) * B + o.ox) * dpr,
       ((y / s - o.gy) * B + o.oy) * dpr,
     ]
-    // zoomed out: burning blocks give off a soft flickering glow so live fires read at a glance
-    if (s >= 2 && opt.flames) {
+    // fire map, zoomed out: burning blocks give off a soft flickering glow so live fires read at a glance
+    const fm = !host.isDanger()
+    if (s >= 2 && opt.flames && fm) {
       const G2 = glowSprite()
       const gs = Math.round(Bp * 5)
       const h0 = gs / 2 - sz / 2
@@ -563,12 +717,12 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
       c.globalAlpha = 1
       c.globalCompositeOperation = 'source-over'
     }
-    if (opt.flames && B >= 10) scenery(c, o, now, Lm, Bp, sz)
-    if (opt.flames) {
+    if (opt.flames && B >= 10 && fm) scenery(c, o, now, Lm, Bp, sz)
+    if (opt.flames && fm) {
       flames(c, o, now, Lm, Bp, sz)
       smoke(c, now, scr)
     }
-    ignitions(c, now, scr, Bp)
+    if (fm) ignitions(c, now, scr, Bp)
     if (selComp >= 0 || hovComp >= 0) outline(c, o, now)
     const mark = (x: number, y: number, col: string) => {
       const [X0, Y0] = scr(x, y)
@@ -1205,27 +1359,27 @@ export function createMap(el: MapElements, data: MapData, host: MapHost): MapRen
         return
       }
       const d = Math.floor(t)
+      // Danger vs fires: the FWI under the pointer, where the map rates it
+      const danger = host.isDanger()
+      const g = danger ? host.grid() : null
+      const v = g ? fwiAt(g, d, wx, wy) : -1
+      const fwi = g && gridClass(v) >= 0 ? v : null
+      let area: MapAreaHover | null = null
       if (hit >= 0) {
         const c = CI[hit]!
         const st = compStats(c, d)
         hovComp = c
-        host.hover(
-          {
-            c,
-            day: d,
-            tot: st.tot,
-            now: st.now,
-            first: CF[c]!,
-            last: CL[c]!,
-            fire: REP[c]! >= 0 ? data.fires[REP[c]!]! : null,
-          },
-          e.clientX,
-          e.clientY,
-        )
-      } else {
-        hovComp = -1
-        host.hover(null, 0, 0)
-      }
+        area = {
+          c,
+          tot: st.tot,
+          now: st.now,
+          first: CF[c]!,
+          last: CL[c]!,
+          fire: REP[c]! >= 0 ? data.fires[REP[c]!]! : null,
+        }
+      } else hovComp = -1
+      if (area || fwi !== null) host.hover({ day: d, danger, fwi, area }, e.clientX, e.clientY)
+      else host.hover(null, 0, 0)
       return
     }
     host.hover(null, 0, 0)

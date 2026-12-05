@@ -3,11 +3,10 @@ import { biggestFires, type ReportedFire } from '../../data/map/areas.ts'
 import { useT } from '../../i18n/index.ts'
 import { useMapSources, useMapT } from '../../i18n/map.ts'
 import { useAppStore } from '../../store/app.ts'
-import type { MapOptions } from '../../store/map.ts'
 import { Html } from '../atoms/Html.tsx'
 import { agencyName, mapDayLabel, mapView, useMapData } from '../map.ts'
 
-const OPTS: (keyof MapOptions)[] = ['pulse', 'bob', 'flames']
+const OPTS = ['pulse', 'bob', 'flames'] as const
 
 /** Picks a fire from the list: shows its card, stops playback, goes to its start day and flies to it. */
 function showFire(f: ReportedFire) {
