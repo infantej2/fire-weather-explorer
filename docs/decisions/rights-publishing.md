@@ -8,7 +8,7 @@ Yes. Fire Weather Playground is published as a **personal, non-profit project**.
 
 ## Why
 
-- The maintainer built it on his own time, from public data and published equations, and earns nothing from it. He holds written clearance for side projects, and a non-profit project in this area raises no conflict of interest.
+- The maintainer built it on his own time, from public data and published equations, and earns nothing from it. He holds informal clearance for side projects, and a non-profit project in this area raises no conflict of interest.
 - The Open Government Licence – Canada asks that a user not suggest official status or endorsement, and not use the provider's names, crests, logos or other official symbols. The app meets that:
   - About (EN and FR) says it is an unofficial, educational side project, not made, checked or endorsed by Natural Resources Canada, the Canadian Forest Service or any fire agency, and not a forecast or warning. It points people to CWFIS and their province for real fire information.
   - Agency names appear only to credit sources, and About says so.
