@@ -82,7 +82,8 @@ export async function mapDangerHud(page: Page) {
  * Finds a point on the map canvas over a fire area seen by the map's day: moves the mouse over a
  * grid of points until the map shows the pointer cursor (legacy `pick` sets it over a fire area).
  * With `hot`, the area must also show heat on the day (its tip has a "with heat on" line); with
- * `minKm`, it must have been seen burning over at least that many km² so far (the tip's first line).
+ * `minKm`, it must have been seen burning over at least that many km² so far (the tip's first
+ * line about the area).
  * Returns the point relative to the canvas.
  */
 export async function findFire(
@@ -99,7 +100,9 @@ export async function findFire(
       if ((await fx.evaluate((c) => (c as HTMLElement).style.cursor)) !== 'pointer') continue
       if (hot && !(await page.locator('#tip:not([hidden]) .hot').count())) continue
       if (minKm) {
-        const first = (await page.locator('#tip b').first().textContent()) ?? ''
+        // the area's first line (on Danger vs fires it comes after the FWI line)
+        const lines = (await page.locator('#tip').innerHTML()).split('<br>')
+        const first = lines.find((l) => l.includes('km²')) ?? ''
         if (Number(first.replace(/ km².*/, '').replace(/\D/g, '')) < minKm) continue
       }
       return { x, y }

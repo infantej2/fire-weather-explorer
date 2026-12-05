@@ -164,7 +164,8 @@ for (const lang of ['en', 'fr'] as const) {
 
     // the Sources tab
     for (const p of both) await p.locator('[data-ptab="about-danger"]').click()
-    const src = '[data-pane="about-danger"] .srcsec'
+    // the mode's own sources block (the glossary and About blocks after it are shared)
+    const src = '[data-pane="about-danger"] .srcsec >> nth=0'
     await expect(app.locator(src)).toBeVisible()
     expect(await blocks(app, src)).toEqual(await blocks(legacy, src))
 
