@@ -76,9 +76,20 @@ describe('map store', () => {
   })
 
   it('options start on and can be turned off one by one', () => {
-    expect(st().mapOpt).toEqual({ pulse: true, bob: true, flames: true })
+    expect(st().mapOpt).toEqual({ pulse: true, bob: true, flames: true, fires: true, spot: false })
     st().setMapOpt('bob', false)
-    expect(st().mapOpt).toEqual({ pulse: true, bob: false, flames: true })
+    expect(st().mapOpt).toEqual({ pulse: true, bob: false, flames: true, fires: true, spot: false })
     st().setMapOpt('bob', true)
+  })
+
+  it('the spotlight puts the fires back on top; turning it off leaves them (legacy setSpot)', () => {
+    st().setMapOpt('fires', false)
+    st().setMapSpot(true)
+    expect(st().mapOpt).toMatchObject({ fires: true, spot: true })
+    st().setMapSpot(false)
+    expect(st().mapOpt).toMatchObject({ fires: true, spot: false })
+    st().setMapOpt('fires', false)
+    expect(st().mapOpt).toMatchObject({ fires: false, spot: false })
+    st().setMapOpt('fires', true)
   })
 })

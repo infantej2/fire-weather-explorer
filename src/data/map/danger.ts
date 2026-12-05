@@ -1,6 +1,7 @@
 // Danger statistics for the map's 2026 season: each day's share of the FWI map in each danger
 // class, and the new fire area seen that day by the class of the place it burned.
-// A port of the legacy `fcls` and `dgStats` (legacy/index.html, EN copy lines 5277–5284).
+// A port of the legacy `fcls`, `dgStats` and the sums in `renderDgPanel` (legacy/index.html, EN
+// copy lines 5277–5284 and 5656–5660).
 import { MAP_DAYS } from '../map-calendar.ts'
 import type { FireAreas } from './areas.ts'
 import { fwiAt } from './decode.ts'
@@ -41,4 +42,29 @@ export function dangerStats(grid: FwiGrid, a: FireAreas): DangerStats {
     fresh[a.F1[i]!]![c < 0 ? 5 : c]!++
   }
   return { share, fresh }
+}
+
+/**
+ * From April 1 to day `d`: the map's average share in each danger class (over the days with a map)
+ * and the new fire area in each class (index 5: no rating), in km² and as shares (legacy `renderDgPanel`).
+ */
+export function dangerSoFar(st: DangerStats, d: number) {
+  const area = [0, 0, 0, 0, 0]
+  const fire = [0, 0, 0, 0, 0, 0]
+  let nd = 0
+  for (let e = 0; e <= d; e++) {
+    const s = st.share[e]
+    if (s) {
+      s.forEach((v, c) => (area[c]! += v))
+      nd++
+    }
+    st.fresh[e]!.forEach((v, c) => (fire[c]! += v))
+  }
+  const ft = fire.reduce((p, q) => p + q, 0)
+  return {
+    fire,
+    total: ft,
+    area: area.map((v) => (nd ? v / nd : 0)),
+    share: fire.map((v) => (ft ? v / ft : 0)),
+  }
 }

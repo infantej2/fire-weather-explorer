@@ -68,11 +68,17 @@ export async function loadFireMap(get: FetchBytes = fetchBytes): Promise<FireMap
   return { basemap, fires, areas: buildFireAreas(hs, fires) }
 }
 
+/** The daily FWI grid, for Danger vs fires' colours and tip, and its danger statistics. */
+export interface MapDanger {
+  grid: FwiGrid
+  stats: DangerStats
+}
+
 /** Loads the daily FWI grid (about 2 MB) and counts each day's danger classes for the fire areas. */
 export async function loadMapDanger(
   areas: FireAreas,
   get: FetchBytes = fetchBytes,
-): Promise<{ grid: FwiGrid; stats: DangerStats }> {
+): Promise<MapDanger> {
   const grid = await loadFwiGrid(get)
   return { grid, stats: dangerStats(grid, areas) }
 }

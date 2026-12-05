@@ -2,7 +2,7 @@
 // Map tab needs them, and the date and number formats the map's text uses.
 import { useEffect, useState } from 'react'
 import { mapDate } from '../data/map-calendar.ts'
-import type { DangerStats, FireAreas, FireMapData } from '../data/map/index.ts'
+import type { FireAreas, FireMapData, MapDanger } from '../data/map/index.ts'
 import type { Strings } from '../i18n/en.ts'
 import type { MapStrings } from '../i18n/map.ts'
 import type { MapRenderer } from '../renderers/map.ts'
@@ -35,19 +35,19 @@ export function useMapData(): FireMapData | null {
   return data
 }
 
-let dangerLoading: Promise<DangerStats> | null = null
-let dangerLoaded: DangerStats | null = null
+let dangerLoading: Promise<MapDanger> | null = null
+let dangerLoaded: MapDanger | null = null
 
 /** Loads the daily FWI grid once and counts the danger classes (legacy `dgStats`). */
-export function loadMapDanger(areas: FireAreas): Promise<DangerStats> {
+export function loadMapDanger(areas: FireAreas): Promise<MapDanger> {
   dangerLoading ??= import('../data/map/index.ts')
     .then((m) => m.loadMapDanger(areas))
-    .then((d) => (dangerLoaded = d.stats))
+    .then((d) => (dangerLoaded = d))
   return dangerLoading
 }
 
-/** The danger statistics once the FWI grid is loaded (null until then); starts the load once the fire areas are in. */
-export function useMapDanger(areas: FireAreas | null): DangerStats | null {
+/** The FWI grid and its danger statistics once loaded (null until then); starts the load once the fire areas are in. */
+export function useMapDanger(areas: FireAreas | null): MapDanger | null {
   const [stats, setStats] = useState(dangerLoaded)
   useEffect(() => {
     if (stats || !areas) return
