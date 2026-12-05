@@ -158,6 +158,8 @@ async function viewShot(page: Page, sel: string) {
 }
 
 test('arrow keys pan the map and turn the Fire lab hillside', async ({ browser }, info) => {
+  // the map's data can take a while to unpack on a busy machine
+  test.setTimeout(120_000)
   const ctx = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     baseURL: info.project.use.baseURL,

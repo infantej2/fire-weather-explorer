@@ -5,3 +5,70 @@
 .tabs > .tablist {
   display: contents;
 }
+
+/* ===== Text on colour (#32): every label passes 4.5:1, and no colour of the charts, maps or
+   flames changes. Text on the fire orange: light theme deepens the orange behind the text one
+   shade; dark theme keeps its bright orange and uses dark text. Text on the danger-class, green
+   and light-blue backgrounds picks dark or white text, whichever passes. ===== */
+:root {
+  --hot: #b8430f;
+  --on-hot: #fff;
+  --on-light: #1b211f;
+  --on-water: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --hot: var(--fire);
+    --on-hot: #1b211f;
+    --on-water: #1b211f;
+  }
+}
+:root[data-theme='dark'] {
+  --hot: var(--fire);
+  --on-hot: #1b211f;
+  --on-water: #1b211f;
+}
+
+/* hot buttons and the labels that sit on the fire orange */
+.btn.hot,
+.kind,
+.paintbar,
+.resetlink,
+.srcchip b {
+  background: var(--hot);
+  color: var(--on-hot);
+}
+/* the season kinds that aren't on orange */
+.srcopt[data-kind='real'] .kind,
+.srcchip[data-kind='real'] b {
+  background: var(--water);
+  color: var(--on-water);
+}
+.srcopt[data-kind='typical'] .kind,
+.srcchip[data-kind='typical'] b {
+  background: var(--c2);
+  color: var(--on-light);
+}
+.kind.live,
+.srcopt[data-kind='live'] .kind {
+  background: var(--ink);
+  color: var(--surface);
+}
+/* danger-class pills: dark text on Moderate, High and Very high; white stays on Low and Extreme */
+.pill[data-c='2'],
+.pill[data-c='3'],
+.pill[data-c='4'] {
+  color: var(--on-light);
+}
+
+/* ===== Phone stage bar (#32): below 600 px the question title shrinks and ends in "…", so the
+   quick Sweep button beside it always fits (long French questions pushed it out of view). ===== */
+@media (max-width: 600px) {
+  .stagebar #stageTitle {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 0 1 auto;
+  }
+}

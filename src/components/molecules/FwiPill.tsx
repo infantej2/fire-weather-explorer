@@ -17,6 +17,7 @@ export function FwiPill() {
       className="pill fwipill"
       id="hdrFwi"
       data-term="fwi"
+      data-c={d ? d.i + 1 : undefined}
       style={{ background: d ? d.color : 'var(--muted)' }}
     >
       {text}

@@ -7,12 +7,9 @@ import { BREAKPOINTS, MODES, openMode, openTab, panelTabs } from './a11y.ts'
 
 /**
  * Rules whose findings are tracked elsewhere, with the issue that fixes them. They are still
- * scanned and printed, but don't fail the test until their issue lands.
+ * scanned and printed, but don't fail the test until their issue lands. Empty since #32.
  */
-const TRACKED: Record<string, string> = {
-  // white text on orange, green and blue: a design change, mockup first
-  'color-contrast': '#32',
-}
+const TRACKED: Record<string, string> = {}
 
 interface Finding {
   where: string
@@ -65,6 +62,16 @@ for (const bp of BREAKPOINTS)
             }
             await page.waitForTimeout(300)
             await scan(page, `${mode}/${tab}`, found)
+            scans++
+          }
+          // Season with a weather brush picked: the paint bar shows over the timeline
+          if (mode === 'season') {
+            await openTab(page, 'weather')
+            await page.locator('[data-brush]').first().click()
+            await expect(page.locator('#paintBar')).toBeVisible()
+            await scan(page, 'season/brush picked', found)
+            await page.keyboard.press('Escape')
+            await expect(page.locator('#paintBar')).toBeHidden()
             scans++
           }
           // the panel closed: quick bars take its place

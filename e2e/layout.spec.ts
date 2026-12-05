@@ -13,12 +13,18 @@ import { openApp, openLegacy } from './legacy.ts'
 
 /**
  * Problems inherited from legacy whose fix changes the look, with the issue that fixes them (mockup
- * first). Still found and printed, but they don't fail the test until their issue lands.
+ * first). Still found and printed, but they don't fail the test until their issue lands. Empty
+ * since #32.
  */
-const TRACKED: Record<string, string> = {
-  // on a phone, in French, the long question title pushes the stage bar's Sweep button past the
-  // clipped edge of the stage bar
-  'explore, panel closed: #qSweep sticks out sideways': '#32',
+const TRACKED: Record<string, string> = {}
+
+/**
+ * Intended differences from legacy's layout: which positions not to compare, and when. The own
+ * checks still apply to them.
+ */
+const INTENDED: Record<string, (width: number, where: string) => boolean> = {
+  // #32: below 600 px the question title shrinks, so the stage bar's Sweep button sits further left
+  '#qSweep': (width, where) => width <= 600 && where.startsWith('explore'),
 }
 
 const REGIONS = ['header.top', '.stage', '.panel', '.dock']
@@ -204,6 +210,7 @@ for (const bp of BREAKPOINTS)
           const got = await geometry(app)
           if (hasLive) await live.evaluate((e) => ((e as HTMLElement).hidden = false))
           for (const k of Object.keys({ ...want, ...got })) {
+            if (INTENDED[k]?.(bp.width, where)) continue
             const a = want[k]
             const b = got[k]
             if (!a || !b) found.push(`${where}: ${k} ${a ? 'missing in the app' : 'not in legacy'}`)
