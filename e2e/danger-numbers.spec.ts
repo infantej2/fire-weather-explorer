@@ -7,7 +7,7 @@
 // Both pages are driven through their own UI and every value is compared as text, so number
 // formats and non-breaking spaces count.
 import { expect, test, type Page } from '@playwright/test'
-import { openApp, openLegacy } from './legacy.ts'
+import { closeGuideIfOpen, openApp, openLegacy } from './legacy.ts'
 import { clickMapDay, dangerPanel, findFire, mapDangerHud, mapHud, openMap } from './map.ts'
 
 /** Apr 1, May 10 (no FWI map published), Jul 12 (the start-up day), Aug 29 and Sep 30, 2026. */
@@ -154,6 +154,7 @@ for (const lang of ['en', 'fr'] as const) {
       // the pulse box is the same option as Fire map's
       await p.locator('#dgOpt_pulse').uncheck()
       await p.locator('[data-mode="map"]').click()
+      await closeGuideIfOpen(p)
       await p.locator('[data-ptab="mapctl"]').click()
       await expect(p.locator('#mapOpt_pulse')).not.toBeChecked()
       await p.locator('#mapOpt_pulse').check()
