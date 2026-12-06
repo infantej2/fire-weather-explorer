@@ -145,7 +145,7 @@ export const en = {
       loaded: "Loaded. It's also in the list above for this visit.",
       incomplete: "That year isn't complete in the archive yet. Try an earlier year.",
       blocked:
-        "This copy of the page can't reach outside services (pages on claude.ai are blocked from them). The built-in seasons below still work.",
+        "This page couldn't reach the live weather service. Check your connection and try again. The built-in seasons below still work.",
     },
     real: {
       title: 'A past fire season',

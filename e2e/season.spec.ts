@@ -70,13 +70,11 @@ test('typical seasons load and roll', async ({ page }) => {
   await expect(page.locator('#srcKind')).toHaveText('TYPICAL')
 })
 
-test('live weather shows the legacy message when Open-Meteo cannot be reached', async ({
-  page,
-}) => {
+test('live weather shows a network error when Open-Meteo cannot be reached', async ({ page }) => {
   await page.route('https://*.open-meteo.com/**', (r) => r.abort())
   await page.locator('#liveQ').fill('Kelowna')
   await page.locator('#liveFind').click()
-  await expect(page.locator('#liveMsg')).toHaveText(/can't reach outside services/)
+  await expect(page.locator('#liveMsg')).toHaveText(/couldn't reach the live weather service/)
   await expect(page.locator('#liveMsg')).toHaveClass(/bad/)
 })
 

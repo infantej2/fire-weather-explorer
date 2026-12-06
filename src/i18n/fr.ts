@@ -155,7 +155,7 @@ export const fr: Strings = {
       incomplete:
         'Cette année n’est pas encore complète dans l’archive. Essayez une année antérieure.',
       blocked:
-        'Cette copie de la page ne peut pas joindre de services externes (les pages sur claude.ai en sont bloquées). Les saisons intégrées ci-dessous fonctionnent quand même.',
+        'Cette page n’a pas pu joindre le service météo en direct. Vérifiez votre connexion et réessayez. Les saisons intégrées ci-dessous fonctionnent quand même.',
     },
     real: {
       title: 'Une saison des feux passée',
