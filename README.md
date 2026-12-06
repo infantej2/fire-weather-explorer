@@ -2,7 +2,7 @@
 
 An interactive, non-profit learning tool for the Canadian Forest Fire Danger Rating System (CFFDRS). It shows how daily weather builds the Fire Weather Index (FWI) codes over a fire season, and how fuel and weather drive fire behaviour (FBP). The interface is in English and French.
 
-> **Not an official product.** This is a personal project. It is not an official product of the Canadian Wildland Fire Information System (CWFIS), Natural Resources Canada or the Government of Canada, and must not be used for operational decisions.
+> **Not an official product.** This is a personal project. It is not an official product of the Canadian Wildland Fire Information System (CWFIS), Natural Resources Canada or the Government of Canada, and must not be used for operational decisions. Agency names are used only to credit data sources. They do not mean that any agency endorses this project.
 
 ## Status
 
