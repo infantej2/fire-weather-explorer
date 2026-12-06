@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: 'If you use or refer to Fire Weather Playground, please cite it as below.'
+type: software
+title: 'Fire Weather Playground'
+abstract: >-
+  An interactive, non-profit learning tool for the Canadian Forest Fire
+  Danger Rating System. It shows how daily weather builds the Fire Weather
+  Index codes over a season, and how fuel and weather drive fire behaviour,
+  in English and French. Not an official product.
+authors:
+  - alias: infantej2
+version: 0.1.0
+license: GPL-3.0-or-later
+repository-code: 'https://github.com/infantej2/fire-weather-playground'
+keywords:
+  - wildfire
+  - fire weather index
+  - CFFDRS
+  - FWI
+  - FBP
+  - education
+references:
+  - type: software
+    title: 'cffdrs_ts'
+    repository-code: 'https://github.com/cffdrs/cffdrs_ts'
+    license: GPL-3.0-or-later
+    authors:
+      - name: 'cffdrs contributors'
+  - type: report
+    title: 'Development and structure of the Canadian Forest Fire Weather Index System'
+    authors:
+      - family-names: 'Van Wagner'
+        given-names: 'C. E.'
+    year: 1987
+    institution:
+      name: 'Canadian Forestry Service'
+    number: 'Forestry Technical Report 35'
+  - type: report
+    title: 'Development and structure of the Canadian Forest Fire Behavior Prediction System'
+    authors:
+      - name: 'Forestry Canada Fire Danger Group'
+    year: 1992
+    number: 'Information Report ST-X-3'

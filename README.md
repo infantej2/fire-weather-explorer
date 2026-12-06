@@ -24,7 +24,11 @@ npm run e2e       # end-to-end tests (first run: npx playwright install chromium
 
 ## Credits
 
-The FWI and FBP calculations come from [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts). Fire lab's 3D hillside is drawn with [three.js](https://threejs.org/) r128 (MIT). Weather and map data come from ERA5 through Open-Meteo, ECCC Climate Normals, Natural Earth and CWFIS. A full attribution file will follow before the first public release.
+The FWI and FBP calculations come from [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts). Fire lab's 3D hillside is drawn with [three.js](https://threejs.org/) r128 (MIT). Weather and map data come from ERA5 through Open-Meteo, ECCC Climate Normals, Natural Earth and CWFIS (Open Government Licence – Canada). [ATTRIBUTION.md](ATTRIBUTION.md) lists every source, licence and required notice.
+
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## Licence
 
