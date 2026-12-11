@@ -180,6 +180,15 @@ for (const bp of BREAKPOINTS)
       const found: string[] = []
       for (const mode of MODES) {
         for (const p of [legacy, app]) await openMode(p, mode)
+        // the map modes: wait for the base layer's first draw. Until then #mapBase shows at its
+        // pixel size, half its drawn size, which a slow run can catch (#39)
+        if (mode === 'map' || mode === 'danger')
+          for (const p of [legacy, app])
+            await expect
+              .poll(() => p.locator('#mapBase').evaluate((c) => (c as HTMLElement).style.width), {
+                timeout: 30_000,
+              })
+              .not.toBe('')
         for (const state of ['panel open', 'panel closed']) {
           if (state === 'panel closed')
             for (const p of [legacy, app]) await p.locator('#pToggle').click()

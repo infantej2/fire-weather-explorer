@@ -92,20 +92,78 @@ export async function findFire(
 ): Promise<{ x: number; y: number }> {
   const fx = page.locator('#mapFx')
   const box = (await fx.boundingBox())!
-  for (let j = 0; j < 40; j++)
-    for (let i = 0; i < 40; i++) {
-      const x = Math.round(box.width * (from.x + (i / 40) * 0.6))
-      const y = Math.round(box.height * (from.y + (j / 40) * 0.6))
-      await page.mouse.move(box.x + x, box.y + y)
-      if ((await fx.evaluate((c) => (c as HTMLElement).style.cursor)) !== 'pointer') continue
-      if (hot && !(await page.locator('#tip:not([hidden]) .hot').count())) continue
-      if (minKm) {
-        // the area's first line (on Danger vs fires it comes after the FWI line)
-        const lines = (await page.locator('#tip').innerHTML()).split('<br>')
-        const first = lines.find((l) => l.includes('km²')) ?? ''
-        if (Number(first.replace(/ km².*/, '').replace(/\D/g, '')) < minKm) continue
+  /** Whether the tip under the real pointer meets the `hot` and `minKm` asks. */
+  const tipFits = () =>
+    page.evaluate(
+      ({ hot, minKm }) => {
+        const tip = document.getElementById('tip')
+        if (!tip || tip.hidden) return !hot && !minKm
+        if (hot && !tip.querySelector('.hot')) return false
+        if (minKm) {
+          // the area's first line (on Danger vs fires it comes after the FWI line)
+          const first = tip.innerHTML.split('<br>').find((l) => l.includes('km²')) ?? ''
+          if (Number(first.replace(/ km².*/, '').replace(/\D/g, '')) < minKm) return false
+        }
+        return true
+      },
+      { hot, minKm },
+    )
+  // The scan runs in the page in one call, in the same row-by-row order as before. The map sets
+  // its cursor synchronously in its pointermove handler, so a synthetic move tells whether a point
+  // is over a fire area; for the tip checks the page gets a moment to render the tip. A real
+  // mouse move and two round trips per point (1600 points) made this slow on CI (#39).
+  const found = await fx.evaluate(
+    async (c, { from, hot, minKm }) => {
+      const el = c as HTMLCanvasElement
+      const r = el.getBoundingClientRect()
+      const tick = () => new Promise((res) => setTimeout(res, 0))
+      const fits = () => {
+        const tip = document.getElementById('tip')
+        if (!tip || tip.hidden) return false
+        if (hot && !tip.querySelector('.hot')) return false
+        if (minKm) {
+          const first = tip.innerHTML.split('<br>').find((l) => l.includes('km²')) ?? ''
+          if (Number(first.replace(/ km².*/, '').replace(/\D/g, '')) < minKm) return false
+        }
+        return true
       }
+      const hits: { x: number; y: number }[] = []
+      for (let j = 0; j < 40; j++)
+        for (let i = 0; i < 40; i++) {
+          const x = Math.round(r.width * (from.x + (i / 40) * 0.6))
+          const y = Math.round(r.height * (from.y + (j / 40) * 0.6))
+          el.dispatchEvent(
+            new PointerEvent('pointermove', {
+              bubbles: true,
+              pointerType: 'mouse',
+              clientX: r.left + x,
+              clientY: r.top + y,
+            }),
+          )
+          if (el.style.cursor !== 'pointer') continue
+          hits.push({ x, y })
+          if (!hot && !minKm) return { at: { x, y }, hits }
+          await tick()
+          await tick()
+          if (fits()) return { at: { x, y }, hits }
+        }
+      return { at: null, hits }
+    },
+    { from, hot, minKm },
+  )
+  // Check the point with the real mouse (the hover the caller sees). If the in-page scan missed
+  // (the tip took longer to render), fall back to real moves over the fire areas it found.
+  const tries = found.at ? [found.at, ...found.hits] : found.hits
+  for (const { x, y } of tries) {
+    await page.mouse.move(box.x + x, box.y + y)
+    if ((await fx.evaluate((c) => (c as HTMLElement).style.cursor)) !== 'pointer') continue
+    if (!hot && !minKm) return { x, y }
+    try {
+      await expect.poll(tipFits, { timeout: 1000 }).toBe(true)
       return { x, y }
+    } catch {
+      continue
     }
+  }
   throw new Error('no fire area under the pointer')
 }
