@@ -91,21 +91,43 @@ export async function findFire(
   { hot = false, minKm = 0, from = { x: 0.2, y: 0.2 } } = {},
 ): Promise<{ x: number; y: number }> {
   const fx = page.locator('#mapFx')
-  const box = (await fx.boundingBox())!
-  for (let j = 0; j < 40; j++)
-    for (let i = 0; i < 40; i++) {
-      const x = Math.round(box.width * (from.x + (i / 40) * 0.6))
-      const y = Math.round(box.height * (from.y + (j / 40) * 0.6))
-      await page.mouse.move(box.x + x, box.y + y)
-      if ((await fx.evaluate((c) => (c as HTMLElement).style.cursor)) !== 'pointer') continue
-      if (hot && !(await page.locator('#tip:not([hidden]) .hot').count())) continue
-      if (minKm) {
-        // the area's first line (on Danger vs fires it comes after the FWI line)
-        const lines = (await page.locator('#tip').innerHTML()).split('<br>')
-        const first = lines.find((l) => l.includes('km²')) ?? ''
-        if (Number(first.replace(/ km².*/, '').replace(/\D/g, '')) < minKm) continue
+  // The grid scan runs in the page in one call: the map sets the cursor synchronously in its
+  // pointermove handler, so a synthetic move per point is enough to find the fire areas. One
+  // round trip per point (1600 of them) made this slow on CI (#39). The order is the same as
+  // the old row-by-row scan, so the same point is found.
+  const candidates = await fx.evaluate((c, from) => {
+    const el = c as HTMLCanvasElement
+    const box = el.getBoundingClientRect()
+    const out: { x: number; y: number }[] = []
+    for (let j = 0; j < 40; j++)
+      for (let i = 0; i < 40; i++) {
+        const x = Math.round(box.width * (from.x + (i / 40) * 0.6))
+        const y = Math.round(box.height * (from.y + (j / 40) * 0.6))
+        el.dispatchEvent(
+          new PointerEvent('pointermove', {
+            bubbles: true,
+            pointerType: 'mouse',
+            clientX: box.left + x,
+            clientY: box.top + y,
+          }),
+        )
+        if (el.style.cursor === 'pointer') out.push({ x, y })
       }
-      return { x, y }
+    return out
+  }, from)
+  // Real mouse moves only over the fire areas, for the tip checks (and the hover the caller sees)
+  const box = (await fx.boundingBox())!
+  for (const { x, y } of candidates) {
+    await page.mouse.move(box.x + x, box.y + y)
+    if ((await fx.evaluate((c) => (c as HTMLElement).style.cursor)) !== 'pointer') continue
+    if (hot && !(await page.locator('#tip:not([hidden]) .hot').count())) continue
+    if (minKm) {
+      // the area's first line (on Danger vs fires it comes after the FWI line)
+      const lines = (await page.locator('#tip').innerHTML()).split('<br>')
+      const first = lines.find((l) => l.includes('km²')) ?? ''
+      if (Number(first.replace(/ km².*/, '').replace(/\D/g, '')) < minKm) continue
     }
+    return { x, y }
+  }
   throw new Error('no fire area under the pointer')
 }
