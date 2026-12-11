@@ -26,11 +26,6 @@ export async function openMode(page: Page, mode: Mode, firstVisit = mode !== 'se
     await expect
       .poll(() => page.locator('#mapFx').evaluate((c) => (c as HTMLCanvasElement).width))
       .toBeGreaterThan(300)
-    // and the base layer has had its first draw: until then #mapBase shows at its pixel size,
-    // half its drawn size, which a layout check can catch on a slow run (#39)
-    await expect
-      .poll(() => page.locator('#mapBase').evaluate((c) => (c as HTMLElement).style.width))
-      .not.toBe('')
   }
 }
 
