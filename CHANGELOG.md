@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 The move from one HTML file to React + Vite + TypeScript. Every mode is now ported and matches the original app's numbers and look.
 
 ### Added
@@ -20,8 +22,15 @@ The move from one HTML file to React + Vite + TypeScript. Every mode is now port
 - Engine: FWI, FBP and the season builder on cffdrs_ts, checked against the original app to 6 decimal places (#4).
 - Scaffold: Vite, React, TypeScript, lint, format, unit and end-to-end tests, and CI (#3).
 
+### Fixed
+
+- The live-season error message now reads as a plain network error, in English and French, instead of naming claude.ai (#37).
+
 ## [0.1.0] - 2026-12-03
 
 ### Added
 
 - The original single-file app, frozen as `legacy/index.html`, and a map of its code in `docs/legacy-inventory.md` (#1).
+
+[Unreleased]: https://github.com/infantej2/fire-weather-playground/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/infantej2/fire-weather-playground/releases/tag/v0.2.0

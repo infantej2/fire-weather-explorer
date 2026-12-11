@@ -9,7 +9,8 @@ abstract: >-
   in English and French. Not an official product.
 authors:
   - alias: infantej2
-version: 0.1.0
+version: 0.2.0
+date-released: '2026-12-11'
 license: GPL-3.0-or-later
 repository-code: 'https://github.com/infantej2/fire-weather-playground'
 keywords:
