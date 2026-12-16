@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useT } from '../../i18n/index.ts'
 import type { HillsideRenderer } from '../../renderers/hillside.ts'
 import { useAppStore } from '../../store/app.ts'
-import { effective, isLabCustom, labFire } from '../../store/lab.ts'
+import { effective, isLabCustom } from '../../store/lab.ts'
 import { isDayEdited } from '../../store/season.ts'
-import { labReadout, setElapsed, toggleGrow, useLabFire, useLabHost } from '../lab.ts'
+import { labReadout, setElapsed, shownFire, toggleGrow, useLabFire, useLabHost } from '../lab.ts'
 import { reduceMotion } from '../season.ts'
 import { useFlash } from '../useFlash.ts'
 
@@ -75,7 +75,7 @@ export function LabView({ hidden }: { hidden: boolean }) {
           return
         }
         const s = useAppStore.getState()
-        scene.current.update({ ...labFire(s), setup: s.lab, ws: effective(s, 'ws') })
+        scene.current.update({ ...shownFire(s), setup: s.lab, ws: effective(s, 'ws') })
         if (!hiddenRef.current) scene.current.start()
       },
       () => {

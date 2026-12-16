@@ -77,6 +77,7 @@ export const en = {
       explore: 'Experiments',
       mapctl: 'Map',
       dangerctl: 'Danger vs fires',
+      try: 'Try it',
       about: 'Sources',
     },
     hideText: 'Hide controls',

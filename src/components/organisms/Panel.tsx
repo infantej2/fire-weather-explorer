@@ -18,9 +18,15 @@ const AboutDangerPane = lazy(() => import('./AboutDangerPane.tsx'))
 // so do What drives what's, with its strings
 const ExplorePane = lazy(() => import('./ExplorePane.tsx'))
 const AboutExplorePane = lazy(() => import('./AboutExplorePane.tsx'))
+// and the Try it exercises
+const TryPane = lazy(() => import('./TryPane.tsx'))
 
 const tabKey = (t: PanelTab) =>
-  t.startsWith('about-') ? 'about' : (t as Exclude<PanelTab, `about-${string}`>)
+  t.startsWith('about-')
+    ? 'about'
+    : t.startsWith('try-')
+      ? 'try'
+      : (t as Exclude<PanelTab, `about-${string}` | `try-${string}`>)
 
 /** The open tab's contents. Tabs of modes not yet ported say so. */
 function Pane({ tab }: { tab: PanelTab }) {
@@ -32,6 +38,18 @@ function Pane({ tab }: { tab: PanelTab }) {
       return <WeatherPane />
     case 'codes':
       return <CodesPane />
+    case 'try-season':
+      return (
+        <Suspense fallback={null}>
+          <TryPane mode="season" />
+        </Suspense>
+      )
+    case 'try-lab':
+      return (
+        <Suspense fallback={null}>
+          <TryPane mode="lab" />
+        </Suspense>
+      )
     case 'about-season':
       return <AboutSeasonPane />
     case 'fire':

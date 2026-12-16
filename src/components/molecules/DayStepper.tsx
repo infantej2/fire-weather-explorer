@@ -17,7 +17,9 @@ export function DayStepper() {
   const edited = useAppStore((s) => isDayEdited(s, s.sel))
   // in Fire lab, the user's own wind, FFMC or BUI count as edits too (legacy markEdited)
   const custom = useAppStore((s) => s.mode === 'lab' && isLabCustom(s))
-  const showReset = (mode === 'season' || mode === 'lab') && (edited || custom)
+  // a Try it exercise changes the scene itself and puts the user's back, so there is nothing to reset
+  const trying = useAppStore((s) => s.trySaved !== null)
+  const showReset = !trying && (mode === 'season' || mode === 'lab') && (edited || custom)
   const reset = () => {
     if (custom) clearOverrides()
     resetEdits()
