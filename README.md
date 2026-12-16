@@ -10,6 +10,7 @@ The app is being migrated from a single HTML file to React + Vite + TypeScript. 
 
 - `legacy/index.html` is the original app, kept unchanged as the reference for the migration. Open it in a browser to run it.
 - `docs/legacy-inventory.md` maps the legacy code.
+- `docs/ideas.md` lists possible additions and the published needs behind them. Nothing on it is planned yet.
 
 ## Run it locally
 
