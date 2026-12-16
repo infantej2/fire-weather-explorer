@@ -21,7 +21,7 @@ Date: 2026-12-16 · Issue: #47
 
 - **Not an FBP input.** The cffdrs-ng README (February 2026 notice) says FWI2025 should not be used as an input to the FBP System. The module is not exported from `index.ts`, and a test fails if the Fire lab's code can reach it.
 - **Defaults only.** Start values (85, 6, 15), grass fuel load (0.35 kg/m²), the Boreal Plains curing curve and the July 1 switch from matted to standing grass are fixed at the cffdrs-ng defaults. Solar radiation is estimated, as cffdrs-ng does when none is given.
-- **No spring start-up rule.** The older-FWI season builder waits for three warm days. The caller must give both versions the same start day when comparing them.
+- **No spring start-up rule.** The older-FWI season builder waits for three warm days. `src/engine/compare.ts` starts both versions at the same noon reading (see `compare-hour.md`).
 - **Hourly weather only.** The cffdrs-ng scripts that estimate hourly weather from daily values are not ported.
 
 ## Checks
