@@ -27,9 +27,9 @@ The CWFIS files in `src/data/map/` and `legacy/index.html` are processed copies:
 
 ## Science
 
-- Van Wagner, C.E. (1987). _Development and structure of the Canadian Forest Fire Weather Index System._ Canadian Forestry Service, Forestry Technical Report 35.
-- Forestry Canada Fire Danger Group (1992). _Development and structure of the Canadian Forest Fire Behavior Prediction System._ Information Report ST-X-3.
-- Wotton, B.M., Alexander, M.E. and Taylor, S.W. (2009). _Updates and revisions to the 1992 Canadian Forest Fire Behavior Prediction System._ Information Report GLC-X-10.
+- Van Wagner, C.E. (1987). [_Development and structure of the Canadian Forest Fire Weather Index System._](https://ostrnrcan-dostrncan.canada.ca/handle/1845/228434) Canadian Forestry Service, Forestry Technical Report 35.
+- Forestry Canada Fire Danger Group (1992). [_Development and structure of the Canadian Forest Fire Behavior Prediction System._](https://ostrnrcan-dostrncan.canada.ca/handle/1845/235421) Information Report ST-X-3.
+- Wotton, B.M., Alexander, M.E. and Taylor, S.W. (2009). [_Updates and revisions to the 1992 Canadian Forest Fire Behavior Prediction System._](https://publications.gc.ca/site/eng/9.565261/publication.html) Information Report GLC-X-10.
 - Canadian Forest Service Fire Danger Group. _FWI2025_, the first module of the Next Generation CFFDRS: [code](https://github.com/nrcan-cfs-fire/cffdrs-ng) and [information report](https://ostrnrcan-dostrncan.canada.ca/handle/1845/347500).
 - The older FWI's late-afternoon estimate is shown against FWI2025 at 17:00 daylight time, after the same information report (p. 30). See `docs/decisions/compare-hour.md`.
 - Hersbach, H. et al. (2020). The ERA5 global reanalysis. _Quarterly Journal of the Royal Meteorological Society_ 146(730), 1999–2049.

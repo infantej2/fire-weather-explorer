@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useT } from '../../i18n/index.ts'
 import { useGuides } from '../../i18n/guides.ts'
 import { useAppStore } from '../../store/app.ts'
+import { REPO_URL, REPORT_URL } from '../project.ts'
 import { PANEL_TABS, type Mode, type PanelTab } from '../../store/modes.ts'
 
 /** "How to use" dialog for one mode. It opens by itself the first time each mode is visited. */
@@ -88,6 +89,27 @@ export function GuideDialog({
                 </button>
               </div>
             )}
+            <p className="help glinks">
+              {t.help.links.lead} ·{' '}
+              <a href={REPO_URL} target="_blank" rel="noopener">
+                {t.help.links.code}
+              </a>{' '}
+              ·{' '}
+              <a href={REPORT_URL} target="_blank" rel="noopener">
+                {t.help.links.report}
+              </a>{' '}
+              ·{' '}
+              <button
+                type="button"
+                className="aslink"
+                onClick={() => {
+                  openTab(`about-${mode}`)
+                  onClose()
+                }}
+              >
+                {t.help.links.sources}
+              </button>
+            </p>
           </div>
         </div>
       </div>

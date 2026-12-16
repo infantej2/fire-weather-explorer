@@ -50,7 +50,16 @@ export const fr: Strings = {
   codesNotStarted: 'Indices en attente',
   lang: { other: 'en', button: 'EN', title: 'Show this page in English', label: 'EN, English' },
   share: { button: 'Partager', title: 'Copier un lien vers ce qui est à l’écran' },
-  help: { button: 'Mode d’emploi', label: 'Mode d’emploi' },
+  help: {
+    links: {
+      lead: 'Code ouvert',
+      code: 'Code source',
+      report: 'Signaler un problème',
+      sources: 'Sources et crédits',
+    },
+    button: 'Mode d’emploi',
+    label: 'Mode d’emploi',
+  },
   stage: {
     views: {
       label: 'Ce que montre la scène',

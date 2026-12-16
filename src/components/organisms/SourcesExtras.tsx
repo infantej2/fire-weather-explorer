@@ -2,6 +2,8 @@ import { useId, useState } from 'react'
 import { useGlossaryStrings } from '../../i18n/glossary.ts'
 import { useSources } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
+import { useProjectStrings } from '../../i18n/project.ts'
+import { BUG_URL, REPO_URL, SCIENCE_URL } from '../project.ts'
 import { Html } from '../atoms/Html.tsx'
 import { searchGlossary } from '../glossary.ts'
 
@@ -62,7 +64,39 @@ export function Glossary() {
   )
 }
 
-/** The About block at the end of every Sources tab: disclaimer, licences, software, privacy. */
+/** The source code and the two report forms on GitHub (#58). */
+function ProjectLinks() {
+  const p = useProjectStrings()
+  const links = [
+    [REPO_URL, p.code],
+    [BUG_URL, p.bug],
+    [SCIENCE_URL, p.science],
+  ] as const
+  return (
+    <div className="sec srcsec" data-project>
+      <h3>{p.heading}</h3>
+      <p className="help">{p.text}</p>
+      <div className="row">
+        {links.map(([url, text]) => (
+          <a key={url} className="btn sm" href={url} target="_blank" rel="noopener">
+            {text} <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The end of every Sources tab: links to the project, then the About block (disclaimer, licences,
+ * software, privacy).
+ */
 export function AboutBlock() {
-  return <Html className="sec srcsec" html={useSources().about} />
+  const { about } = useSources()
+  return (
+    <>
+      <ProjectLinks />
+      <Html className="sec srcsec" html={about} />
+    </>
+  )
 }

@@ -38,7 +38,16 @@ export const en = {
   codesNotStarted: 'Codes not started',
   lang: { other: 'fr', button: 'FR', title: 'Afficher la page en français', label: 'FR, Français' },
   share: { button: 'Share', title: 'Copy a link to what is on screen' },
-  help: { button: 'How to use', label: 'How to use' },
+  help: {
+    links: {
+      lead: 'Open source',
+      code: 'Source code',
+      report: 'Report a problem',
+      sources: 'Sources and credits',
+    },
+    button: 'How to use',
+    label: 'How to use',
+  },
   stage: {
     views: { label: 'What the scene shows', floor: 'Forest floor', compare: 'Old vs new FWI' },
     compareSub: 'the same weather, two versions of the index',
