@@ -12,8 +12,18 @@ const LinkNotice = lazy(() => import('./LinkNotice.tsx'))
 
 /** The app frame: header, stage, timeline dock and control panel, with the legacy layout classes. */
 export function AppShell() {
-  const { mode, panelShut, dockOpen, guideOpen, seasonView, notice, setGuide, step, setPlaying } =
-    useAppStore()
+  const {
+    mode,
+    panelShut,
+    dockOpen,
+    guideOpen,
+    seasonView,
+    notice,
+    lesson,
+    setGuide,
+    step,
+    setPlaying,
+  } = useAppStore()
 
   useEffect(() => syncDocument((l) => STRINGS[l].title), [])
 
@@ -46,7 +56,7 @@ export function AppShell() {
     (mode === 'map' || mode === 'danger') && 'mapmode',
     mode === 'danger' && 'dangermode',
     mode === 'lab' && 'labmode',
-    panelShut[mode] && 'pclosed',
+    panelShut[mode] && !lesson && 'pclosed',
     !dockOpen && 'dclosed',
     mode === 'season' && seasonView === 'compare' && 'comparing',
   ]

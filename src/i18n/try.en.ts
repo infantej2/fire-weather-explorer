@@ -12,6 +12,7 @@ export const tryEn = {
   wrong: 'Not this time.',
   next: 'Next question',
   again: 'Start again',
+  lesson: 'New to this? Take the 10-minute lesson',
   note: 'Your own season and settings come back when you leave this tab.',
   sourceFbp: 'Source: Fire Behaviour Prediction (FBP) System',
   sourceFwi: 'Source: Fire Weather Index (FWI) System',

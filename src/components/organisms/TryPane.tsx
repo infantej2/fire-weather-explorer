@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties, type RefObject } from 'react'
 import { useT } from '../../i18n/index.ts'
 import type { TryStrings } from '../../i18n/try.en.ts'
 import { useTryStrings } from '../../i18n/try.ts'
@@ -56,20 +56,18 @@ function seasonQuestion(t: Strings, w: TryStrings, k: SeasonTry): Shown {
   }
 }
 
-/** "Try it" tab: guess what would happen, then the engine works it out and the picture shows it. */
-export default function TryPane({ mode }: { mode: TryMode }) {
+/** The open question: the scene now, the guesses and, once picked, the engine's answer. */
+export function TryQuestion({
+  mode,
+  options,
+}: {
+  mode: TryMode
+  options?: RefObject<HTMLDivElement | null>
+}) {
   const t = useT()
   const w = useTryStrings()
-  const { tryAt, tryPick: pick, openTry, closeTry, pickTry, nextTry } = useAppStore()
-  const options = useRef<HTMLDivElement>(null)
+  const { tryAt, tryPick: pick, pickTry } = useAppStore()
   const answer = useRef<HTMLDivElement>(null)
-
-  // the exercise borrows the season and the lab, and gives them back when the tab closes
-  useEffect(() => {
-    stopGrow()
-    openTry()
-    return closeTry
-  }, [openTry, closeTry])
 
   // on a phone the answer opens below the fold
   useEffect(() => {
@@ -77,7 +75,6 @@ export default function TryPane({ mode }: { mode: TryMode }) {
   }, [pick])
 
   const at = tryAt[mode]
-  const total = TRY_ORDER[mode].length
   const q =
     mode === 'lab'
       ? labQuestion(t, w, TRY_ORDER.lab[at]!)
@@ -87,11 +84,7 @@ export default function TryPane({ mode }: { mode: TryMode }) {
   const bars = [before, after].map((v, i) => ({ label: q.bars[i]!, v }))
 
   return (
-    <div className="sec try">
-      <div className="tryhead">
-        <h2>{w.heading}</h2>
-        <span className="help">{w.count(at + 1, total)}</span>
-      </div>
+    <>
       <p>{q.now}</p>
       <p className="tryask" id="tryAsk">
         {q.ask}
@@ -141,6 +134,33 @@ export default function TryPane({ mode }: { mode: TryMode }) {
           </div>
         )}
       </div>
+    </>
+  )
+}
+
+/** "Try it" tab: guess what would happen, then the engine works it out and the picture shows it. */
+export default function TryPane({ mode }: { mode: TryMode }) {
+  const w = useTryStrings()
+  const { tryAt, tryPick: pick, openTry, closeTry, nextTry, startLesson } = useAppStore()
+  const options = useRef<HTMLDivElement>(null)
+
+  // the exercise borrows the season and the lab, and gives them back when the tab closes
+  useEffect(() => {
+    stopGrow()
+    openTry()
+    return closeTry
+  }, [openTry, closeTry])
+
+  const at = tryAt[mode]
+  const total = TRY_ORDER[mode].length
+
+  return (
+    <div className="sec try">
+      <div className="tryhead">
+        <h2>{w.heading}</h2>
+        <span className="help">{w.count(at + 1, total)}</span>
+      </div>
+      <TryQuestion mode={mode} options={options} />
       {pick !== null && (
         <div className="row">
           <button
@@ -158,6 +178,11 @@ export default function TryPane({ mode }: { mode: TryMode }) {
         </div>
       )}
       <p className="help">{w.note}</p>
+      <div className="row">
+        <button type="button" className="btn sm" id="tryLesson" onClick={startLesson}>
+          {w.lesson}
+        </button>
+      </div>
     </div>
   )
 }

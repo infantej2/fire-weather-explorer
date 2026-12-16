@@ -19,6 +19,12 @@ export type Notice =
   | { kind: 'loading'; place: string; year: number }
   | { kind: 'failed' }
 
+/** The open 10-minute lesson (#50) and what to put back when it ends. */
+export interface LessonState {
+  step: number
+  back: Pick<AppState, 'mode' | 'metric' | 'tryAt'>
+}
+
 export interface AppState extends SeasonSlice, LabSlice, MapSlice, ExploreSlice, TrySlice {
   mode: Mode
   lang: Lang
@@ -34,6 +40,9 @@ export interface AppState extends SeasonSlice, LabSlice, MapSlice, ExploreSlice,
   /** The How to use guide is showing */
   guideOpen: boolean
   notice: Notice | null
+  lesson: LessonState | null
+  /** The lesson step to open next, kept while the page is open */
+  lessonAt: number
 
   setMode: (m: Mode) => void
   setLang: (l: Lang) => void
@@ -46,6 +55,8 @@ export interface AppState extends SeasonSlice, LabSlice, MapSlice, ExploreSlice,
   setDock: (open: boolean) => void
   setGuide: (open: boolean) => void
   setNotice: (n: Notice | null) => void
+  startLesson: () => void
+  closeLesson: () => void
 }
 
 /** Marks a mode's guide as seen (fwp-guides) and says whether this was the first visit. */
@@ -74,6 +85,13 @@ function initial(): Pick<AppState, 'mode' | 'lang' | 'panelShut' | 'dockOpen' | 
   }
 }
 
+/** Ends an open lesson. Its pane then gives the season and lab back, as a Try it exercise does. */
+function endLesson({ lesson }: AppState) {
+  if (!lesson) return {}
+  const { metric, tryAt } = lesson.back
+  return { lesson: null, metric, tryAt }
+}
+
 export const useAppStore = create<AppState>()((set, get, api) => ({
   ...initial(),
   // the season slice also sets `sel` (the loaded season's focus day) and `playing`
@@ -84,16 +102,38 @@ export const useAppStore = create<AppState>()((set, get, api) => ({
   ...createTrySlice(set, get, api),
   metric: 'fwi',
   notice: null,
+  lesson: null,
+  lessonAt: 0,
   tab: { ...FIRST_TAB },
 
   setMode: (mode) => {
     if (mode === get().mode) return
     // leaving the map modes stops the map's playback (legacy fmap.stop)
     const mapPlaying = mode === 'map' || mode === 'danger' ? get().mapPlaying : false
-    set({ mode, playing: false, mapPlaying, brush: null, guideOpen: firstVisit(mode) })
+    set({
+      ...endLesson(get()),
+      mode,
+      playing: false,
+      mapPlaying,
+      brush: null,
+      guideOpen: firstVisit(mode),
+    })
   },
   setGuide: (guideOpen) => set({ guideOpen }),
   setNotice: (notice) => set({ notice }),
+  startLesson: () => {
+    const { mode, metric, tryAt, lessonAt } = get()
+    set({
+      lesson: { step: lessonAt, back: { mode, metric, tryAt } },
+      guideOpen: false,
+      brush: null,
+      playing: false,
+    })
+  },
+  closeLesson: () => {
+    const s = get()
+    if (s.lesson) set({ ...endLesson(s), mode: s.lesson.back.mode, playing: false })
+  },
   setLang: (lang) => {
     saveLang(lang)
     set({ lang })
@@ -104,7 +144,7 @@ export const useAppStore = create<AppState>()((set, get, api) => ({
   setMetric: (metric) => set({ metric }),
   openTab: (t) => {
     const m = TAB_MODE[t]
-    set({ tab: { ...get().tab, [m]: t } })
+    set({ ...endLesson(get()), tab: { ...get().tab, [m]: t } })
     if (get().panelShut[get().mode]) get().setPanel(true)
   },
   setPanel: (open) => {

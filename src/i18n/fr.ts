@@ -51,6 +51,7 @@ export const fr: Strings = {
   lang: { other: 'en', button: 'EN', title: 'Show this page in English', label: 'EN, English' },
   share: { button: 'Partager', title: 'Copier un lien vers ce qui est à l’écran' },
   help: {
+    lesson: 'Suivre la leçon de 10 minutes',
     links: {
       lead: 'Code ouvert',
       code: 'Code source',

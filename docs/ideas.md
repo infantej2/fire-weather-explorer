@@ -44,7 +44,7 @@ _Built in #49._
 
 ### 3. A short lesson for non-specialists
 
-_Planned in #50._
+_Built in #50. Still to do: try it on someone who doesn't work in fire._
 
 - **Need:** people who explain fire danger to the public rarely get fire weather training.
 - **Today:** a "How to use" guide for each mode. #44 proposes a "What would happen?" exercise for the Fire lab.

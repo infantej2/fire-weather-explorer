@@ -44,9 +44,9 @@ const EX_MAX: Record<ExploreKey, number> = {
 /** Longest place name a link may carry. */
 const NAME_LIMIT = 80
 
-/** The setup a link is made from: the user's own, also while a Try it exercise has the scene. */
+/** The setup a link is made from: the user's own, also while a Try it exercise or the lesson has the scene. */
 type Setup = Omit<AppState, 'trySaved'>
-const own = (s: AppState): Setup => ({ ...s, ...s.trySaved })
+const own = (s: AppState): Setup => ({ ...s, ...s.trySaved, ...s.lesson?.back })
 
 /** Numbers of the days whose weather no longer matches the loaded season. */
 const editedDays = (s: Setup): number[] =>
@@ -184,8 +184,8 @@ export async function openShared(
   const p = new URLSearchParams(hash.replace(/^#/, ''))
   const st = useAppStore.getState
   const { mode, lang } = readHash(hash)
-  // an open exercise must not put the old setup back over this one
-  useAppStore.setState({ trySaved: null, tryPick: null, tab: { ...FIRST_TAB } })
+  // an open exercise or lesson must not put the old setup back over this one
+  useAppStore.setState({ lesson: null, trySaved: null, tryPick: null, tab: { ...FIRST_TAB } })
   if (mode) st().setMode(mode)
   if (lang && lang !== st().lang) st().setLang(lang)
 

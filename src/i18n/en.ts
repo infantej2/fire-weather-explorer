@@ -39,6 +39,7 @@ export const en = {
   lang: { other: 'fr', button: 'FR', title: 'Afficher la page en français', label: 'FR, Français' },
   share: { button: 'Share', title: 'Copy a link to what is on screen' },
   help: {
+    lesson: 'Take the 10-minute lesson',
     links: {
       lead: 'Open source',
       code: 'Source code',

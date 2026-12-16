@@ -18,6 +18,7 @@ export function GuideDialog({
   const t = useT()
   const g = useGuides()
   const openTab = useAppStore((s) => s.openTab)
+  const startLesson = useAppStore((s) => s.startLesson)
   const ref = useRef<HTMLDialogElement>(null)
   const guide = g.modes[mode]
 
@@ -87,6 +88,11 @@ export function GuideDialog({
                 >
                   {guide.goto.label}
                 </button>
+                {mode === 'season' && (
+                  <button className="btn sm" id="guideLesson" onClick={startLesson}>
+                    {t.help.lesson}
+                  </button>
+                )}
               </div>
             )}
             <p className="help glinks">

@@ -21,6 +21,8 @@ const AboutSeasonPane = lazy(() => import('./AboutSeasonPane.tsx'))
 const AboutLabPane = lazy(() => import('./AboutLabPane.tsx'))
 // and the Try it exercises
 const TryPane = lazy(() => import('./TryPane.tsx'))
+// and the 10-minute lesson, which takes the panel's place while it is open
+const LessonPane = lazy(() => import('./LessonPane.tsx'))
 
 const tabKey = (t: PanelTab) =>
   t.startsWith('about-')
@@ -115,7 +117,7 @@ function Pane({ tab }: { tab: PanelTab }) {
 /** Control panel: tabs for the current mode and the open pane. Every mode's panes are ported. */
 export function Panel() {
   const t = useT()
-  const { mode, tab, openTab, panelShut, setPanel } = useAppStore()
+  const { mode, tab, openTab, panelShut, setPanel, lesson } = useAppStore()
   const open = !panelShut[mode]
   const current = tab[mode]
   // a newly opened tab starts at its top, as legacy openTab did (also on a mode change)
@@ -123,6 +125,14 @@ export function Panel() {
   useLayoutEffect(() => {
     if (body.current) body.current.scrollTop = 0
   }, [mode, current])
+  if (lesson)
+    return (
+      <section className="panel box" aria-label={t.panel.label}>
+        <Suspense fallback={null}>
+          <LessonPane step={lesson.step} />
+        </Suspense>
+      </section>
+    )
   return (
     <section className="panel box" aria-label={t.panel.label}>
       <div className="tabs">

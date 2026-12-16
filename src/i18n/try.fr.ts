@@ -11,6 +11,7 @@ export const tryFr: TryStrings = {
   wrong: 'Pas cette fois.',
   next: 'Question suivante',
   again: 'Recommencer',
+  lesson: 'Nouveau sujet pour vous? Suivez la leçon de 10 minutes',
   note: 'Votre saison et vos réglages reviennent quand vous quittez cet onglet.',
   sourceFbp: 'Source : Méthode de prévision du comportement des incendies (PCI)',
   sourceFwi: 'Source : Méthode de l’indice Forêt-Météo (IFM)',

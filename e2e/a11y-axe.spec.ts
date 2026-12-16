@@ -89,6 +89,21 @@ for (const bp of BREAKPOINTS)
             await page.locator('[data-view="floor"]').click()
             scans++
           }
+          // every step of the 10-minute lesson (#50), then back to Season
+          if (mode === 'season') {
+            await page.locator('#helpBtn').click()
+            await page.locator('#guideLesson').click()
+            for (let i = 0; i < 5; i++) {
+              await expect(page.locator(`.lesson[data-step="${i}"]`)).toBeVisible()
+              if (i === 3) await page.locator('[data-try="0"]').click()
+              if (i === 4) await expect(page.locator('.lessonopt')).toHaveCount(2)
+              await page.waitForTimeout(300)
+              await scan(page, `lesson step ${i + 1}`, found)
+              await page.locator('#lessonNext').click()
+              scans++
+            }
+            await expect(page.locator('.lesson')).toHaveCount(0)
+          }
           // the panel closed: quick bars take its place
           await page.locator('#pToggle').click()
           await scan(page, `${mode}/panel closed`, found)
