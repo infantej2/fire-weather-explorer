@@ -8,7 +8,6 @@ import { CodesPane } from './CodesPane.tsx'
 import { FireSetupPane } from './FireSetupPane.tsx'
 import { FuelsPane } from './FuelsPane.tsx'
 import { SourcePane } from './SourcePane.tsx'
-import { TryPane } from './TryPane.tsx'
 import { WeatherPane } from './WeatherPane.tsx'
 
 // the map modes' tabs use the map data, so they load on demand with it
@@ -19,6 +18,8 @@ const AboutDangerPane = lazy(() => import('./AboutDangerPane.tsx'))
 // so do What drives what's, with its strings
 const ExplorePane = lazy(() => import('./ExplorePane.tsx'))
 const AboutExplorePane = lazy(() => import('./AboutExplorePane.tsx'))
+// and the Try it exercises
+const TryPane = lazy(() => import('./TryPane.tsx'))
 
 const tabKey = (t: PanelTab) =>
   t.startsWith('about-')
@@ -38,9 +39,17 @@ function Pane({ tab }: { tab: PanelTab }) {
     case 'codes':
       return <CodesPane />
     case 'try-season':
-      return <TryPane mode="season" />
+      return (
+        <Suspense fallback={null}>
+          <TryPane mode="season" />
+        </Suspense>
+      )
     case 'try-lab':
-      return <TryPane mode="lab" />
+      return (
+        <Suspense fallback={null}>
+          <TryPane mode="lab" />
+        </Suspense>
+      )
     case 'about-season':
       return <AboutSeasonPane />
     case 'fire':

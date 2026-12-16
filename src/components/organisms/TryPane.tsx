@@ -1,5 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useT } from '../../i18n/index.ts'
+import type { TryStrings } from '../../i18n/try.en.ts'
+import { useTryStrings } from '../../i18n/try.ts'
 import type { Strings } from '../../i18n/en.ts'
 import { useAppStore } from '../../store/app.ts'
 import {
@@ -12,6 +14,7 @@ import {
   type TryResult,
 } from '../../store/try.ts'
 import { stopGrow } from '../lab.ts'
+import '../../styles/try.css'
 
 const FBP_URL = 'https://github.com/cffdrs/cffdrs_ts'
 const FWI_URL = 'https://cwfis.cfs.nrcan.gc.ca/background/summary/fwi'
@@ -27,10 +30,10 @@ interface Shown {
   format: (v: number) => string
 }
 
-function labQuestion(t: Strings, k: LabTry): Shown {
+function labQuestion(t: Strings, w: TryStrings, k: LabTry): Shown {
   const result = LAB_TRIES[k].result()
-  const q = t.try.q[k]
-  const format = k === 'time' ? t.try.ha : k === 'grass' ? t.lab.hfi : t.lab.ros
+  const q = w.q[k]
+  const format = k === 'time' ? w.ha : k === 'grass' ? t.lab.hfi : t.lab.ros
   return {
     ...q,
     result,
@@ -41,9 +44,9 @@ function labQuestion(t: Strings, k: LabTry): Shown {
   }
 }
 
-function seasonQuestion(t: Strings, k: SeasonTry): Shown {
+function seasonQuestion(t: Strings, w: TryStrings, k: SeasonTry): Shown {
   const result = SEASON_TRIES[k].result()
-  const q = t.try.q[k]
+  const q = w.q[k]
   return {
     ...q,
     result,
@@ -54,8 +57,9 @@ function seasonQuestion(t: Strings, k: SeasonTry): Shown {
 }
 
 /** "Try it" tab: guess what would happen, then the engine works it out and the picture shows it. */
-export function TryPane({ mode }: { mode: TryMode }) {
+export default function TryPane({ mode }: { mode: TryMode }) {
   const t = useT()
+  const w = useTryStrings()
   const { tryAt, tryPick: pick, openTry, closeTry, pickTry, nextTry } = useAppStore()
   const heading = useRef<HTMLHeadingElement>(null)
   const answer = useRef<HTMLDivElement>(null)
@@ -75,7 +79,9 @@ export function TryPane({ mode }: { mode: TryMode }) {
   const at = tryAt[mode]
   const total = TRY_ORDER[mode].length
   const q =
-    mode === 'lab' ? labQuestion(t, TRY_ORDER.lab[at]!) : seasonQuestion(t, TRY_ORDER.season[at]!)
+    mode === 'lab'
+      ? labQuestion(t, w, TRY_ORDER.lab[at]!)
+      : seasonQuestion(t, w, TRY_ORDER.season[at]!)
   const { before, after, right } = q.result
   const top = Math.max(before, after)
   const bars = [before, after].map((v, i) => ({ label: q.bars[i]!, v }))
@@ -84,9 +90,9 @@ export function TryPane({ mode }: { mode: TryMode }) {
     <div className="sec try">
       <div className="tryhead">
         <h2 ref={heading} tabIndex={-1}>
-          {t.try.heading}
+          {w.heading}
         </h2>
-        <span className="help">{t.try.count(at + 1, total)}</span>
+        <span className="help">{w.count(at + 1, total)}</span>
       </div>
       <p>{q.now}</p>
       <p className="tryask" id="tryAsk">
@@ -108,17 +114,17 @@ export function TryPane({ mode }: { mode: TryMode }) {
             }}
           >
             {o}
-            {pick !== null && i === right && <small>{t.try.found}</small>}
-            {pick === i && i !== right && <small>{t.try.yours}</small>}
+            {pick !== null && i === right && <small>{w.found}</small>}
+            {pick === i && i !== right && <small>{w.yours}</small>}
           </button>
         ))}
       </div>
       <div role="status">
         {pick === null ? (
-          <p className="help">{t.try.guess}</p>
+          <p className="help">{w.guess}</p>
         ) : (
           <div className="tryanswer" ref={answer}>
-            <b>{pick === right ? t.try.right : t.try.wrong}</b>
+            <b>{pick === right ? w.right : w.wrong}</b>
             <dl>
               {bars.map((b, i) => (
                 <div key={b.label}>
@@ -132,7 +138,7 @@ export function TryPane({ mode }: { mode: TryMode }) {
             </dl>
             <p>{q.why}</p>
             <a href={mode === 'lab' ? FBP_URL : FWI_URL} target="_blank" rel="noopener">
-              {mode === 'lab' ? t.try.sourceFbp : t.try.sourceFwi}
+              {mode === 'lab' ? w.sourceFbp : w.sourceFwi}
             </a>
           </div>
         )}
@@ -149,11 +155,11 @@ export function TryPane({ mode }: { mode: TryMode }) {
               heading.current?.focus()
             }}
           >
-            {at + 1 < total ? t.try.next : t.try.again}
+            {at + 1 < total ? w.next : w.again}
           </button>
         </div>
       )}
-      <p className="help">{t.try.note}</p>
+      <p className="help">{w.note}</p>
     </div>
   )
 }

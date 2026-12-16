@@ -4,10 +4,6 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
-### Added
-
-- "What would happen?" exercises in Season and Fire lab: guess, then see the engine's answer in the picture (#44).
-
 ## [0.2.0] - 2026-12-11
 
 The move from one HTML file to React + Vite + TypeScript. Every mode is now ported and matches the original app's numbers and look.

@@ -2,7 +2,7 @@
 // survive the exercise.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { shownFire } from '../components/lab.ts'
-import { STRINGS } from '../i18n/index.ts'
+import { TRY_STRINGS } from '../i18n/try.ts'
 import { useAppStore } from './app.ts'
 import { dangerClass, runFbp, dayOfYear } from '../engine/index.ts'
 import { fireArea, LAB_START, labFire, NO_OVERRIDES } from './lab.ts'
@@ -152,8 +152,8 @@ describe('the exercise borrows the app and gives it back', () => {
 
 describe('question text', () => {
   it('has three options and two bars for every question, in both languages', () => {
-    for (const t of Object.values(STRINGS))
-      for (const q of Object.values(t.try.q)) {
+    for (const t of Object.values(TRY_STRINGS))
+      for (const q of Object.values(t.q)) {
         expect(q.options).toHaveLength(3)
         expect(new Set(q.options).size).toBe(3)
         expect(q.bars).toHaveLength(2)
