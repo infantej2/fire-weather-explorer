@@ -2,13 +2,15 @@
 export const MODES = ['season', 'lab', 'explore', 'map', 'danger'] as const
 export type Mode = (typeof MODES)[number]
 
-/** Panel tabs, in the order the legacy markup lists them. */
+/** Panel tabs, in the order the legacy markup lists them. The try- tabs are new (#44). */
 export const PANEL_TABS = [
   'source',
   'weather',
   'codes',
+  'try-season',
   'fire',
   'fuels',
+  'try-lab',
   'explore',
   'mapctl',
   'about-season',
@@ -25,8 +27,10 @@ export const TAB_MODE: Record<PanelTab, Mode> = {
   source: 'season',
   weather: 'season',
   codes: 'season',
+  'try-season': 'season',
   fire: 'lab',
   fuels: 'lab',
+  'try-lab': 'lab',
   explore: 'explore',
   mapctl: 'map',
   'about-season': 'season',

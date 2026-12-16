@@ -40,7 +40,7 @@ describe('App shell', () => {
     const ptabs = [...container.querySelectorAll('[data-ptab]')].map(
       (b) => (b as HTMLElement).dataset.ptab,
     )
-    expect(ptabs).toEqual(['fire', 'fuels', 'about-lab'])
+    expect(ptabs).toEqual(['fire', 'fuels', 'try-lab', 'about-lab'])
   })
 
   it('switches language', () => {
