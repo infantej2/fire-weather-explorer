@@ -11,13 +11,20 @@ const root = new URL('..', import.meta.url)
 const real = JSON.parse(readFileSync(new URL('src/data/seasons/real.json', root), 'utf8'))
 const out = new URL('src/data/hourly/', root)
 const HOURS = 186 * 24
+/**
+ * Open-Meteo adjusts temperature to the ground height it finds at the coordinates. real.json holds
+ * coordinates rounded to 2 decimals, which moves two seasons to a slightly different height. These
+ * heights (m) give back the noon values in real.json exactly; compare.test.ts checks that they do.
+ */
+const HEIGHT = { on2026: 365, ykn2023: 232 }
 mkdirSync(out, { recursive: true })
 
 for (const [id, s] of Object.entries(real)) {
   const url =
     `https://archive-api.open-meteo.com/v1/archive?latitude=${s.lat}&longitude=${s.lon}` +
     `&start_date=${s.year}-03-31&end_date=${s.year}-10-02` +
-    '&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation&timezone=GMT'
+    '&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation&timezone=GMT' +
+    (HEIGHT[id] ? `&elevation=${HEIGHT[id]}` : '')
   const r = await fetch(url)
   if (!r.ok) throw new Error(`${id}: HTTP ${r.status}`)
   const h = (await r.json()).hourly
