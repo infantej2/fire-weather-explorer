@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Engine: the hourly FWI2025 calculations and daily summary, ported from cffdrs-ng and checked against its published results. Not shown in the app yet (#47).
+
 ## [0.2.0] - 2026-12-11
 
 The move from one HTML file to React + Vite + TypeScript. Every mode is now ported and matches the original app's numbers and look.

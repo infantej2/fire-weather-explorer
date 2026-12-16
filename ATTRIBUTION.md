@@ -30,15 +30,17 @@ The CWFIS files in `src/data/map/` and `legacy/index.html` are processed copies:
 - Van Wagner, C.E. (1987). _Development and structure of the Canadian Forest Fire Weather Index System._ Canadian Forestry Service, Forestry Technical Report 35.
 - Forestry Canada Fire Danger Group (1992). _Development and structure of the Canadian Forest Fire Behavior Prediction System._ Information Report ST-X-3.
 - Wotton, B.M., Alexander, M.E. and Taylor, S.W. (2009). _Updates and revisions to the 1992 Canadian Forest Fire Behavior Prediction System._ Information Report GLC-X-10.
+- Canadian Forest Service Fire Danger Group. _FWI2025_, the first module of the Next Generation CFFDRS: [code](https://github.com/nrcan-cfs-fire/cffdrs-ng) and [information report](https://ostrnrcan-dostrncan.canada.ca/handle/1845/347500).
 - Hersbach, H. et al. (2020). The ERA5 global reanalysis. _Quarterly Journal of the Royal Meteorological Society_ 146(730), 1999–2049.
 
 ## Software shipped with the app
 
-| Library                                                                            | Licence                   | Use                      |
-| ---------------------------------------------------------------------------------- | ------------------------- | ------------------------ |
-| [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts), commit `5c58ac9`                 | GPL-3.0-or-later          | Every FWI and FBP number |
-| [React](https://react.dev/) and React DOM                                          | MIT                       | The interface            |
-| [three.js](https://threejs.org/) r128                                              | MIT                       | Fire lab's 3D hillside   |
-| [Fontsource](https://fontsource.org/): Pixelify Sans, IBM Plex Sans, IBM Plex Mono | SIL Open Font License 1.1 | Type                     |
+| Library                                                                                                                     | Licence                   | Use                                       |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------- |
+| [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts), commit `5c58ac9`                                                          | GPL-3.0-or-later          | Every older FWI and FBP number            |
+| [cffdrs-ng](https://github.com/nrcan-cfs-fire/cffdrs-ng), commit `ed143d7`, ported to TypeScript in `src/engine/fwi2025.ts` | MPL-2.0                   | FWI2025 numbers. Not shown in the app yet |
+| [React](https://react.dev/) and React DOM                                                                                   | MIT                       | The interface                             |
+| [three.js](https://threejs.org/) r128                                                                                       | MIT                       | Fire lab's 3D hillside                    |
+| [Fontsource](https://fontsource.org/): Pixelify Sans, IBM Plex Sans, IBM Plex Mono                                          | SIL Open Font License 1.1 | Type                                      |
 
 Build and test tools (Vite, TypeScript, Oxlint, Prettier, Vitest, Testing Library, Playwright, axe-core) are not shipped with the app. Their licences are listed in `package-lock.json`.
