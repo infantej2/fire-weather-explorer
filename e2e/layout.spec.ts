@@ -189,6 +189,12 @@ for (const bp of BREAKPOINTS)
                 timeout: 30_000,
               })
               .not.toBe('')
+        // The Try it tabs are new (#44). They are set aside while positions are compared, the panel
+        // toggle's click included, because on a phone the tab bar scrolls when it has more tabs.
+        const added = app.locator('[data-ptab^="try-"]')
+        const setAside = (hidden: boolean) =>
+          added.evaluateAll((es, h) => es.forEach((e) => ((e as HTMLElement).hidden = h)), hidden)
+        await setAside(true)
         for (const state of ['panel open', 'panel closed']) {
           if (state === 'panel closed')
             for (const p of [legacy, app]) await p.locator('#pToggle').click()
@@ -198,16 +204,12 @@ for (const bp of BREAKPOINTS)
           // against legacy first (the own checks scroll things into view). Legacy hides the Live
           // weather option when it can't reach Open-Meteo (as in these offline tests); the app
           // always shows it, so it is set aside while comparing positions.
-          // The Try it tabs are new too (#44): without them the other tabs keep legacy's places.
           const want = await geometry(legacy)
-          const added = app.locator('[data-ptab^="try-"]')
-          await added.evaluateAll((es) => es.forEach((e) => ((e as HTMLElement).hidden = true)))
           const live = app.locator('[data-pane="source"] [data-kind="live"]')
           const hasLive = (await live.count()) > 0
           if (hasLive) await live.evaluate((e) => ((e as HTMLElement).hidden = true))
           const got = await geometry(app)
           if (hasLive) await live.evaluate((e) => ((e as HTMLElement).hidden = false))
-          await added.evaluateAll((es) => es.forEach((e) => ((e as HTMLElement).hidden = false)))
           for (const k of Object.keys({ ...want, ...got })) {
             if (INTENDED[k]?.(bp.width, where)) continue
             const a = want[k]
@@ -216,9 +218,16 @@ for (const bp of BREAKPOINTS)
             else if (a.some((v, i) => Math.abs(v - b[i]!) > 1))
               found.push(`${where}: ${k} at ${b} (legacy ${a})`)
           }
+          // the own checks see the page as users do, with every tab
+          const bar = app.locator('[role="tablist"]:has([data-ptab])')
+          const left = await bar.evaluate((e) => e.scrollLeft)
+          await setAside(false)
           for (const s of await problems(app)) found.push(`${where}: ${s}`)
+          await setAside(true)
+          await bar.evaluate((e, x) => (e.scrollLeft = x), left)
         }
         for (const p of [legacy, app]) await p.locator('#pToggle').click()
+        await setAside(false)
       }
       for (const f of found) console.log(f)
       const failing = found.filter((f) => !Object.keys(TRACKED).some((k) => f.startsWith(k)))

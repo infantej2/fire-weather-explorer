@@ -61,7 +61,7 @@ export default function TryPane({ mode }: { mode: TryMode }) {
   const t = useT()
   const w = useTryStrings()
   const { tryAt, tryPick: pick, openTry, closeTry, pickTry, nextTry } = useAppStore()
-  const heading = useRef<HTMLHeadingElement>(null)
+  const options = useRef<HTMLDivElement>(null)
   const answer = useRef<HTMLDivElement>(null)
 
   // the exercise borrows the season and the lab, and gives them back when the tab closes
@@ -89,16 +89,14 @@ export default function TryPane({ mode }: { mode: TryMode }) {
   return (
     <div className="sec try">
       <div className="tryhead">
-        <h2 ref={heading} tabIndex={-1}>
-          {w.heading}
-        </h2>
+        <h2>{w.heading}</h2>
         <span className="help">{w.count(at + 1, total)}</span>
       </div>
       <p>{q.now}</p>
       <p className="tryask" id="tryAsk">
         {q.ask}
       </p>
-      <div className="tryopts" role="group" aria-labelledby="tryAsk">
+      <div className="tryopts" ref={options} role="group" aria-labelledby="tryAsk">
         {q.options.map((o, i) => (
           <button
             key={o}
@@ -151,8 +149,8 @@ export default function TryPane({ mode }: { mode: TryMode }) {
             id="tryNext"
             onClick={() => {
               nextTry(mode)
-              // this button goes away, so keep keyboard focus in the exercise
-              heading.current?.focus()
+              // this button goes away, so keyboard focus moves to the new question's first answer
+              options.current?.querySelector('button')?.focus()
             }}
           >
             {at + 1 < total ? w.next : w.again}

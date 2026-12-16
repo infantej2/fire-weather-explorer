@@ -12,9 +12,6 @@
   align-items: baseline;
   gap: 8px;
 }
-.tryhead h2:focus {
-  outline: none;
-}
 .tryask {
   font-size: 16px;
   font-weight: 600;
