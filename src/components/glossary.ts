@@ -1,4 +1,5 @@
-import { GLOSSARY, type GlossEntry, type Lang } from '../i18n/index.ts'
+import { GLOSSARY, type GlossEntry } from '../i18n/glossary.ts'
+import type { Lang } from '../i18n/index.ts'
 
 export interface GlossItem {
   key: string

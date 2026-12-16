@@ -80,6 +80,14 @@ for (const bp of BREAKPOINTS)
             await page.keyboard.press('Escape')
             await expect(page.locator('#paintBar')).toBeHidden()
             scans++
+            // the old vs new FWI view (#48), and the message after Share (#56)
+            await page.locator('[data-view="compare"]').click()
+            await expect(page.locator('#cmpNewer')).toBeVisible()
+            await page.locator('#shareBtn').click()
+            await expect(page.locator('.linknotice')).toBeVisible()
+            await scan(page, 'season/old vs new FWI, link message', found)
+            await page.locator('[data-view="floor"]').click()
+            scans++
           }
           // the panel closed: quick bars take its place
           await page.locator('#pToggle').click()

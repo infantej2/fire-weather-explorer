@@ -10,6 +10,7 @@ import {
 } from '../../data/index.ts'
 import { dayLabel, useSeasonStrings, useSources, useT } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
+import { liveEntry } from '../../store/season.ts'
 import { Html } from '../atoms/Html.tsx'
 import { realPlace, sourceName, stationOf } from '../season.ts'
 
@@ -55,15 +56,7 @@ function LiveSource() {
     setBusy(true)
     try {
       const s = await loadLiveSeason(p, year)
-      addLive(s.id, {
-        place: placeName(p),
-        year,
-        ...s.site,
-        T: s.days.map((d) => d.T),
-        H: s.days.map((d) => d.H),
-        W: s.days.map((d) => d.W),
-        R: s.days.map((d) => d.R),
-      })
+      addLive(s.id, liveEntry(placeName(p), s))
       setMsg({ text: t.source.live.loaded, bad: false })
     } catch (e) {
       setMsg({

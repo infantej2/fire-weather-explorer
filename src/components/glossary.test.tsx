@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { GLOSSARY, SOURCE_STRINGS } from '../i18n/index.ts'
+import { GLOSSARY, GLOSSARY_STRINGS } from '../i18n/glossary.ts'
+import { SOURCE_STRINGS } from '../i18n/index.ts'
 import { useAppStore } from '../store/app.ts'
 import { fold, searchGlossary } from './glossary.ts'
 import { Glossary } from './organisms/SourcesExtras.tsx'
@@ -22,7 +23,7 @@ describe('glossary data', () => {
       expect(term, key).not.toBe('')
       expect(meaning, key).not.toBe('')
       if (LEGACY.includes(key)) expect(source, key).toBeUndefined()
-      else expect(SOURCE_STRINGS[lang].glossSources[source!]?.[1], key).toMatch(/^https:/)
+      else expect(GLOSSARY_STRINGS[lang].sources[source!]?.[1], key).toMatch(/^https:/)
     }
   })
 })

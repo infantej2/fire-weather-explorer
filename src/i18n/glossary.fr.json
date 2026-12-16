@@ -1,0 +1,139 @@
+{
+  "terms": {
+    "beingHeld": [
+      "Condition d’incendie – contenu (BH)",
+      "Un stade de lutte. Les équipes en ont fait assez pour que le feu reste, selon toute attente, à l’intérieur de ses limites actuelles ou prévues, si la météo suit les prévisions.",
+      "ciffc"
+    ],
+    "controlLine": [
+      "Ligne de suppression",
+      "Toute barrière sur laquelle les équipes comptent pour arrêter un feu : une rivière ou une route déjà là, ou une bande qu’elles ont dégagée.",
+      "ciffc"
+    ],
+    "crossover": [
+      "Humidité sous la température (« crossover »)",
+      "Quand le chiffre de l’humidité relative (en %) est égal ou inférieur à celui de la température de l’air (en °C). Par exemple, 25 % d’humidité à 28 °C. C’est un signe que les feux pourraient brûler très intensément. Ce nom n’est pas un terme officiel : le glossaire du CIFFC décrit la situation en français sans lui donner de nom court.",
+      "ciffc"
+    ],
+    "crownFire": [
+      "Feu de cime",
+      "Un feu qui avance dans le haut des arbres, où il brûle les aiguilles et de petites branches. Il peut dépendre ou non d’un feu de surface.",
+      "ciffc"
+    ],
+    "surfaceFire": [
+      "Feu de surface",
+      "Un feu qui brûle ce qui se trouve près du sol, comme la litière, les plantes basses et le bois tombé, et qui touche peu ou pas les cimes.",
+      "ciffc"
+    ],
+    "groundFire": [
+      "Feu de profondeur",
+      "Un feu qui brûle dans la matière organique du sol forestier, sous la litière.",
+      "ciffc"
+    ],
+    "degreeOfCuring": [
+      "Degré de séchage",
+      "La part de l’herbe d’un endroit qui est sèche ou morte. Elle est faible dans l’herbe verte du printemps et élevée dans l’herbe jaunie.",
+      "ciffc"
+    ],
+    "duff": [
+      "Humus",
+      "Des feuilles, des aiguilles et d’autres débris végétaux en décomposition, juste sous la litière.",
+      "ciffc"
+    ],
+    "litter": [
+      "Litière",
+      "Le dessus du sol forestier : des aiguilles, des feuilles et des brindilles tombées depuis peu et à peine décomposées.",
+      "ciffc"
+    ],
+    "firebrand": [
+      "Tison",
+      "Un morceau de matière qui brûle ou rougeoie, comme une feuille, un cône ou une étincelle, et qui peut allumer un autre feu.",
+      "ciffc"
+    ],
+    "spotting": [
+      "Feu disséminant",
+      "Un feu dont les tisons, portés par le vent ou l’air chaud qui monte, retombent hors de son périmètre et allument de nouveaux feux.",
+      "ciffc"
+    ],
+    "ladderFuels": [
+      "Combustibles étagés",
+      "Les petits arbres, les grands arbustes, les lambeaux d’écorce et les lichens qui permettent aux flammes de grimper du sol aux cimes.",
+      "ciffc"
+    ],
+    "holdoverFire": [
+      "Feu dormant",
+      "Un feu qui couve longtemps sans que personne le remarque. La foudre en est souvent la cause.",
+      "ciffc"
+    ],
+    "overwinteringFire": [
+      "Feu hibernant",
+      "Un feu qui couve tout l’hiver sans s’éteindre.",
+      "ciffc"
+    ],
+    "mopUp": [
+      "Extinction finale",
+      "Le travail qui consiste à éteindre ce qui brûle encore une fois qu’un feu, ou une partie du feu, est bien maîtrisé.",
+      "ciffc"
+    ],
+    "outOfControl": [
+      "Condition d’incendie – hors-contrôle (OC)",
+      "Un stade de lutte. Le travail des équipes a peu ou pas d’effet pour l’instant, et le feu peut encore s’étendre.",
+      "ciffc"
+    ],
+    "underControl": [
+      "Condition d’incendie – Maîtrisé (UC)",
+      "Un stade de lutte. Les équipes en ont fait assez pour que le feu ne grandisse plus, mais il peut encore brûler.",
+      "ciffc"
+    ],
+    "out": [
+      "Condition d’incendie – Éteint (EX)",
+      "Le dernier stade de lutte. Plus rien ne brûle.",
+      "ciffc"
+    ],
+    "prescribedFire": [
+      "Feu dirigé",
+      "Un feu que des spécialistes allument exprès. Un plan approuvé précise où il brûle, dans quelles conditions et dans quel but.",
+      "ciffc"
+    ],
+    "rateOfSpread": [
+      "Vitesse de propagation (ROS)",
+      "La distance que le feu parcourt en un temps donné, par exemple en mètres par minute. On la mesure à l’avant, sur les côtés ou à l’arrière du feu.",
+      "ciffc"
+    ],
+    "torching": [
+      "Flambée en chandelle",
+      "Quand un arbre, ou un petit groupe d’arbres, s’enflamme soudainement, le plus souvent de bas en haut.",
+      "ciffc"
+    ],
+    "wildfire": [
+      "Incendie forestier ou de brousse",
+      "Un feu que personne n’a planifié et qui brûle la forêt, les broussailles ou l’herbe, que sa cause soit humaine ou naturelle. Un feu dirigé qui s’échappe en est un aussi.",
+      "ciffc"
+    ],
+    "wui": [
+      "Milieu périurbain (WUI)",
+      "Là où des maisons et d’autres bâtiments côtoient la forêt ou une autre végétation qui peut brûler, ou s’y mêlent.",
+      "ciffc"
+    ],
+    "fireSeason": [
+      "Saison des feux – Saison de protection",
+      "La période de l’année, fixée par la loi, où des feux destructeurs sont assez probables pour que des équipes soient organisées et prêtes.",
+      "ciffc"
+    ],
+    "fuelbreak": [
+      "Coupe-feu",
+      "Une barrière, naturelle ou aménagée, qui arrête ou ralentit un feu.",
+      "ciffc"
+    ],
+    "npl": [
+      "Niveau de préparation national (NPL)",
+      "Une note de 1 à 5 qui indique à quel point les ressources de lutte sont sollicitées au Canada. Elle tient compte de l’activité des feux, de l’aide demandée et de l’aide disponible. Le niveau 5 est le plus grave.",
+      "ciffc"
+    ]
+  },
+  "sources": {
+    "ciffc": ["Glossaire du CIFFC", "https://glossary.ciffc.ca"]
+  },
+  "search": "Trouver un mot",
+  "none": "Aucun mot trouvé. Essayez un mot plus court ou différent."
+}

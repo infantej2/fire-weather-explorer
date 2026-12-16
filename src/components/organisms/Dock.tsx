@@ -7,6 +7,7 @@ const METRICS: Metric[] = ['fwi', 'ffmc', 'dmc', 'dc', 'isi', 'bui']
 /** Season timeline dock: metric buttons, brush bar, chart and weather strip. */
 export function Dock() {
   const t = useT()
+  const compare = useAppStore((s) => s.compareLine !== null && s.metric === 'fwi')
   const { metric, setMetric, dockOpen, setDock, brush, setBrush } = useAppStore()
   return (
     <section className="dock box tl" aria-label={t.dock.label}>
@@ -30,12 +31,20 @@ export function Dock() {
         <div className="legend">
           <span>
             <i />
-            {t.dock.legendSeason}
+            {compare ? t.dock.legendOlder : t.dock.legendSeason}
           </span>
-          <span>
-            <i className="gh" />
-            {t.dock.legendGhost}
-          </span>
+          {compare && (
+            <span>
+              <i className="nw" />
+              {t.dock.legendNewer}
+            </span>
+          )}
+          {!compare && (
+            <span>
+              <i className="gh" />
+              {t.dock.legendGhost}
+            </span>
+          )}
         </div>
         <button
           className="dtoggle"

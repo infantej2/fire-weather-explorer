@@ -8,9 +8,16 @@ import { createMapSlice, type MapSlice } from './map.ts'
 import { createSeasonSlice, type SeasonSlice } from './season.ts'
 import { createTrySlice, type TrySlice } from './try.ts'
 import { load, loadFlags, loadLang, save, saveLang } from './storage.ts'
-import { pickLang, readHash, writeHash, type Lang } from './url.ts'
+import { hasSetup, pickLang, readHash, writeHash, type Lang } from './url.ts'
 
 export type Metric = 'fwi' | 'ffmc' | 'dmc' | 'dc' | 'isi' | 'bui'
+
+/** The small message about a shared link, shown over the page. */
+export type Notice =
+  | { kind: 'copied' }
+  | { kind: 'copyByHand'; url: string }
+  | { kind: 'loading'; place: string; year: number }
+  | { kind: 'failed' }
 
 export interface AppState extends SeasonSlice, LabSlice, MapSlice, ExploreSlice, TrySlice {
   mode: Mode
@@ -26,6 +33,7 @@ export interface AppState extends SeasonSlice, LabSlice, MapSlice, ExploreSlice,
   dockOpen: boolean
   /** The How to use guide is showing */
   guideOpen: boolean
+  notice: Notice | null
 
   setMode: (m: Mode) => void
   setLang: (l: Lang) => void
@@ -37,6 +45,7 @@ export interface AppState extends SeasonSlice, LabSlice, MapSlice, ExploreSlice,
   setPanel: (open: boolean) => void
   setDock: (open: boolean) => void
   setGuide: (open: boolean) => void
+  setNotice: (n: Notice | null) => void
 }
 
 /** Marks a mode's guide as seen (fwp-guides) and says whether this was the first visit. */
@@ -74,6 +83,7 @@ export const useAppStore = create<AppState>()((set, get, api) => ({
   ...createExploreSlice(set, get, api),
   ...createTrySlice(set, get, api),
   metric: 'fwi',
+  notice: null,
   tab: { ...FIRST_TAB },
 
   setMode: (mode) => {
@@ -83,6 +93,7 @@ export const useAppStore = create<AppState>()((set, get, api) => ({
     set({ mode, playing: false, mapPlaying, brush: null, guideOpen: firstVisit(mode) })
   },
   setGuide: (guideOpen) => set({ guideOpen }),
+  setNotice: (notice) => set({ notice }),
   setLang: (lang) => {
     saveLang(lang)
     set({ lang })
@@ -107,6 +118,20 @@ export const useAppStore = create<AppState>()((set, get, api) => ({
   },
 }))
 
+/** Opens a shared link (#56). The code that reads it loads on demand. */
+async function openLink(hash: string): Promise<void> {
+  const { setNotice } = useAppStore.getState()
+  try {
+    const { openShared } = await import('./share.ts')
+    const result = await openShared(hash, (place, year) =>
+      setNotice({ kind: 'loading', place, year }),
+    )
+    setNotice(result === 'failed' ? { kind: 'failed' } : null)
+  } catch {
+    setNotice({ kind: 'failed' })
+  }
+}
+
 /** Keeps the URL hash, page language and title in step with the store. */
 export function syncDocument(title: (l: Lang) => string): () => void {
   const apply = (s: AppState) => {
@@ -115,9 +140,17 @@ export function syncDocument(title: (l: Lang) => string): () => void {
     document.documentElement.lang = s.lang
     document.title = title(s.lang)
   }
+  const first = location.hash
   apply(useAppStore.getState())
+  if (hasSetup(first)) void openLink(first)
   const unsub = useAppStore.subscribe(apply)
   const onHash = () => {
+    if (hasSetup(location.hash)) {
+      const link = location.hash
+      // back to the page's own address, so the setup isn't read twice
+      apply(useAppStore.getState())
+      return void openLink(link)
+    }
     const h = readHash(location.hash)
     const s = useAppStore.getState()
     if (h.mode && h.mode !== s.mode) s.setMode(h.mode)

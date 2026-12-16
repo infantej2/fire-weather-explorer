@@ -37,8 +37,11 @@ export const en = {
   fwiShort: 'FWI',
   codesNotStarted: 'Codes not started',
   lang: { other: 'fr', button: 'FR', title: 'Afficher la page en français', label: 'FR, Français' },
+  share: { button: 'Share', title: 'Copy a link to what is on screen' },
   help: { button: 'How to use', label: 'How to use' },
   stage: {
+    views: { label: 'What the scene shows', floor: 'Forest floor', compare: 'Old vs new FWI' },
+    compareSub: 'the same weather, two versions of the index',
     label: 'Scene',
     season: {
       title: 'Forest floor',
@@ -62,6 +65,8 @@ export const en = {
     metrics: { fwi: 'FWI', ffmc: 'FFMC', dmc: 'DMC', dc: 'DC', isi: 'ISI', bui: 'BUI' },
     legendSeason: 'season',
     legendGhost: 'before your last change',
+    legendOlder: 'older FWI',
+    legendNewer: 'FWI2025, 5 pm',
     toggle: 'Timeline',
     hide: 'Hide the timeline',
     show: 'Show the timeline',

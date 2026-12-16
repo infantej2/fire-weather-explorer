@@ -12,7 +12,8 @@ import {
   type SeasonSource,
   type Site,
 } from '../engine/index.ts'
-import { REAL_SEASONS, SEASON_DATA, type RealSeasonData } from '../data/index.ts'
+import type { HourlyColumns } from '../engine/compare.ts'
+import { REAL_SEASONS, SEASON_DATA, type LiveSeason, type RealSeasonData } from '../data/index.ts'
 
 /** Undo keeps this many steps, as in the legacy app. */
 export const UNDO_LIMIT = 60
@@ -38,7 +39,12 @@ export interface LiveSeasonEntry {
   H: number[]
   W: number[]
   R: number[]
+  /** The hourly weather behind it, or undefined when hours are missing */
+  hourly?: HourlyColumns
 }
+
+/** What Season's stage shows: the forest floor, or the older FWI beside FWI2025 (#48). */
+export type SeasonView = 'floor' | 'compare'
 
 export type LoadedSource = SeasonSource & { edited: boolean }
 
@@ -60,7 +66,12 @@ export interface SeasonSlice {
   loadedAt: number
   /** Seasons loaded live this visit, in load order */
   live: Record<string, LiveSeasonEntry>
+  seasonView: SeasonView
+  /** FWI2025 in the late afternoon of each day, for the timeline, while the comparison shows it */
+  compareLine: (number | null)[] | null
 
+  setSeasonView: (v: SeasonView) => void
+  setCompareLine: (line: (number | null)[] | null) => void
   loadSource: (s: SeasonSource) => void
   /** Starts an edit: marks the season edited, saves an undo step and the before line. */
   beginEdit: () => void
@@ -74,6 +85,20 @@ export interface SeasonSlice {
   setBrush: (b: BrushKey | null) => void
   /** Adds a live season to the list and loads it. */
   addLive: (id: string, entry: LiveSeasonEntry) => void
+}
+
+/** The store's entry for a season loaded from Open-Meteo. */
+export function liveEntry(place: string, s: LiveSeason): LiveSeasonEntry {
+  return {
+    place,
+    year: s.year,
+    ...s.site,
+    T: s.days.map((d) => d.T),
+    H: s.days.map((d) => d.H),
+    W: s.days.map((d) => d.W),
+    R: s.days.map((d) => d.R),
+    hourly: s.hourly,
+  }
 }
 
 /** What the season slice needs from the rest of the store. */
@@ -141,6 +166,7 @@ function loaded(s: SeasonSource, live: Readonly<Record<string, LiveSeasonEntry>>
     ghost: null,
     brush: null,
     loadedAt: now(),
+    compareLine: null,
     sel: focusDay(s, startDay),
     playing: false,
   }
@@ -158,7 +184,11 @@ export const createSeasonSlice: StateCreator<SeasonSlice & Host, [], [], SeasonS
   return {
     ...loaded(START_SOURCE, {}),
     live: {},
+    seasonView: 'floor',
+    compareLine: null,
 
+    setSeasonView: (seasonView) => set({ seasonView }),
+    setCompareLine: (compareLine) => set({ compareLine }),
     loadSource: (s) => set(loaded(s, get().live)),
     beginEdit: () => {
       const { source, undo, days, codes } = get()

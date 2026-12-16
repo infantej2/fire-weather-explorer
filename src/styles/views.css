@@ -1,0 +1,122 @@
+/* Season's view switch and the share button: small, so they load with the page (#48, #56). */
+.viewswitch {
+  display: inline-flex;
+  flex: none;
+  border: 2px solid var(--edge);
+}
+/* display:flex above would win over the hidden attribute */
+.viewswitch[hidden],
+#shareBtn[hidden] {
+  display: none;
+}
+.viewswitch button {
+  padding: 2px 10px;
+  font: inherit;
+  font-family: var(--pix);
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  cursor: pointer;
+}
+.viewswitch button + button {
+  border-left: 2px solid var(--edge);
+}
+.viewswitch button[aria-pressed='true'] {
+  color: var(--surface);
+  background: var(--ink);
+}
+.viewswitch button:focus-visible {
+  outline: 3px solid var(--fire);
+  outline-offset: 2px;
+}
+/* the switch names the view, so the title would say it twice */
+.stagebar:has(.viewswitch:not([hidden])) #stageTitle {
+  display: none;
+}
+.dock .legend i.nw {
+  border-top: 3px solid var(--water);
+}
+@media (max-width: 600px) {
+  .viewswitch button {
+    padding: 4px 7px;
+    font-size: 13px;
+  }
+}
+#shareBtn {
+  display: inline-grid;
+  place-items: center;
+}
+.linknotice {
+  position: fixed;
+  z-index: 60;
+  top: 74px;
+  right: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  box-sizing: border-box;
+  max-width: min(430px, calc(100vw - 24px));
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  box-shadow: 4px 4px 0 var(--shadow);
+  font-size: 14px;
+}
+.linknotice p {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.linknotice input {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 8px;
+  font: 13px var(--mono);
+  color: var(--ink);
+  background: var(--surface2);
+  border: 2px solid var(--edge);
+}
+@media (max-width: 600px) {
+  .linknotice {
+    top: 96px;
+    right: 12px;
+  }
+}
+/* room for the share button, so the header stays on one row and the mode names stay whole */
+@media (min-width: 1000.5px) and (max-width: 1300px) {
+  .top:has(#shareBtn:not([hidden])) {
+    column-gap: 8px;
+  }
+  .top:has(#shareBtn:not([hidden])) .modes button {
+    padding-inline: 8px;
+  }
+  .top:has(#shareBtn:not([hidden])) .hbtns {
+    gap: 5px;
+  }
+}
+@media (min-width: 1000.5px) and (max-width: 1180px) {
+  .top:has(#shareBtn:not([hidden])) {
+    column-gap: 5px;
+  }
+  .top:has(#shareBtn:not([hidden])) .modes button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 600px) {
+  .top:has(#shareBtn:not([hidden])) {
+    column-gap: 4px;
+  }
+  .top:has(#shareBtn:not([hidden])) .modes button {
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+  .top:has(#shareBtn:not([hidden])) .hbtns {
+    gap: 4px;
+  }
+  .top:has(#shareBtn:not([hidden])) .hbtns .btn {
+    min-width: 30px;
+    padding-inline: 6px;
+  }
+}

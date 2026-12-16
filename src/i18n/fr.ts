@@ -49,8 +49,15 @@ export const fr: Strings = {
   fwiShort: 'IFM',
   codesNotStarted: 'Indices en attente',
   lang: { other: 'en', button: 'EN', title: 'Show this page in English', label: 'EN, English' },
+  share: { button: 'Partager', title: 'Copier un lien vers ce qui est à l’écran' },
   help: { button: 'Mode d’emploi', label: 'Mode d’emploi' },
   stage: {
+    views: {
+      label: 'Ce que montre la scène',
+      floor: 'Parterre forestier',
+      compare: 'Ancien IFM et FWI2025',
+    },
+    compareSub: 'la même météo, deux versions de l’indice',
     label: 'Scène',
     season: {
       title: 'Parterre forestier',
@@ -77,6 +84,8 @@ export const fr: Strings = {
     metrics: { fwi: 'IFM', ffmc: 'ICL', dmc: 'IH', dc: 'IS', isi: 'IPI', bui: 'ICD' },
     legendSeason: 'saison',
     legendGhost: 'avant le changement',
+    legendOlder: 'ancien IFM',
+    legendNewer: 'FWI2025, 17 h',
     toggle: 'Ligne du temps',
     hide: 'Masquer la ligne du temps',
     show: 'Afficher la ligne du temps',

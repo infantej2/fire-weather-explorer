@@ -2,8 +2,6 @@ import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
 import { useT } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
 import { tabsFor, type PanelTab } from '../../store/modes.ts'
-import { AboutLabPane } from './AboutLabPane.tsx'
-import { AboutSeasonPane } from './AboutSeasonPane.tsx'
 import { CodesPane } from './CodesPane.tsx'
 import { FireSetupPane } from './FireSetupPane.tsx'
 import { FuelsPane } from './FuelsPane.tsx'
@@ -18,6 +16,9 @@ const AboutDangerPane = lazy(() => import('./AboutDangerPane.tsx'))
 // so do What drives what's, with its strings
 const ExplorePane = lazy(() => import('./ExplorePane.tsx'))
 const AboutExplorePane = lazy(() => import('./AboutExplorePane.tsx'))
+// and the Season and Fire lab Sources tabs, with the full glossary
+const AboutSeasonPane = lazy(() => import('./AboutSeasonPane.tsx'))
+const AboutLabPane = lazy(() => import('./AboutLabPane.tsx'))
 // and the Try it exercises
 const TryPane = lazy(() => import('./TryPane.tsx'))
 
@@ -51,13 +52,21 @@ function Pane({ tab }: { tab: PanelTab }) {
         </Suspense>
       )
     case 'about-season':
-      return <AboutSeasonPane />
+      return (
+        <Suspense fallback={null}>
+          <AboutSeasonPane />
+        </Suspense>
+      )
     case 'fire':
       return <FireSetupPane />
     case 'fuels':
       return <FuelsPane />
     case 'about-lab':
-      return <AboutLabPane />
+      return (
+        <Suspense fallback={null}>
+          <AboutLabPane />
+        </Suspense>
+      )
     case 'explore':
       return (
         <Suspense fallback={null}>

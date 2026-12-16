@@ -9,6 +9,8 @@ import { LabView } from './LabView.tsx'
 const MapView = lazy(() => import('./MapView.tsx'))
 // What drives what's view, chart and strings load on demand too
 const ExploreView = lazy(() => import('./ExploreView.tsx'))
+// the old vs new FWI view, its strings, the FWI2025 engine and the hourly weather too
+const CompareView = lazy(() => import('./CompareView.tsx'))
 const ExploreTitle = lazy(() =>
   import('./ExploreView.tsx').then((m) => ({ default: m.ExploreTitle })),
 )
@@ -26,6 +28,9 @@ export function Stage() {
   const onMap = view === 'map'
   const [mapOpened, setMapOpened] = useState(onMap)
   if (onMap && !mapOpened) setMapOpened(true)
+  const seasonView = useAppStore((s) => s.seasonView)
+  const setSeasonView = useAppStore((s) => s.setSeasonView)
+  const onCompare = view === 'season' && seasonView === 'compare'
   const onExplore = view === 'explore'
   const [exploreOpened, setExploreOpened] = useState(onExplore)
   if (onExplore && !exploreOpened) setExploreOpened(true)
@@ -41,6 +46,21 @@ export function Stage() {
             t.stage[mode].title
           )}
         </span>
+        {view === 'season' && (
+          <span className="viewswitch" data-added role="group" aria-label={t.stage.views.label}>
+            {(['floor', 'compare'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                data-view={v}
+                aria-pressed={seasonView === v}
+                onClick={() => setSeasonView(v)}
+              >
+                {t.stage.views[v]}
+              </button>
+            ))}
+          </span>
+        )}
         <SourceChip />
         {onExplore ? (
           <span className="lbl" id="stageSub">
@@ -51,7 +71,7 @@ export function Stage() {
         ) : (
           t.stage[mode].sub && (
             <span className="lbl" id="stageSub">
-              {t.stage[mode].sub}
+              {onCompare ? t.stage.compareSub : t.stage[mode].sub}
             </span>
           )
         )}
@@ -61,7 +81,12 @@ export function Stage() {
           </Suspense>
         )}
       </div>
-      <FloorView hidden={view !== 'season'} />
+      <FloorView hidden={view !== 'season' || onCompare} />
+      {onCompare && (
+        <Suspense fallback={<div className="view" id="compareView" />}>
+          <CompareView />
+        </Suspense>
+      )}
       <LabView hidden={view !== 'lab'} />
       {onMap || mapOpened ? (
         <Suspense fallback={<div className="view" id="mapView" hidden={!onMap} />}>

@@ -3,11 +3,6 @@
   "aboutLab": "<h2>Sources and method: Fire lab</h2><h3>Where the numbers come from</h3><ul class=\"srcl\"><li><b>Fire behaviour:</b> the Canadian Forest Fire Behavior Prediction (FBP) System (Forestry Canada Fire Danger Group 1992, with the Wotton et al. 2009 update), as coded in <a href=\"https://github.com/cffdrs/cffdrs_ts\" target=\"_blank\" rel=\"noopener\">cffdrs_ts</a>.</li><li><b>Fuel types</b> and their names are the standard FBP fuel types.</li><li><b>Weather:</b> FFMC, BUI and wind for the day you pick come from the season loaded in Season mode. You can also enter your own values.</li><li><b>Foliar moisture:</b> calculated with the FBP method for a boreal site at 55° N, 115° W and 600 m.</li></ul><h3>What this page does</h3><p class=\"help\">It runs the FBP point-fire equations for one fuel, one even slope and one day's weather: spread rate, intensity, fire type and the size of the ellipse after the chosen time. The 3D hillside draws that ellipse.</p><h3>What it does not do</h3><p class=\"help\">It does not grow fires across real landscapes, change fuels or terrain, or forecast anything. Tools that do that, such as Prometheus or FireSTARR, are separate models and are not used here.</p>",
   "realCredit": "Weather from the ERA5 reanalysis (Copernicus, ECMWF) through the <a href=\"https://open-meteo.com/en/docs/historical-weather-api\" target=\"_blank\" rel=\"noopener\">Open-Meteo Historical Weather API</a>, licensed CC BY 4.0. Each day uses the hourly values at noon local standard time, the standard reading time for these codes, with rain summed over the 24 hours before noon. ERA5 is a grid about 25 km across, so it smooths out local extremes, most of all wind gusts and mountain weather. These codes will not match official CWFIS values.",
   "glossHeading": "Glossary",
-  "glossSearch": "Find a word",
-  "glossNone": "No words match. Try a shorter or different word.",
-  "glossSources": {
-    "ciffc": ["CIFFC glossary", "https://glossary.ciffc.ca"]
-  },
   "gloss": {
     "fwi": [
       "Fire Weather Index (FWI)",
@@ -58,133 +53,7 @@
       "CFFDRS",
       "The Canadian Forest Fire Danger Rating System. Its two main parts are the Fire Weather Index (FWI) System and the Fire Behaviour Prediction (FBP) System."
     ],
-    "ha": ["Hectare (ha)", "10,000 square metres. 100 ha make 1 km²."],
-    "beingHeld": [
-      "Being held (BH)",
-      "A stage of control. Crews have done enough that the fire is expected to stay inside its current or planned edges, as long as the weather does what the forecast says.",
-      "ciffc"
-    ],
-    "controlLine": [
-      "Control line",
-      "Any barrier crews rely on to stop a fire: a river or road that was already there, a strip they cleared, or a part of the fire’s edge they have treated.",
-      "ciffc"
-    ],
-    "crossover": [
-      "Crossover",
-      "When the relative humidity (in %) is the same number as the air temperature (in °C), or a smaller one. For example, 25% humidity at 28 °C. It is a warning sign that fires may burn very intensely.",
-      "ciffc"
-    ],
-    "crownFire": [
-      "Crown fire",
-      "A fire that moves through the tops of the trees. Most of the time a surface fire burns below it.",
-      "ciffc"
-    ],
-    "surfaceFire": [
-      "Surface fire",
-      "A fire that burns what lies or grows near the ground, such as litter, low plants and fallen wood, and leaves the tree crowns out of it.",
-      "ciffc"
-    ],
-    "groundFire": [
-      "Ground fire",
-      "A fire that burns down in the organic layer of the forest floor, under the litter.",
-      "ciffc"
-    ],
-    "degreeOfCuring": [
-      "Degree of curing",
-      "How much of the grass in an area is dried out or dead, as a share of all of it. Green spring grass is low, and straw-coloured grass is high.",
-      "ciffc"
-    ],
-    "duff": [
-      "Duff",
-      "Rotting leaves, needles and other plant matter packed between the litter above and the mineral soil below.",
-      "ciffc"
-    ],
-    "litter": [
-      "Litter",
-      "The loose top of the forest floor: needles, leaves and twigs that fell not long ago and have barely started to rot.",
-      "ciffc"
-    ],
-    "firebrand": [
-      "Firebrand",
-      "A burning or glowing bit of material carried through the air. Where it lands, it can start a new fire.",
-      "ciffc"
-    ],
-    "spotting": [
-      "Spotting",
-      "When wind or rising hot air carries firebrands past the edge of a fire and they light new, separate fires.",
-      "ciffc"
-    ],
-    "ladderFuels": [
-      "Ladder fuels",
-      "Small trees, tall shrubs, loose bark and lichen that let flames climb from the ground to the treetops.",
-      "ciffc"
-    ],
-    "holdoverFire": [
-      "Holdover fire",
-      "A fire that smoulders unseen long after it started. Lightning is a common cause.",
-      "ciffc"
-    ],
-    "overwinteringFire": [
-      "Overwintering fire",
-      "A fire from one season that is still burning when the next one opens, having lasted all winter.",
-      "ciffc"
-    ],
-    "mopUp": [
-      "Mop-up",
-      "The work of putting out what still burns once a fire, or a section of it, is fully contained.",
-      "ciffc"
-    ],
-    "outOfControl": [
-      "Out of control (OC)",
-      "A stage of control. Firefighting is having little or no effect so far, and the fire’s edge can still spread.",
-      "ciffc"
-    ],
-    "underControl": [
-      "Under control (UC)",
-      "A stage of control. Crews have done enough to be sure the fire won’t grow any more, but it may still be burning.",
-      "ciffc"
-    ],
-    "out": ["Out (EX)", "The last stage of control. Nothing is burning any more.", "ciffc"],
-    "prescribedFire": [
-      "Prescribed fire",
-      "A fire that trained people light on purpose. An approved plan says where it burns, in what conditions and what it is meant to achieve.",
-      "ciffc"
-    ],
-    "rateOfSpread": [
-      "Rate of spread (ROS)",
-      "How much ground a fire covers in a given time, for example in metres per minute. People usually mean the front of the fire, but its sides and back have a rate too.",
-      "ciffc"
-    ],
-    "torching": [
-      "Torching",
-      "When one tree, or a small clump, goes up in flames from the lower branches to the top.",
-      "ciffc"
-    ],
-    "wildfire": [
-      "Wildfire",
-      "A fire nobody planned that burns forest, brush, grass or tundra, whether people or nature started it. A prescribed fire that escapes counts too.",
-      "ciffc"
-    ],
-    "wui": [
-      "Wildland-urban interface (WUI)",
-      "Where houses and other buildings sit beside, or in among, forest, grass or brush that can burn.",
-      "ciffc"
-    ],
-    "fireSeason": [
-      "Fire season",
-      "The time of year when damaging fires are likely enough that crews need to be organized and ready. The dates are often set by law.",
-      "ciffc"
-    ],
-    "fuelbreak": [
-      "Fuelbreak",
-      "A strip or patch with little to burn, either natural or cleared, that slows a fire and gives crews a better place to fight it. Many protect towns and other valued places.",
-      "ciffc"
-    ],
-    "npl": [
-      "National Preparedness Level (NPL)",
-      "A score from 1 to 5 for how stretched wildfire crews are across Canada. It weighs how many fires are active, how much help is needed and how much is free. Level 5 is the most serious.",
-      "ciffc"
-    ]
+    "ha": ["Hectare (ha)", "10,000 square metres. 100 ha make 1 km²."]
   },
   "about": "<h3>About this page</h3><p class=\"help\">Fire Weather Playground is an unofficial, educational side project. It is not made, checked or endorsed by Natural Resources Canada, the Canadian Forest Service or any fire agency, and it is not a forecast or a warning. For real fire information use <a href=\"https://cwfis.cfs.nrcan.gc.ca/\" target=\"_blank\" rel=\"noopener\">CWFIS</a> and your province or territory.</p><p class=\"help\">It only shows published data and runs published equations. It does not add new science, predict fires or model how real fires spread.</p><h3>Licences and notices</h3><ul class=\"srcl\"><li>Contains information licensed under the <a href=\"https://open.canada.ca/en/open-government-licence-canada\" target=\"_blank\" rel=\"noopener\">Open Government Licence – Canada</a>: the CWFIS fire weather maps, hotspots and reported fires, and the ECCC climate normals. Agency names are used only to credit sources and do not mean any agency endorses this page.</li><li>Contains modified Copernicus Climate Change Service information 2026 (ERA5 reanalysis). Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.</li><li><a href=\"https://open-meteo.com/\" target=\"_blank\" rel=\"noopener\">Weather data by Open-Meteo.com</a>, licensed <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>. Changed here: only the noon values are kept, and rain is summed over the 24 hours before noon.</li><li>The satellite detections behind the CWFIS hotspots come from sensors such as MODIS (NASA) and VIIRS (NASA and NOAA).</li><li>Map outlines made with <a href=\"https://www.naturalearthdata.com/\" target=\"_blank\" rel=\"noopener\">Natural Earth</a> (public domain), through <a href=\"https://github.com/scottcheng/sane-topojson\" target=\"_blank\" rel=\"noopener\">sane-topojson</a> (MIT).</li></ul><h3>Software</h3><ul class=\"srcl\"><li><a href=\"https://github.com/cffdrs/cffdrs_ts\" target=\"_blank\" rel=\"noopener\">cffdrs_ts</a> (commit 5c58ac9), GPL-3.0-or-later: the TypeScript version of the cffdrs package, used for every FWI and FBP number on this page.</li><li><a href=\"https://threejs.org/\" target=\"_blank\" rel=\"noopener\">three.js</a> r128, MIT: the 3D view in Fire lab.</li><li>Fonts: Pixelify Sans, IBM Plex Mono and IBM Plex Sans (SIL Open Font License), served with the page through <a href=\"https://fontsource.org/\" target=\"_blank\" rel=\"noopener\">Fontsource</a>.</li><li>This page's own code is licensed GPL-3.0-or-later. Its full source is at <a href=\"https://github.com/infantej2/fire-weather-playground\" target=\"_blank\" rel=\"noopener\">github.com/infantej2/fire-weather-playground</a>.</li></ul><h3>Privacy</h3><p class=\"help\">There are no accounts, ads or tracking, and nothing you do here is sent anywhere. The page saves a few display choices (language, hidden panels, guides already seen) in your own browser. Fonts and code are served with the page. The only outside requests go to Open-Meteo, and only when you search for or load a live season.</p>"
 }
