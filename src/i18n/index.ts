@@ -21,6 +21,18 @@ export const SEASON_STRINGS: Record<Lang, SeasonStrings> = { en: seasonsEn, fr: 
 export type SourceStrings = typeof sourcesEn
 export const SOURCE_STRINGS: Record<Lang, SourceStrings> = { en: sourcesEn, fr: sourcesFr }
 
+/** A glossary entry: the term, its meaning and, for terms taken from a published glossary, the source. */
+export type GlossEntry = [
+  term: string,
+  meaning: string,
+  source?: keyof SourceStrings['glossSources'],
+]
+/** Both glossaries. JSON arrays have no fixed length for TypeScript; glossary.test.tsx checks their shape. */
+export const GLOSSARY = {
+  en: sourcesEn.gloss,
+  fr: sourcesFr.gloss,
+} as unknown as Record<Lang, Record<string, GlossEntry>>
+
 /** Strings for the current language. */
 export function useT(): Strings {
   return STRINGS[useAppStore((s) => s.lang)]

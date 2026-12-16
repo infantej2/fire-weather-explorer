@@ -133,6 +133,6 @@ test('the Sources tab has the method, glossary and About block', async ({ page }
   await page.locator('[data-ptab="about-season"]').click()
   const pane = page.locator('[data-pane="about-season"]')
   await expect(pane.locator('h2')).toHaveText('Sources and method: Season')
-  await expect(pane.locator('dl.gloss dt')).toHaveCount(14)
+  await expect(pane.locator('dl.gloss dt')).toHaveCount(40)
   await expect(pane).toContainText('About this page')
 })
