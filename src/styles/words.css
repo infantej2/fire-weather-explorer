@@ -1,0 +1,53 @@
+/* The glossary's search box, other-language terms and source links (#49). The list itself keeps
+   legacy's dl.gloss rules. */
+.glossfind {
+  display: grid;
+  gap: 4px;
+  max-width: 360px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.glossfind label {
+  font-weight: 600;
+}
+.glossfind input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.glossnone {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+.glossnone:empty {
+  margin: 0;
+}
+.glossother {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.glosssrc {
+  font-size: 12px;
+  color: inherit;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .glossfind input {
+    min-height: 44px;
+    /* below 16px, phones zoom the page when the box gets focus */
+    font-size: 16px;
+  }
+  /* a 44px tall touch area that doesn't push the lines of text apart */
+  .glosssrc {
+    padding-block: 15px;
+  }
+}

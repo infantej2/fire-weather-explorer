@@ -32,6 +32,10 @@ The CWFIS files in `src/data/map/` and `legacy/index.html` are processed copies:
 - Wotton, B.M., Alexander, M.E. and Taylor, S.W. (2009). _Updates and revisions to the 1992 Canadian Forest Fire Behavior Prediction System._ Information Report GLC-X-10.
 - Hersbach, H. et al. (2020). The ERA5 global reanalysis. _Quarterly Journal of the Royal Meteorological Society_ 146(730), 1999–2049.
 
+## Glossary
+
+- Canadian Interagency Forest Fire Centre (CIFFC), [Canadian Wildland Fire Glossary](https://glossary.ciffc.ca), English and French, read on 2026-12-16. The glossary entries marked "CIFFC glossary" take their terms and meanings from it. The meanings are paraphrased in plain words, not copied. The French name for "Crossover" is this project's own, because the CIFFC glossary gives no short French term.
+
 ## Software shipped with the app
 
 | Library                                                                            | Licence                   | Use                      |
