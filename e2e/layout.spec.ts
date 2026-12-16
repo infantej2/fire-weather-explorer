@@ -24,6 +24,8 @@ const TRACKED: Record<string, string> = {}
  */
 const INTENDED: Record<string, (width: number, where: string) => boolean> = {
   // #32: below 600 px the question title shrinks, so the stage bar's Sweep button sits further left
+  // #53: on small phones the play button shows only its symbol, so the FWI badge doesn't cover it
+  '#play': (width) => width <= 410,
   '#qSweep': (width, where) => width <= 600 && where.startsWith('explore'),
 }
 

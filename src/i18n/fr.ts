@@ -129,7 +129,7 @@ export const fr: Strings = {
   },
   dangerClasses: ['Bas', 'Modéré', 'Élevé', 'Très élevé', 'Extrême'],
   reset: {
-    text: '↺ Annuler les modifications',
+    text: '↺ Annuler',
     title: 'Remettre la météo d’origine de la saison',
     labTitle: 'Remettre le vent, l’ICL et l’ICD de ce jour',
   },
