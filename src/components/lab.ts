@@ -2,8 +2,9 @@
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import type { Strings } from '../i18n/en.ts'
-import { useAppStore } from '../store/app.ts'
+import { useAppStore, type AppState } from '../store/app.ts'
 import { fireArea, labFire, LAB_MAX_ET, type LabHost } from '../store/lab.ts'
+import { TRY_ORDER, tryScale } from '../store/try.ts'
 import type { FireLabResult } from '../engine/index.ts'
 
 /** Watch it grow runs from 1 to 120 minutes in this many ms (legacy). */
@@ -69,7 +70,22 @@ export function useLabHost(): LabHost {
   )
 }
 
+/** The question open in Fire lab's Try it tab, or null. */
+const openQuestion = (s: Pick<AppState, 'mode' | 'trySaved' | 'tryAt'>) =>
+  s.mode === 'lab' && s.trySaved ? TRY_ORDER.lab[s.tryAt.lab]! : null
+
+/** The fire and the plot scale to draw: an open question keeps one scale before and after. */
+export function shownFire(s: AppState): { res: FireLabResult; E: number } {
+  const f = labFire(s)
+  const q = openQuestion(s)
+  return q ? { ...f, E: tryScale(q) } : f
+}
+
 /** The fire now and the plot scale, recomputed when an input changes. */
 export function useLabFire(h: LabHost): { res: FireLabResult; E: number } {
-  return useMemo(() => labFire(h), [h])
+  const q = useAppStore(openQuestion)
+  return useMemo(() => {
+    const f = labFire(h)
+    return q ? { ...f, E: tryScale(q) } : f
+  }, [h, q])
 }

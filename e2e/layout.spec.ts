@@ -189,6 +189,12 @@ for (const bp of BREAKPOINTS)
                 timeout: 30_000,
               })
               .not.toBe('')
+        // The Try it tabs are new (#44). They are set aside while positions are compared, the panel
+        // toggle's click included, because on a phone the tab bar scrolls when it has more tabs.
+        const added = app.locator('[data-ptab^="try-"]')
+        const setAside = (hidden: boolean) =>
+          added.evaluateAll((es, h) => es.forEach((e) => ((e as HTMLElement).hidden = h)), hidden)
+        await setAside(true)
         for (const state of ['panel open', 'panel closed']) {
           if (state === 'panel closed')
             for (const p of [legacy, app]) await p.locator('#pToggle').click()
@@ -212,9 +218,16 @@ for (const bp of BREAKPOINTS)
             else if (a.some((v, i) => Math.abs(v - b[i]!) > 1))
               found.push(`${where}: ${k} at ${b} (legacy ${a})`)
           }
+          // the own checks see the page as users do, with every tab
+          const bar = app.locator('[role="tablist"]:has([data-ptab])')
+          const left = await bar.evaluate((e) => e.scrollLeft)
+          await setAside(false)
           for (const s of await problems(app)) found.push(`${where}: ${s}`)
+          await setAside(true)
+          await bar.evaluate((e, x) => (e.scrollLeft = x), left)
         }
         for (const p of [legacy, app]) await p.locator('#pToggle').click()
+        await setAside(false)
       }
       for (const f of found) console.log(f)
       const failing = found.filter((f) => !Object.keys(TRACKED).some((k) => f.startsWith(k)))

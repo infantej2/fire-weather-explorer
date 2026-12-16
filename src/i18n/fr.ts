@@ -92,6 +92,7 @@ export const fr: Strings = {
       explore: 'Expériences',
       mapctl: 'Carte',
       dangerctl: 'Danger et feux',
+      try: 'Essayer',
       about: 'Sources',
     },
     hideText: 'Masquer',
