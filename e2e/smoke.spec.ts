@@ -39,6 +39,8 @@ test('the guide opens by itself once per mode', async ({ page }) => {
 for (const scheme of ['light', 'dark'] as const) {
   for (const lang of ['en', 'fr'] as const) {
     test(`switches all five modes · ${scheme} theme · ${lang}`, async ({ page }) => {
+      // about 7 s, but drawing the 3D view without a graphics card can freeze for a while
+      test.setTimeout(120_000)
       const errors = watchErrors(page)
       await page.emulateMedia({ colorScheme: scheme })
       await page.goto(`/#lang=${lang}`)

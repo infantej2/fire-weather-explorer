@@ -34,10 +34,14 @@ async function openBoth(browser: Browser, page: Page, lang: string, day?: number
 /** Runs `step` on both pages, then requires the same readout. */
 async function same(pages: readonly [Page, Page], what: string, step?: (p: Page) => Promise<void>) {
   if (step) for (const p of pages) await step(p)
-  // legacy fills the slider tracks (--p) every 150 ms
-  await pages[0].waitForTimeout(200)
-  const want = await exReadout(pages[0])
-  expect(await exReadout(pages[1]), what).toEqual(want)
+  // legacy fills the slider tracks (--p) every 150 ms, and both charts are redrawn when their box
+  // changes size, which a slow computer does late: compare until both have settled
+  let want!: Awaited<ReturnType<typeof exReadout>>
+  await expect(async () => {
+    await pages[0].waitForTimeout(200)
+    want = await exReadout(pages[0])
+    expect(await exReadout(pages[1]), what).toEqual(want)
+  }).toPass({ timeout: 15_000 })
   return want
 }
 

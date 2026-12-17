@@ -167,3 +167,10 @@ a.btn {
     white-space: nowrap;
   }
 }
+/* on phones the reset button's text just fits between the arrows, in both languages (#53) */
+@media (max-width: 600px) {
+  .resetlink {
+    padding-inline: 0;
+    font-size: 10px;
+  }
+}
