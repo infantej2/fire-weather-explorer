@@ -6,3 +6,12 @@ body {
 #root {
   height: 100%;
 }
+/* the plain text in index.html, until the app replaces it */
+#intro {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 24px;
+}
+#intro p {
+  margin: 12px 0 0;
+}

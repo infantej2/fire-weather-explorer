@@ -2,8 +2,8 @@
 import type { Strings } from './en.ts'
 
 export const fr: Strings = {
-  title: 'Terrain de jeu Forêt-Météo',
-  brand: { lead: 'Terrain de jeu ', accent: 'Forêt-Météo' },
+  title: 'Fire Weather Playground',
+  brand: { lead: 'Fire Weather ', accent: 'Playground' },
   modes: {
     label: 'Simulation',
     season: { long: 'Saison', short: 'Saison', title: 'Saison : plusieurs jours, en accéléré' },

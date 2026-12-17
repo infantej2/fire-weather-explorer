@@ -67,6 +67,35 @@ export async function openLegacy(page: Page, hash = '#lang=en'): Promise<void> {
   }
   await page.goto(LEGACY_URL + hash)
   await closeGuideIfOpen(page)
+  await giveNewWords(page)
+}
+
+/**
+ * Words the app changed on purpose (#65), as on the legacy page and now. The open legacy page gets
+ * the new ones, so the comparisons still measure numbers, layout and drawing. The file is not touched.
+ */
+const NEW_WORDS: [selector: string, was: string, now: string][] = [
+  ['#play', 'Play days', 'Run days'],
+  ['#mapPlay', 'Play', 'Run'],
+  ['h1', 'Terrain de jeu', 'Fire Weather'],
+  ['h1', 'Forêt-Météo', 'Playground'],
+  ['[data-pane]', 'Press Play under the map', 'Press Run under the map'],
+  ['[data-pane]', 'Speed is next to Play under', 'Speed is next to Run under'],
+  ['[data-pane] h2', 'Playback', 'Time-lapse'],
+  ['[data-pane]', 'This is a replay of detections, not', 'This shows past detections. It is not'],
+]
+
+async function giveNewWords(page: Page) {
+  await page.evaluate((words) => {
+    for (const [sel, was, now] of words)
+      for (const e of document.querySelectorAll(sel)) {
+        const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+        while (texts.nextNode()) {
+          const n = texts.currentNode
+          n.textContent = n.textContent!.replace(was, now)
+        }
+      }
+  }, NEW_WORDS)
 }
 
 /** Opens the new app and closes the first-visit guide. */

@@ -119,6 +119,31 @@ const strings = (c) => ({
   normals: Object.fromEntries(Object.entries(c.NORMALS).map(([id, n]) => [id, { place: n.place }])),
 })
 
+// Words that changed after the migration (#65). Each must still be found in the legacy text.
+const REWORDED = {
+  en: [
+    ['with Play days or', 'with Run days or'],
+    ['There is no season play here', 'There is no season time-lapse here'],
+    ['This is the only play button in Fire lab', 'This is the only time-lapse in Fire lab'],
+    ['"lead":"Press Play"', '"lead":"Press Run"'],
+    ['It replays what satellites saw in 2026', 'It shows what satellites saw in 2026'],
+  ],
+  fr: [
+    [
+      'Il rejoue, jour après jour, ce que les satellites ont vu',
+      'Il montre, jour après jour, ce que les satellites ont vu',
+    ],
+  ],
+}
+function reword(lang, guide) {
+  let s = JSON.stringify(guide)
+  for (const [was, now] of REWORDED[lang]) {
+    if (!s.includes(was)) throw new Error(`${lang} guide: "${was}" not found`)
+    s = s.replaceAll(was, now)
+  }
+  return JSON.parse(s)
+}
+
 // ---- how-to-use guides, from the guide dialog in each language's markup
 function guides(lang) {
   const dialogs = [...src.matchAll(/<dialog id="guideDlg"[\s\S]*?<\/dialog>/g)].map((m) => m[0])
@@ -190,8 +215,8 @@ const files = {
   'src/data/map/fwi-grid.bin': Buffer.from(fwZ, 'base64'),
   'src/i18n/seasons.en.json': json(strings(en), 2),
   'src/i18n/seasons.fr.json': json(strings(fr), 2),
-  'src/i18n/guides.en.json': json(guides('en'), 2),
-  'src/i18n/guides.fr.json': json(guides('fr'), 2),
+  'src/i18n/guides.en.json': json(reword('en', guides('en')), 2),
+  'src/i18n/guides.fr.json': json(reword('fr', guides('fr')), 2),
 }
 function json(v, indent) {
   return Buffer.from(JSON.stringify(v, null, indent) + '\n')

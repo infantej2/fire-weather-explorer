@@ -123,7 +123,7 @@
     ],
     "npl": [
       "National Preparedness Level (NPL)",
-      "A score from 1 to 5 for how stretched wildfire crews are across Canada. It weighs how many fires are active, how much help is needed and how much is free. Level 5 is the most serious.",
+      "A rating from 1 to 5 for how stretched wildfire crews are across Canada. It weighs how many fires are active, how much help is needed and how much is free. Level 5 is the most serious.",
       "ciffc"
     ]
   },

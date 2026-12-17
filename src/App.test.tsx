@@ -47,7 +47,7 @@ describe('App shell', () => {
     const { container } = render(<App />)
     fireEvent.click(container.querySelector('#langBtn')!)
     expect(useAppStore.getState().lang).toBe('fr')
-    expect(container.querySelector('h1')!.textContent).toBe('Terrain de jeu Forêt-Météo')
+    expect(container.querySelector('h1')!.textContent).toBe('Fire Weather Playground')
     expect(localStorage.getItem('fwp-lang')).toBe('fr')
   })
 

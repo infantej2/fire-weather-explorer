@@ -5,6 +5,8 @@ import { openApp } from './legacy.ts'
 
 for (const lang of ['en', 'fr'] as const)
   test(`the lesson runs with the keyboard from start to finish · ${lang}`, async ({ page }) => {
+    // about 4 s, but drawing the 3D view without a graphics card can freeze for a while
+    test.setTimeout(120_000)
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await openApp(page, `#lang=${lang}`)
