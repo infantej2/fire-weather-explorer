@@ -1,0 +1,79 @@
+/* The 10-minute lesson (#50). Its questions use try.css. */
+.lessonbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  min-height: 34px;
+  background: var(--accent-soft);
+  border-bottom: 2px solid var(--edge);
+}
+.lesson {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.lesson h2:focus {
+  outline: none;
+}
+.lessoncount {
+  font-family: var(--mono);
+}
+.lesson .lessonact {
+  font-weight: 600;
+}
+.lessonopt,
+.lessonsteps button {
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  cursor: pointer;
+}
+.lessonopt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.lessonopt b {
+  font-family: var(--mono);
+}
+.lessonopt:hover,
+.lessonsteps button:hover {
+  background: var(--surface2);
+}
+.lessonopt[aria-pressed='true'],
+.lessonsteps button[aria-current] {
+  color: var(--surface);
+  background: var(--ink);
+}
+.lessonopt:focus-visible,
+.lessonsteps button:focus-visible {
+  outline: 3px solid var(--fire);
+  outline-offset: 2px;
+}
+.lessonlist {
+  padding: 10px 12px;
+  background: var(--surface2);
+  border: 2px solid var(--edge);
+}
+.lessonlist h3 {
+  margin: 0 0 4px;
+}
+.lessonlist ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.lessonsteps {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--soft);
+}
+.lessonsteps button {
+  font-size: 14px;
+}

@@ -77,9 +77,15 @@ for (const bp of BREAKPOINTS)
       await openMode(page, mode)
       for (const state of ['open', 'closed'] as const) {
         const tabs = state === 'open' ? await panelTabs(page) : ['']
+        // Season again, with the old vs new FWI view on the stage (#48)
+        if (mode === 'season' && state === 'open') tabs.push('compare')
         if (state === 'closed') await page.locator('#pToggle').click()
         for (const tab of tabs) {
-          if (tab) await openTab(page, tab)
+          const compare = tab === 'compare'
+          if (compare) {
+            await page.locator('[data-view="compare"]').click()
+            await expect(page.locator('#cmpNewer')).toBeVisible()
+          } else if (tab) await openTab(page, tab)
           await page.waitForTimeout(300)
           const n = await markControls(page)
           const { reached, noRing } = await tabThrough(page, n)
@@ -92,6 +98,7 @@ for (const bp of BREAKPOINTS)
               missed.push(`${mode}/${tab || 'panel closed'}: ${id}`)
             }
           for (const r of noRing) rings.push(`${mode}/${tab || 'panel closed'}: ${r}`)
+          if (compare) await page.locator('[data-view="floor"]').click()
         }
         if (state === 'closed') await page.locator('#pToggle').click()
       }

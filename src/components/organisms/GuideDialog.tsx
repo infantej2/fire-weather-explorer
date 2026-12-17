@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useT } from '../../i18n/index.ts'
 import { useGuides } from '../../i18n/guides.ts'
 import { useAppStore } from '../../store/app.ts'
+import { REPO_URL, REPORT_URL } from '../project.ts'
 import { PANEL_TABS, type Mode, type PanelTab } from '../../store/modes.ts'
 
 /** "How to use" dialog for one mode. It opens by itself the first time each mode is visited. */
@@ -17,6 +18,7 @@ export function GuideDialog({
   const t = useT()
   const g = useGuides()
   const openTab = useAppStore((s) => s.openTab)
+  const startLesson = useAppStore((s) => s.startLesson)
   const ref = useRef<HTMLDialogElement>(null)
   const guide = g.modes[mode]
 
@@ -86,8 +88,34 @@ export function GuideDialog({
                 >
                   {guide.goto.label}
                 </button>
+                {mode === 'season' && (
+                  <button className="btn sm" id="guideLesson" onClick={startLesson}>
+                    {t.help.lesson}
+                  </button>
+                )}
               </div>
             )}
+            <p className="help glinks">
+              {t.help.links.lead} ·{' '}
+              <a href={REPO_URL} target="_blank" rel="noopener">
+                {t.help.links.code}
+              </a>{' '}
+              ·{' '}
+              <a href={REPORT_URL} target="_blank" rel="noopener">
+                {t.help.links.report}
+              </a>{' '}
+              ·{' '}
+              <button
+                type="button"
+                className="aslink"
+                onClick={() => {
+                  openTab(`about-${mode}`)
+                  onClose()
+                }}
+              >
+                {t.help.links.sources}
+              </button>
+            </p>
           </div>
         </div>
       </div>

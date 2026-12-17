@@ -13,6 +13,9 @@ export function readHash(hash: string): { mode?: Mode; lang?: Lang } {
   }
 }
 
+/** True when a link carries a shared setup (share.ts), not just the mode and language. */
+export const hasSetup = (hash: string): boolean => /[#&](src|q|mday)=/.test(hash)
+
 export const writeHash = (mode: Mode, lang: Lang): string => `#mode=${mode}&lang=${lang}`
 
 /** Language order of preference: link, then saved choice, then browser, as in the legacy app. */

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { GLOSSARY } from '../../i18n/index.ts'
+import { TIP_TERMS } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
 import { escapeHtml, hideTip, showTip } from '../tip.ts'
 
@@ -17,7 +17,7 @@ export function Tooltip() {
 
   useEffect(() => {
     const gtip = (el: HTMLElement) => {
-      const g = GLOSSARY[useAppStore.getState().lang][el.dataset.term ?? '']
+      const g = TIP_TERMS[useAppStore.getState().lang][el.dataset.term ?? '']
       if (!g) return
       const r = el.getBoundingClientRect()
       showTip(

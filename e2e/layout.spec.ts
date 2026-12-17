@@ -24,6 +24,8 @@ const TRACKED: Record<string, string> = {}
  */
 const INTENDED: Record<string, (width: number, where: string) => boolean> = {
   // #32: below 600 px the question title shrinks, so the stage bar's Sweep button sits further left
+  // #53: on small phones the play button shows only its symbol, so the FWI badge doesn't cover it
+  '#play': (width) => width <= 410,
   '#qSweep': (width, where) => width <= 600 && where.startsWith('explore'),
 }
 
@@ -189,9 +191,10 @@ for (const bp of BREAKPOINTS)
                 timeout: 30_000,
               })
               .not.toBe('')
-        // The Try it tabs are new (#44). They are set aside while positions are compared, the panel
+        // The Try it tabs (#44), Season's view switch (#48) and the share button (#56) are new. They
+        // are set aside while positions are compared, the panel
         // toggle's click included, because on a phone the tab bar scrolls when it has more tabs.
-        const added = app.locator('[data-ptab^="try-"]')
+        const added = app.locator('[data-ptab^="try-"], [data-added]')
         const setAside = (hidden: boolean) =>
           added.evaluateAll((es, h) => es.forEach((e) => ((e as HTMLElement).hidden = h)), hidden)
         await setAside(true)

@@ -55,6 +55,8 @@ test.describe('Season screenshots match legacy', () => {
       for (const p of [legacy, page]) await p.addInitScript(freezeAnimation, FRAME_T0)
       await openLegacy(legacy, `#lang=${c.lang}`)
       await openApp(page, `#lang=${c.lang}`)
+      // the view switch is new (#48): without it the stage bar shows legacy's title
+      await page.locator('.viewswitch').evaluate((e) => ((e as HTMLElement).hidden = true))
       for (const p of [legacy, page]) {
         await pickSeason(p, c.season)
         // move the pointer off the timeline and glossary terms so no tooltip shows

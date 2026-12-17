@@ -7,10 +7,14 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // on GitHub, a test that fails twice stops the run: minutes there are limited
+  maxFailures: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
+    // a click that can't land fails here, not at the end of a test's five minutes
+    actionTimeout: 60_000,
   },
   projects: [
     {

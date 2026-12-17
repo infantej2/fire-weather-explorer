@@ -14,8 +14,20 @@ export function Timeline() {
   const chart = useRef<SVGSVGElement>(null)
   const strip = useRef<SVGSVGElement>(null)
   const tl = useRef<TimelineRenderer | null>(null)
-  const { days, codes, ghost, startDay, sel, metric, source, loadedAt, brush, mode, dockOpen } =
-    useAppStore()
+  const {
+    days,
+    codes,
+    ghost,
+    startDay,
+    sel,
+    metric,
+    source,
+    loadedAt,
+    brush,
+    mode,
+    dockOpen,
+    compareLine,
+  } = useAppStore()
 
   useEffect(() => {
     const c = chart.current
@@ -76,6 +88,7 @@ export function Timeline() {
       days,
       codes,
       ghost,
+      second: compareLine,
       startDay,
       sel,
       metric,
@@ -92,7 +105,21 @@ export function Timeline() {
         rowsShort: t.chart.rowsShort,
       },
     })
-  }, [days, codes, ghost, startDay, sel, metric, loadedAt, brush, fireDay, fireLabel, t, visible])
+  }, [
+    days,
+    codes,
+    ghost,
+    startDay,
+    sel,
+    metric,
+    loadedAt,
+    brush,
+    fireDay,
+    fireLabel,
+    t,
+    visible,
+    compareLine,
+  ])
 
   return (
     <>

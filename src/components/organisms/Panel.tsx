@@ -2,8 +2,6 @@ import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
 import { useT } from '../../i18n/index.ts'
 import { useAppStore } from '../../store/app.ts'
 import { tabsFor, type PanelTab } from '../../store/modes.ts'
-import { AboutLabPane } from './AboutLabPane.tsx'
-import { AboutSeasonPane } from './AboutSeasonPane.tsx'
 import { CodesPane } from './CodesPane.tsx'
 import { FireSetupPane } from './FireSetupPane.tsx'
 import { FuelsPane } from './FuelsPane.tsx'
@@ -18,8 +16,13 @@ const AboutDangerPane = lazy(() => import('./AboutDangerPane.tsx'))
 // so do What drives what's, with its strings
 const ExplorePane = lazy(() => import('./ExplorePane.tsx'))
 const AboutExplorePane = lazy(() => import('./AboutExplorePane.tsx'))
+// and the Season and Fire lab Sources tabs, with the full glossary
+const AboutSeasonPane = lazy(() => import('./AboutSeasonPane.tsx'))
+const AboutLabPane = lazy(() => import('./AboutLabPane.tsx'))
 // and the Try it exercises
 const TryPane = lazy(() => import('./TryPane.tsx'))
+// and the 10-minute lesson, which takes the panel's place while it is open
+const LessonPane = lazy(() => import('./LessonPane.tsx'))
 
 const tabKey = (t: PanelTab) =>
   t.startsWith('about-')
@@ -51,13 +54,21 @@ function Pane({ tab }: { tab: PanelTab }) {
         </Suspense>
       )
     case 'about-season':
-      return <AboutSeasonPane />
+      return (
+        <Suspense fallback={null}>
+          <AboutSeasonPane />
+        </Suspense>
+      )
     case 'fire':
       return <FireSetupPane />
     case 'fuels':
       return <FuelsPane />
     case 'about-lab':
-      return <AboutLabPane />
+      return (
+        <Suspense fallback={null}>
+          <AboutLabPane />
+        </Suspense>
+      )
     case 'explore':
       return (
         <Suspense fallback={null}>
@@ -106,7 +117,7 @@ function Pane({ tab }: { tab: PanelTab }) {
 /** Control panel: tabs for the current mode and the open pane. Every mode's panes are ported. */
 export function Panel() {
   const t = useT()
-  const { mode, tab, openTab, panelShut, setPanel } = useAppStore()
+  const { mode, tab, openTab, panelShut, setPanel, lesson } = useAppStore()
   const open = !panelShut[mode]
   const current = tab[mode]
   // a newly opened tab starts at its top, as legacy openTab did (also on a mode change)
@@ -114,6 +125,14 @@ export function Panel() {
   useLayoutEffect(() => {
     if (body.current) body.current.scrollTop = 0
   }, [mode, current])
+  if (lesson)
+    return (
+      <section className="panel box" aria-label={t.panel.label}>
+        <Suspense fallback={null}>
+          <LessonPane step={lesson.step} />
+        </Suspense>
+      </section>
+    )
   return (
     <section className="panel box" aria-label={t.panel.label}>
       <div className="tabs">

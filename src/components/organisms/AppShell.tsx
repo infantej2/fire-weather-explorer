@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { STRINGS } from '../../i18n/index.ts'
 import { syncDocument, useAppStore } from '../../store/app.ts'
 import { GuideDialog } from './GuideDialog.tsx'
@@ -8,9 +8,22 @@ import { Panel } from './Panel.tsx'
 import { Stage } from './Stage.tsx'
 import { Tooltip } from './Tooltip.tsx'
 
+const LinkNotice = lazy(() => import('./LinkNotice.tsx'))
+
 /** The app frame: header, stage, timeline dock and control panel, with the legacy layout classes. */
 export function AppShell() {
-  const { mode, panelShut, dockOpen, guideOpen, setGuide, step, setPlaying } = useAppStore()
+  const {
+    mode,
+    panelShut,
+    dockOpen,
+    guideOpen,
+    seasonView,
+    notice,
+    lesson,
+    setGuide,
+    step,
+    setPlaying,
+  } = useAppStore()
 
   useEffect(() => syncDocument((l) => STRINGS[l].title), [])
 
@@ -43,8 +56,9 @@ export function AppShell() {
     (mode === 'map' || mode === 'danger') && 'mapmode',
     mode === 'danger' && 'dangermode',
     mode === 'lab' && 'labmode',
-    panelShut[mode] && 'pclosed',
+    panelShut[mode] && !lesson && 'pclosed',
     !dockOpen && 'dclosed',
+    mode === 'season' && seasonView === 'compare' && 'comparing',
   ]
     .filter(Boolean)
     .join(' ')
@@ -53,6 +67,11 @@ export function AppShell() {
     <>
       <Tooltip />
       <GuideDialog mode={mode} open={guideOpen} onClose={() => setGuide(false)} />
+      {notice && (
+        <Suspense fallback={null}>
+          <LinkNotice notice={notice} />
+        </Suspense>
+      )}
       <div className={cls}>
         <Header onHelp={() => setGuide(true)} />
         <div className="main">

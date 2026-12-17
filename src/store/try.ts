@@ -183,6 +183,7 @@ const KEPT = [
   'brush',
   'loadedAt',
   'sel',
+  'seasonView',
   'lab',
   'ovr',
 ] as const
@@ -210,7 +211,7 @@ export interface TrySlice {
 export const createTrySlice: StateCreator<TrySlice & Host, [], [], TrySlice> = (set, get) => {
   const scene = () => {
     get().loadSource(START_SOURCE)
-    set({ lab: { ...LAB_START }, ovr: { ...NO_OVERRIDES } })
+    set({ seasonView: 'floor', lab: { ...LAB_START }, ovr: { ...NO_OVERRIDES } })
   }
   return {
     tryAt: { season: 0, lab: 0 },

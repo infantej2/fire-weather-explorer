@@ -1,4 +1,5 @@
 // Live weather from Open-Meteo: place search and ERA5 reanalysis for a past season.
+import type { HourlyColumns } from '../engine/compare.ts'
 import { SEASON_DAYS, type DayWeather } from '../engine/index.ts'
 
 const round1 = (v: number): number => Math.round(v * 10) / 10
@@ -22,9 +23,9 @@ export const TIMEOUT_MS = 20_000
 export const geocodeUrl = (query: string, lang: 'en' | 'fr'): string =>
   `${GEOCODING_URL}?count=8&language=${lang}&format=json&name=${encodeURIComponent(query)}`
 
-/** Hourly data from March 31 to September 30, in GMT. */
+/** Hourly data from March 31, in GMT. It ends on October 2 so September 30 is whole in local time. */
 export const archiveUrl = (p: Place, year: number): string =>
-  `${ARCHIVE_URL}?latitude=${p.latitude}&longitude=${p.longitude}&start_date=${year}-03-31&end_date=${year}-09-30` +
+  `${ARCHIVE_URL}?latitude=${p.latitude}&longitude=${p.longitude}&start_date=${year}-03-31&end_date=${year}-10-02` +
   '&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation&timezone=GMT'
 
 /** Keeps results with a usable name and coordinates; Canadian places first. */
@@ -85,6 +86,14 @@ export function hourlyToSeason(h: Hourly, longitude: number): DayWeather[] {
   return days
 }
 
+/** The same hours as columns, for FWI2025. Undefined if any hour is missing: it needs an unbroken run. */
+export function hourlyColumns(h: Hourly): HourlyColumns | undefined {
+  const cols = [h.temperature_2m, h.relative_humidity_2m, h.wind_speed_10m, h.precipitation]
+  if (cols.some((c) => c.length !== h.time.length || c.some((v) => v == null))) return undefined
+  const [T, H, W, R] = cols as number[][]
+  return { T: T!, H: H!, W: W!, R: R! }
+}
+
 /** Stable id for a live season, as the legacy app made it. */
 export const liveSeasonId = (p: Place, year: number): string =>
   `live_${Math.abs(Math.round(Number(p.id))) || Math.round((p.latitude + 90) * 1e4)}_${year}`
@@ -119,6 +128,7 @@ export interface LiveSeason {
   year: number
   site: { lat: number; lon: number; elev: number }
   days: DayWeather[]
+  hourly?: HourlyColumns
 }
 
 export async function loadLiveSeason(
@@ -133,5 +143,6 @@ export async function loadLiveSeason(
     year,
     site: { lat: p.latitude, lon: p.longitude, elev: p.elevation || DEFAULT_ELEVATION },
     days: hourlyToSeason(j.hourly, p.longitude),
+    hourly: hourlyColumns(j.hourly),
   }
 }

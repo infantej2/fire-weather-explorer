@@ -144,7 +144,9 @@ describe('FWI2025 stays away from the Fire lab', () => {
     seen.add(file)
     const text = sources[file]
     if (text === undefined) return seen
-    for (const m of text.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) {
+    // type-only imports are erased from the built app, so they don't count
+    const code = text.replace(/^(?:import|export) type [^'"]*['"][^'"]+['"]/gm, '')
+    for (const m of code.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) {
       const url = new URL(m[1]!, new URL(file, 'file:///src/engine/'))
       const path = url.pathname.replace('/src/', '')
       reach(path.startsWith('engine/') ? `./${path.slice(7)}` : `../${path}`, seen)
@@ -160,4 +162,8 @@ describe('FWI2025 stays away from the Fire lab', () => {
       if (file !== './fbp.ts') expect(all.has('./fbp.ts')).toBe(true)
     },
   )
+
+  it('would notice: the comparison view does reach it', () => {
+    expect(reach('../components/organisms/CompareView.tsx').has('./fwi2025.ts')).toBe(true)
+  })
 })

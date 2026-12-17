@@ -23,6 +23,8 @@ export interface TimelineState {
   days: readonly DayWeather[]
   codes: readonly DayCodes[]
   ghost: readonly DayCodes[] | null
+  /** FWI2025 in the late afternoon, drawn over the FWI line, or null */
+  second?: readonly (number | null)[] | null
   startDay: number
   sel: number
   metric: ChartMetric
@@ -65,11 +67,13 @@ export function chartMarkup(s: TimelineState, g: Geom, H: number): string {
   const { codes, ghost, metric, startDay, sel, labels } = s
   const T = 8
   const B = 20
+  const second = metric === 'fwi' ? s.second : null
   const live = (c: DayCodes) => !c.pre
   const vals = codes
     .filter(live)
     .map((c) => c[metric])
     .concat(ghost ? ghost.filter(live).map((c) => c[metric]) : [])
+    .concat(second?.map((v) => v ?? 0) ?? [])
     .concat([metric === 'ffmc' ? 85 : 0])
   let max = Math.max(...vals)
   max =
@@ -135,6 +139,16 @@ export function chartMarkup(s: TimelineState, g: Geom, H: number): string {
     first = false
   })
   o += `<path class="sline" d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/>`
+  if (second) {
+    let e = ''
+    second.forEach((v, i) => {
+      if (v === null) return
+      const yy = y(v).toFixed(1)
+      const go = i && second[i - 1] != null ? 'L' : 'M'
+      e += `${go}${xOf(g, i - 0.5).toFixed(1)} ${yy}L${xOf(g, i + 0.5).toFixed(1)} ${yy}`
+    })
+    o += `<path class="second" d="${e}" fill="none" stroke="var(--water)" stroke-width="2"/>`
+  }
   const px = xOf(g, sel)
   const w = (g.w - g.L - g.R) / N
   o += `<rect x="${(px - w / 2).toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${H - T - B}" fill="var(--fire)" opacity=".18"/>`

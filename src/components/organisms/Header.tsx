@@ -3,6 +3,7 @@ import { useAppStore } from '../../store/app.ts'
 import { DayStepper } from '../molecules/DayStepper.tsx'
 import { FwiPill } from '../molecules/FwiPill.tsx'
 import { ModeTabs } from '../molecules/ModeTabs.tsx'
+import { ShareButton } from '../molecules/ShareButton.tsx'
 
 export function Header({ onHelp }: { onHelp: () => void }) {
   const t = useT()
@@ -35,6 +36,7 @@ export function Header({ onHelp }: { onHelp: () => void }) {
         >
           {t.lang.button}
         </button>
+        <ShareButton />
         <button className="btn sm" id="helpBtn" aria-label={t.help.label} onClick={onHelp}>
           <span aria-hidden="true">?</span>
           <span className="ht"> {t.help.button}</span>

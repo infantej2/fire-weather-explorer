@@ -17,6 +17,8 @@ Fire weather (FWI) and fire behaviour (FBP) maths, and the season builder. Pure 
 
 The equations come from [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts) (GPL-3.0-or-later), pinned to the commit the legacy app bundled. See `docs/decisions/cffdrs-ts-pin.md`.
 
+`compare.ts` runs FWI2025 on a season's hours and lines it up with the older daily FWI. See `docs/decisions/compare-hour.md`.
+
 `fwi2025.ts` is a port of [cffdrs-ng](https://github.com/nrcan-cfs-fire/cffdrs-ng) (MPL-2.0). See `docs/decisions/fwi2025-port.md`.
 
 ## Parity tests

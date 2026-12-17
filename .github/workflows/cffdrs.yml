@@ -1,0 +1,42 @@
+# Runs the test suite of cffdrs_ts at the pinned commit. Its result can only change when the pin
+# does, so it runs only when package-lock.json or this file changes.
+name: cffdrs_ts
+
+on:
+  pull_request:
+    paths: [package-lock.json, .github/workflows/cffdrs.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cffdrs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cffdrs:
+    name: cffdrs_ts test suite (pinned commit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the pinned commit from package-lock.json
+        id: pin
+        run: |
+          sha=$(node -p "require('./package-lock.json').packages['node_modules/cffdrs'].resolved.split('#')[1]")
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "cffdrs_ts pinned at $sha"
+      - uses: actions/checkout@v7
+        with:
+          repository: cffdrs/cffdrs_ts
+          ref: ${{ steps.pin.outputs.sha }}
+          path: cffdrs_ts
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Run upstream tests
+        working-directory: cffdrs_ts
+        run: |
+          npm ci
+          npm test

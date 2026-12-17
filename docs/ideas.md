@@ -19,6 +19,8 @@ Started 2026-12-16 (#45).
 
 ### 1. FWI1987 beside FWI2025
 
+_Built in #47 and #48._
+
 Run both versions on the same weather and show where and why they differ.
 
 - **Need:** forecasters couldn't easily compare the two versions, and asked for visuals of what changed.
@@ -32,6 +34,8 @@ Run both versions on the same weather and show where and why they differ.
 
 ### 2. A fuller glossary
 
+_Built in #49._
+
 - **Need:** fire weather words are used differently from place to place.
 - **Today:** 14 terms in English and French, on every Sources tab.
 - **Idea:** add terms people meet in the news and in briefings, say which ones are not official terms, and let a word open its meaning where it appears.
@@ -40,6 +44,8 @@ Run both versions on the same weather and show where and why they differ.
 
 ### 3. A short lesson for non-specialists
 
+_Built in #50. Still to do: try it on someone who doesn't work in fire._
+
 - **Need:** people who explain fire danger to the public rarely get fire weather training.
 - **Today:** a "How to use" guide for each mode. #44 proposes a "What would happen?" exercise for the Fire lab.
 - **Idea:** a 10-minute path through the app for someone who has to explain fire danger but has no fire training: what the codes mean, what a danger class does and doesn't say, and what changes overnight.
@@ -47,6 +53,8 @@ Run both versions on the same weather and show where and why they differ.
 - **First step:** an outline, tried on one person who doesn't work in fire.
 
 ### 4. Working without a connection
+
+_Planned in #51, after launch._
 
 - **Need:** work has to continue when the connection is gone.
 - **Today:** the app needs a connection to load. Fire map data loads on demand, and place search and real seasons call Open-Meteo.

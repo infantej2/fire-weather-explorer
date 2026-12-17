@@ -51,6 +51,10 @@ for (const bp of BREAKPOINTS)
           baseURL: info.project.use.baseURL,
         })
         const page = await ctx.newPage()
+        // some browsers allow copying here and some don't: always scan the fuller message, with the link
+        await page.addInitScript(() =>
+          Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+        )
         await page.goto(`/#lang=${lang}`)
         // the first-visit guide, open
         await expect(page.locator('#guideDlg')).toBeVisible()
@@ -80,6 +84,32 @@ for (const bp of BREAKPOINTS)
             await page.keyboard.press('Escape')
             await expect(page.locator('#paintBar')).toBeHidden()
             scans++
+            // the old vs new FWI view (#48), and the message after Share (#56)
+            await page.locator('[data-view="compare"]').click()
+            await expect(page.locator('#cmpNewer')).toBeVisible()
+            await page.locator('#shareBtn').click()
+            await expect(page.locator('.linknotice')).toBeVisible()
+            await scan(page, 'season/old vs new FWI, link message', found)
+            // without clipboard access it shows the link and stays until closed, over other controls
+            await page.locator('.linknotice button').click()
+            await expect(page.locator('.linknotice')).toHaveCount(0)
+            await page.locator('[data-view="floor"]').click()
+            scans++
+          }
+          // every step of the 10-minute lesson (#50), then back to Season
+          if (mode === 'season') {
+            await page.locator('#helpBtn').click()
+            await page.locator('#guideLesson').click()
+            for (let i = 0; i < 5; i++) {
+              await expect(page.locator(`.lesson[data-step="${i}"]`)).toBeVisible()
+              if (i === 3) await page.locator('[data-try="0"]').click()
+              if (i === 4) await expect(page.locator('.lessonopt')).toHaveCount(2)
+              await page.waitForTimeout(300)
+              await scan(page, `lesson step ${i + 1}`, found)
+              await page.locator('#lessonNext').click()
+              scans++
+            }
+            await expect(page.locator('.lesson')).toHaveCount(0)
           }
           // the panel closed: quick bars take its place
           await page.locator('#pToggle').click()

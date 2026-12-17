@@ -1,0 +1,225 @@
+/* The old vs new FWI view in Season (#48) */
+.cmp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  background: var(--surface);
+}
+.cmpmain {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 4px;
+  min-height: 0;
+  padding: 10px 6px 8px 10px;
+}
+.cmplegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 13.5px;
+}
+.cmplegend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cmplegend i {
+  width: 22px;
+  border-top: 3px solid var(--ink);
+}
+.cmplegend i.old {
+  border-top-style: dashed;
+}
+.cmplegend i.new {
+  border-top: 4px solid var(--water);
+}
+.cmplegend i.rain {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  background: var(--water);
+  opacity: 0.45;
+}
+.cmpchart {
+  position: relative;
+  min-height: 170px;
+}
+.cmpchart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cmpchart text {
+  font-family: var(--mono);
+  font-size: 12px;
+  fill: var(--muted);
+}
+.cmpchart .strong {
+  font-weight: 600;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+}
+.cmpchart .dark {
+  fill: var(--surface2);
+}
+.cmpchart .grid {
+  stroke: var(--soft);
+}
+.cmpchart .rain {
+  fill: var(--water);
+  opacity: 0.45;
+}
+.cmpchart .at {
+  stroke: var(--fire);
+  stroke-width: 2;
+}
+.cmpchart .old {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 8 6;
+}
+.cmpchart .new {
+  fill: none;
+  stroke: var(--water);
+  stroke-width: 3.5;
+}
+.cmpchart .peak {
+  fill: var(--water);
+  stroke: var(--edge);
+  stroke-width: 2;
+}
+.cmpchart .oldat {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.cmpchart .newat {
+  fill: var(--surface);
+  stroke: var(--water);
+  stroke-width: 3;
+}
+.cmpside {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  border-left: 2px solid var(--edge);
+  font-size: 13.5px;
+}
+.cmpside > * {
+  flex: none;
+}
+.cmpside h2,
+.cmpside h3,
+.cmpside p,
+.cmpside dl {
+  margin: 0;
+}
+.cmpside h2 {
+  font-size: 17px;
+}
+.cmpside h3 {
+  font-family: var(--body);
+  font-size: 13.5px;
+}
+.cmpside a {
+  color: var(--ink);
+}
+.cmpcards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cmpcards > div {
+  display: grid;
+  align-content: start;
+  padding: 6px 9px;
+  border: 2px solid var(--edge);
+  border-top: 5px solid var(--ink);
+}
+.cmpcards > .new {
+  border-top-color: var(--water);
+}
+.cmpcards span {
+  font-weight: 600;
+}
+.cmpcards b {
+  font-family: var(--mono);
+  font-size: 26px;
+  line-height: 1.15;
+}
+.cmpcards small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.cmpside dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cmpside dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.cmppicks {
+  display: grid;
+  gap: 6px;
+}
+.cmppicks button {
+  min-height: 36px;
+  padding: 5px 9px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  cursor: pointer;
+}
+.cmppicks button:hover {
+  background: var(--surface2);
+}
+.cmppicks button[aria-pressed='true'] {
+  color: var(--surface);
+  background: var(--ink);
+}
+.cmppicks button:focus-visible,
+.cmpside a:focus-visible {
+  outline: 3px solid var(--fire);
+  outline-offset: 2px;
+}
+.cmpmsg {
+  grid-column: 1 / -1;
+  place-self: center;
+  max-width: 420px;
+  padding: 16px;
+  text-align: center;
+}
+@media (max-width: 1000px) {
+  .app.comparing .main {
+    grid-template-rows: minmax(300px, 60%) auto minmax(0, 1fr);
+  }
+  .app.comparing #strip {
+    display: none;
+  }
+  .cmp {
+    display: block;
+    overflow-y: auto;
+  }
+  .cmpchart {
+    height: 230px;
+  }
+  .cmpside {
+    overflow: visible;
+    border-left: 0;
+    border-top: 2px solid var(--edge);
+  }
+  .cmppicks button {
+    min-height: 44px;
+  }
+}
