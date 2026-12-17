@@ -11,7 +11,8 @@ Vite 8, React 19, TypeScript 7 (strict), npm, Node 24 (22.12 or later works). Ox
 ```sh
 npm run dev           # local dev server
 npm run check         # typecheck, lint, format, tests, data check, build, bundle check: run before every PR
-npm run e2e           # Playwright; builds and serves the app itself
+npm run e2e           # Playwright; builds and serves the app itself. GitHub does not run it, so run it here if the app changed
+npm run check:all     # both
 npm run format        # fix formatting
 npm run data:extract  # regenerate src/data and season strings from legacy/index.html
 npm run reference:capture  # regenerate engine fixtures from legacy/index.html (Linux, Node 24)

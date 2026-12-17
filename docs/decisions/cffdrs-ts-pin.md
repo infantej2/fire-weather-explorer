@@ -23,5 +23,5 @@ The FWI and FBP equations come from [cffdrs_ts](https://github.com/cffdrs/cffdrs
 
 ## Checks
 
-- CI runs the upstream test suite at the pinned commit (job `cffdrs`).
+- CI runs the upstream test suite at the pinned commit (workflow `cffdrs.yml`) whenever `package-lock.json` changes.
 - The engine parity tests compare against the legacy app to 6 decimal places.
