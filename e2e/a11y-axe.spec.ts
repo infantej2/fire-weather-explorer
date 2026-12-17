@@ -51,6 +51,10 @@ for (const bp of BREAKPOINTS)
           baseURL: info.project.use.baseURL,
         })
         const page = await ctx.newPage()
+        // some browsers allow copying here and some don't: always scan the fuller message, with the link
+        await page.addInitScript(() =>
+          Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+        )
         await page.goto(`/#lang=${lang}`)
         // the first-visit guide, open
         await expect(page.locator('#guideDlg')).toBeVisible()
@@ -86,6 +90,9 @@ for (const bp of BREAKPOINTS)
             await page.locator('#shareBtn').click()
             await expect(page.locator('.linknotice')).toBeVisible()
             await scan(page, 'season/old vs new FWI, link message', found)
+            // without clipboard access it shows the link and stays until closed, over other controls
+            await page.locator('.linknotice button').click()
+            await expect(page.locator('.linknotice')).toHaveCount(0)
             await page.locator('[data-view="floor"]').click()
             scans++
           }
