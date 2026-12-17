@@ -21,7 +21,8 @@ The first public release.
 
 ### Changed
 
-- Plainer wording: "Run" instead of "Play", "prediction" instead of "guess", and one name, Fire Weather Playground, in English and French. A test keeps the avoided words out (#65).
+- **New name:** Fire Weather Explorer, and Explorateur Forêt-Météo in French. It was Fire Weather Playground (#68).
+- Plainer wording: "Run" instead of "Play", and "prediction" instead of "guess". A test keeps the avoided words out (#65).
 - GitHub runs only the quick check. The browser tests run on the developer's computer, or by hand from the Actions tab, split over six machines (#61).
 
 ### Fixed
@@ -56,6 +57,6 @@ The move from one HTML file to React + Vite + TypeScript. Every mode is now port
 
 - The original single-file app, frozen as `legacy/index.html`, and a map of its code in `docs/legacy-inventory.md` (#1).
 
-[Unreleased]: https://github.com/infantej2/fire-weather-playground/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/infantej2/fire-weather-playground/compare/v0.2.0...v1.0.0
-[0.2.0]: https://github.com/infantej2/fire-weather-playground/releases/tag/v0.2.0
+[Unreleased]: https://github.com/infantej2/fire-weather-explorer/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/infantej2/fire-weather-explorer/compare/v0.2.0...v1.0.0
+[0.2.0]: https://github.com/infantej2/fire-weather-explorer/releases/tag/v0.2.0

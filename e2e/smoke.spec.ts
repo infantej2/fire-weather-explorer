@@ -24,7 +24,7 @@ test('app loads with no console errors', async ({ page }) => {
   await page.goto('/')
   // the plain text of index.html has the same heading, so wait for the app to replace it
   await expect(page.locator('#intro')).toHaveCount(0)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fire Weather Playground')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fire Weather Explorer')
   expect(errors).toEqual([])
 })
 
@@ -61,7 +61,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme })
       await page.goto(`/#lang=${lang}`)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
-      await expect(page.locator('h1')).toHaveText('Fire Weather Playground')
+      await expect(page.locator('h1')).toHaveText(
+        lang === 'en' ? 'Fire Weather Explorer' : 'Explorateur Forêt-Météo',
+      )
       // the theme really applies: the page background follows the colour scheme
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
       expect(bg).toBe(scheme === 'light' ? 'rgb(214, 221, 214)' : 'rgb(15, 19, 22)')

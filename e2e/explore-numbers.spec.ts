@@ -115,11 +115,14 @@ for (const lang of ['en', 'fr'] as const) {
     const pages = await openBoth(browser, page, lang, 102)
     const before = await same(pages, 'start')
     // Sweep: the button turns into Stop, the x input moves, Stop leaves it where it is
-    for (const p of pages) await p.locator('#exSweep').click()
-    for (const p of pages) await expect(p.locator('#exSweep')).toHaveText(/^■ /)
-    await pages[0].waitForTimeout(600)
-    for (const p of pages) await p.locator('#exSweep').click()
-    for (const p of pages) await expect(p.locator('#exSweep')).toHaveText(before.sweep!)
+    // (one page at a time: on a busy computer a sweep can end before the second page is looked at)
+    for (const p of pages) {
+      await p.locator('#exSweep').click()
+      await expect(p.locator('#exSweep')).toHaveText(/^■ /)
+      await p.waitForTimeout(600)
+      await p.locator('#exSweep').click()
+      await expect(p.locator('#exSweep')).toHaveText(before.sweep!)
+    }
     // Stop leaves the wind where the sweep had got to (a moment that differs between the pages)
     const stopped = await Promise.all(pages.map((p) => p.locator('#ex_ws').inputValue()))
     await pages[0].waitForTimeout(500)
@@ -137,10 +140,12 @@ for (const lang of ['en', 'fr'] as const) {
     // the stage bar's Sweep button (panel closed) works the same
     for (const p of pages) await p.locator('#pToggle').click()
     for (const p of pages) await expect(p.locator('#qSweep')).toBeVisible()
-    for (const p of pages) await p.locator('#qSweep').click()
-    for (const p of pages) await expect(p.locator('#qSweep')).toHaveText(/^■ /, { timeout: 2000 })
-    for (const p of pages) await p.locator('#qSweep').click()
-    for (const p of pages) await expect(p.locator('#qSweep')).toHaveText(before.sweep!)
+    for (const p of pages) {
+      await p.locator('#qSweep').click()
+      await expect(p.locator('#qSweep')).toHaveText(/^■ /, { timeout: 2000 })
+      await p.locator('#qSweep').click()
+      await expect(p.locator('#qSweep')).toHaveText(before.sweep!)
+    }
   })
 
   test(`Experiments and Sources tabs match legacy · ${lang}`, async ({ browser, page }) => {

@@ -58,6 +58,8 @@ for (const lang of ['en', 'fr'] as const)
   })
 
 test('the user gets their own season back, also from the Try it tab', async ({ page }) => {
+  // as above: the 3D view can freeze for a while without a graphics card
+  test.setTimeout(120_000)
   await openApp(page)
   await page.locator('[data-real="lyt2021"]').first().click()
   await page.locator('#next').click()

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: 'If you use or refer to Fire Weather Playground, please cite it as below.'
+message: 'If you use or refer to Fire Weather Explorer, please cite it as below.'
 type: software
-title: 'Fire Weather Playground'
+title: 'Fire Weather Explorer'
 abstract: >-
   An interactive, non-profit learning tool for the Canadian Forest Fire
   Danger Rating System. It shows how daily weather builds the Fire Weather
@@ -12,8 +12,8 @@ authors:
 version: 1.0.0
 date-released: '2026-12-30'
 license: GPL-3.0-or-later
-repository-code: 'https://github.com/infantej2/fire-weather-playground'
-url: 'https://infantej2.github.io/fire-weather-playground/'
+repository-code: 'https://github.com/infantej2/fire-weather-explorer'
+url: 'https://infantej2.github.io/fire-weather-explorer/'
 keywords:
   - wildfire
   - fire weather index
