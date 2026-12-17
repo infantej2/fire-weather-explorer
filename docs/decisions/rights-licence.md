@@ -1,6 +1,6 @@
 # Rights check 1: licence
 
-Date: 2026-12-05 · Issue: #2 · Status: **settled** (one question asked upstream, not blocking)
+Date: 2026-12-05 · Issue: #2 · Status: **settled**
 
 ## Answer
 
@@ -12,17 +12,16 @@ This repo stays **GPL-3.0-or-later**.
 - The other code dependencies are permissive: three.js (MIT), React (MIT), sane-topojson (MIT), and the fonts (SIL Open Font License). None of them limits the choice.
 - The app shows its own source link and licence in About (`src/i18n/sources.*.json`), as GPL section 6 asks for a hosted copy.
 
-## Open question (upstream, not ours to settle)
+## Noted (upstream, not ours to settle)
 
 The R package [cffdrs](https://CRAN.R-project.org/package=cffdrs) is listed on CRAN as **GPL-2**, and cffdrs_ts is its TypeScript version, listed as GPL-3.0-or-later. If cffdrs_ts was ported from the R code, the move from GPL-2 to GPL-3-or-later is the upstream authors' call. Both packages live under the same `cffdrs` GitHub organization, so it is likely intended, but neither CRAN nor the pinned package metadata says so.
 
-- What we do: ask on the cffdrs_ts repo, as a GitHub issue that the maintainer approves before it is posted.
-- Why it doesn't block: this repo uses cffdrs_ts under the licence cffdrs_ts states, and doesn't copy any R code. If upstream ever changed the licence, the fix is to follow it in a new pin (see `cffdrs-ts-pin.md`).
+- What we do: nothing. On 2026-12-11 the maintainer decided not to ask upstream.
+- Why: this repo uses cffdrs_ts under the licence cffdrs_ts states, and doesn't copy any R code. If upstream ever changed the licence, the fix is to follow it in a new pin (see `cffdrs-ts-pin.md`).
 
 ## Record
 
 | Date       | What                                             |
 | ---------- | ------------------------------------------------ |
 | 2026-12-05 | Licences checked; question drafted for cffdrs_ts |
-|            | Issue posted: (link)                             |
-|            | Upstream answer: (summary)                       |
+| 2026-12-11 | Decided not to ask upstream                      |
