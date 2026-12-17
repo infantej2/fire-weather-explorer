@@ -156,6 +156,11 @@ for (const lang of ['en', 'fr'] as const) {
         .locator('[data-pane="about-explore"] .srcsec >> nth=0')
         .locator('a')
         .evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.textContent]))
-    expect(await links(pages[1])).toEqual(await links(pages[0]))
+    // the two papers the text names now link to NRCan's copies (#58); the rest is as in legacy
+    const PAPERS = 'https://ostrnrcan-dostrncan.canada.ca/handle/1845/'
+    const all = await links(pages[1])
+    const papers = all.filter(([href]) => href!.startsWith(PAPERS))
+    expect(papers.map(([href]) => href)).toEqual([PAPERS + '228434', PAPERS + '235421'])
+    expect(all.filter((l) => !papers.includes(l))).toEqual(await links(pages[0]))
   })
 }
