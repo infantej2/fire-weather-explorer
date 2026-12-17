@@ -38,7 +38,7 @@ npm run e2e       # Playwright end-to-end tests (first run: npx playwright insta
 | Never commit secrets, keys, tokens or private addresses      | The whole history is public                            |
 | Credit every new data source or library in `ATTRIBUTION.md`  | The data licences require it                           |
 
-`CLAUDE.md` describes the layout in more detail. `docs/decisions/` holds one short file per decision, and `docs/legacy-inventory.md` maps the original app's code.
+[docs/science.md](docs/science.md) explains the science and where each number is worked out, and [docs/architecture.md](docs/architecture.md) describes the code. `CLAUDE.md` describes the layout in more detail. `docs/decisions/` holds one short file per decision, and `docs/legacy-inventory.md` maps the original app's code.
 
 ## Licence
 
