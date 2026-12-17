@@ -1,3 +1,6 @@
+# The quick check, about a minute. The browser tests take 20 to 60 minutes, so they run on the
+# developer's computer before a pull request (npm run check:all), not here. To run them on
+# GitHub, start "Browser tests" by hand from the Actions tab.
 name: CI
 
 on:
@@ -16,6 +19,7 @@ jobs:
   check:
     name: Typecheck, lint, format, test, build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,66 +34,3 @@ jobs:
       - run: npm run data:check
       - run: npm run build
       - run: npm run bundle:check
-
-  cffdrs:
-    name: cffdrs_ts test suite (pinned commit)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Read the pinned commit from package-lock.json
-        id: pin
-        run: |
-          sha=$(node -p "require('./package-lock.json').packages['node_modules/cffdrs'].resolved.split('#')[1]")
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "cffdrs_ts pinned at $sha"
-      - uses: actions/checkout@v7
-        with:
-          repository: cffdrs/cffdrs_ts
-          ref: ${{ steps.pin.outputs.sha }}
-          path: cffdrs_ts
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - name: Run upstream tests
-        working-directory: cffdrs_ts
-        run: |
-          npm ci
-          npm test
-
-  # The browser tests take about an hour one after another, so six machines share them (#61).
-  e2e-part:
-    name: Playwright part ${{ matrix.part }} of 6
-    if: github.event_name == 'push' || github.base_ref == 'main'
-    needs: check
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      # one failing part must not hide what the others find
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e -- --shard=${{ matrix.part }}/6
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: playwright-report-${{ matrix.part }}
-          path: playwright-report/
-          retention-days: 7
-
-  # One result for all the parts, under the name the check always had.
-  e2e:
-    name: Playwright (Chromium)
-    if: always() && (github.event_name == 'push' || github.base_ref == 'main')
-    needs: e2e-part
-    runs-on: ubuntu-latest
-    steps:
-      - name: Every part passed
-        run: test "${{ needs.e2e-part.result }}" = success

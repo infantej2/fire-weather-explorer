@@ -24,7 +24,7 @@ npm run e2e       # Playwright end-to-end tests (first run: npx playwright insta
 1. Branch from `main`: `feat/<issue>-<slug>`, `fix/<issue>-<slug>` or `chore/<issue>-<slug>`.
 2. Keep the pull request small: one issue, one idea.
 3. Commit messages: a short imperative subject, and a body that says why. Refer to the issue.
-4. Run `npm run check` before you push. Run `npm run e2e` too if the UI changed.
+4. Run `npm run check` before you push. If the app changed, run `npm run check:all`, which adds the browser tests. GitHub runs only the quick check, so these must pass on your computer.
 5. Open the pull request with the template. It must say `Closes #<n>`. The maintainer reviews and merges.
 
 ## House rules
