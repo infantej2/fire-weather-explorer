@@ -1,6 +1,9 @@
 # The quick check, about a minute. The browser tests take 20 to 60 minutes, so they run on the
 # developer's computer before a pull request (npm run check:all), not here. To run them on
 # GitHub, start "Browser tests" by hand from the Actions tab.
+#
+# Publishing is not done here: Cloudflare builds main, runs npm run check, and deploys
+# (docs/decisions/hosting.md).
 name: CI
 
 on:
