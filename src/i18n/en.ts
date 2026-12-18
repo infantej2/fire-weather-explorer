@@ -25,8 +25,8 @@ export const en = {
     weatherFrom: 'Weather from',
     previous: 'Previous day',
     next: 'Next day',
-    play: 'Play days',
-    playLabel: 'Play the season one day after another',
+    play: 'Run days',
+    playLabel: 'Run through the season, one day after another',
     stop: 'Pause',
     /** "day 31 of 183" */
     of: (n: number, total: number) => `day ${n} of ${total}`,

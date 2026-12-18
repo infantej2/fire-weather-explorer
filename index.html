@@ -5,9 +5,39 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fire Weather Playground</title>
+    <meta
+      name="description"
+      content="A free, non-profit learning tool about wildfire danger in Canada: the Fire Weather Index (FWI) and fire behaviour, in English and French. Not an official product."
+    />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app loads, and to readers without JavaScript. React replaces it. -->
+      <main id="intro">
+        <h1>Fire Weather Playground</h1>
+        <p>
+          A free, non-profit learning tool about wildfire danger in Canada. It shows how daily
+          weather builds the Fire Weather Index (FWI), and how fuel, wind and slope change the way a
+          fire behaves.
+        </p>
+        <p>
+          An educational project, not an official product. Do not use it for operational decisions.
+          For current fire information, see the
+          <a href="https://cwfis.cfs.nrcan.gc.ca/"
+            >Canadian Wildland Fire Information System (CWFIS)</a
+          >.
+        </p>
+        <p lang="fr">
+          Un outil d’apprentissage gratuit et sans but lucratif sur le danger d’incendie de forêt au
+          Canada, en français et en anglais. Ce n’est pas un produit officiel.
+        </p>
+        <noscript>
+          <p>
+            This page needs JavaScript. / <span lang="fr">Cette page a besoin de JavaScript.</span>
+          </p>
+        </noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

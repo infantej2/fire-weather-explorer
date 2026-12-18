@@ -36,7 +36,9 @@ for (const which of ['legacy', 'app'] as const) {
     else await openApp(page)
     await openMap(page)
     const play = page.locator('#mapPlay')
-    await expect(play).toHaveText(/Play/)
+    // the app's button says Run (#65); the legacy page goes back to Play once it is pressed
+    const ready = which === 'app' ? /Run/ : /Run|Play/
+    await expect(play).toHaveText(ready)
     expect(await dayOf(page)).toBe(102)
 
     // Play moves through the days. Playback runs at 2 days per second, but like legacy it caps each
@@ -47,7 +49,7 @@ for (const which of ['legacy', 'app'] as const) {
 
     // Pause stops it where it is
     await play.click()
-    await expect(play).toHaveText(/Play/)
+    await expect(play).toHaveText(ready)
     const held = await dayOf(page)
     await page.waitForTimeout(1200)
     expect(await dayOf(page)).toBe(held)
@@ -62,13 +64,13 @@ for (const which of ['legacy', 'app'] as const) {
     await play.click()
     await expect(play).toHaveText(/Pause/)
     await clickMapDay(page, 40)
-    await expect(play).toHaveText(/Play/)
+    await expect(play).toHaveText(ready)
     expect(await dayOf(page)).toBe(40)
 
     // the arrows step one day and stop playback
     await play.click()
     await page.locator('#mapNext').click()
-    await expect(play).toHaveText(/Play/)
+    await expect(play).toHaveText(ready)
     const after = await dayOf(page)
     await page.locator('#mapPrev').click()
     expect(await dayOf(page)).toBe(after - 1)
@@ -95,6 +97,6 @@ for (const which of ['legacy', 'app'] as const) {
     await expect(play).toHaveText(/Pause/)
     await page.locator('[data-mode="season"]').click()
     await page.locator('[data-mode="map"]').click()
-    await expect(play).toHaveText(/Play/)
+    await expect(play).toHaveText(ready)
   })
 }

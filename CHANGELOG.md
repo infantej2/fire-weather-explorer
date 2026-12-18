@@ -4,6 +4,11 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+
+- Plainer wording: "Run" instead of "Play", "prediction" instead of "guess", and one name, Fire Weather Playground, in English and French. A test keeps the avoided words out (#65).
+- `index.html` says what the site is in plain text, before the app loads and without JavaScript (#65).
+
 ### Added
 
 - Engine: the hourly FWI2025 calculations and daily summary, ported from cffdrs-ng and checked against its published results. Not shown in the app yet (#47).

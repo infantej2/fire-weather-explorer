@@ -8,7 +8,7 @@ export const tryFr: TryStrings = {
   found: 'Ce qui se passe',
   yours: 'Votre réponse',
   right: 'C’est bien ce qui se passe.',
-  wrong: 'Pas cette fois.',
+  wrong: 'Le résultat est différent.',
   next: 'Question suivante',
   again: 'Recommencer',
   lesson: 'Nouveau sujet pour vous? Suivez la leçon de 10 minutes',

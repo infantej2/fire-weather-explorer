@@ -22,8 +22,24 @@ async function closeGuide(page: Page) {
 test('app loads with no console errors', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/')
+  // the plain text of index.html has the same heading, so wait for the app to replace it
+  await expect(page.locator('#intro')).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fire Weather Playground')
   expect(errors).toEqual([])
+})
+
+test('without JavaScript the page still says what it is', async ({ browser }, info) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL: info.project.use.baseURL,
+  })
+  const page = await context.newPage()
+  await page.goto('/')
+  await expect(page.locator('#intro')).toContainText('learning tool about wildfire danger')
+  await expect(page.locator('#intro [lang="fr"]').first()).toContainText('outil d’apprentissage')
+  // toContainText skips <noscript>, so look at the line itself
+  await expect(page.locator('#intro noscript p')).toBeVisible()
+  await context.close()
 })
 
 test('the guide opens by itself once per mode', async ({ page }) => {
@@ -45,9 +61,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme })
       await page.goto(`/#lang=${lang}`)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
-      await expect(page.locator('h1')).toHaveText(
-        lang === 'en' ? 'Fire Weather Playground' : 'Terrain de jeu Forêt-Météo',
-      )
+      await expect(page.locator('h1')).toHaveText('Fire Weather Playground')
       // the theme really applies: the page background follows the colour scheme
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
       expect(bg).toBe(scheme === 'light' ? 'rgb(214, 221, 214)' : 'rgb(15, 19, 22)')

@@ -20,7 +20,7 @@
         },
         {
           "lead": "Move through the days",
-          "text": "with Play days or ◀ ▶, or click the timeline under the picture to jump to a day. Each day is rated on its own weather, so the picture shows a fresh \"if a fire started today\" fire every day. It jumps up and down with the weather instead of growing. To watch real fires grow and fade, use Fire map."
+          "text": "with Run days or ◀ ▶, or click the timeline under the picture to jump to a day. Each day is rated on its own weather, so the picture shows a fresh \"if a fire started today\" fire every day. It jumps up and down with the weather instead of growing. To watch real fires grow and fade, use Fire map."
         },
         {
           "lead": "Watch the fire.",
@@ -59,11 +59,11 @@
         },
         {
           "lead": "Weather comes from the selected season day.",
-          "text": "Use ◀ ▶ at the top to choose that day. There is no season play here, because each day would light a brand-new fire. Wind speed, FFMC and BUI are labelled with that day. Move a slider to try your own value; \"Use the selected day's values\" puts them back."
+          "text": "Use ◀ ▶ at the top to choose that day. There is no season time-lapse here, because each day would light a brand-new fire. Wind speed, FFMC and BUI are labelled with that day. Move a slider to try your own value; \"Use the selected day's values\" puts them back."
         },
         {
           "lead": "Set the time since ignition",
-          "text": ", or press Watch it grow to run the clock from the start. This is the only play button in Fire lab: it follows one new fire on one day's weather as it spreads from ignition."
+          "text": ", or press Watch it grow to run the clock from the start. This is the only time-lapse in Fire lab: it follows one new fire on one day's weather as it spreads from ignition."
         },
         {
           "lead": "Drag the 3D view",
@@ -122,7 +122,7 @@
       ],
       "steps": [
         {
-          "lead": "Press Play",
+          "lead": "Press Run",
           "text": "under the map. The colours change with each day's rating, from blue (Low) to red (Extreme). White blocks are where heat was seen for the first time that day; dark blocks are fires still showing heat."
         },
         {
@@ -153,11 +153,11 @@
     "map": {
       "title": "Fire map: the 2026 season across Canada",
       "intro": [
-        "This is the one mode where you watch real fires grow and burn out. It replays what satellites saw in 2026, day by day. It is not a model."
+        "This is the one mode where you watch real fires grow and burn out. It shows what satellites saw in 2026, day by day. It is not a model."
       ],
       "steps": [
         {
-          "lead": "Press Play",
+          "lead": "Press Run",
           "text": "under the map, or drag along the timeline. The bars show how much new ground was seen burning each day."
         },
         {

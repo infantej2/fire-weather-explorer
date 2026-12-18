@@ -27,9 +27,9 @@ export const mapEn = {
   fit: 'Fit Canada',
   previous: 'Previous day',
   next: 'Next day',
-  play: 'Play',
+  play: 'Run',
   pause: 'Pause',
-  speedLabel: 'Playback speed, click to change',
+  speedLabel: 'Time-lapse speed, click to change',
   speed: (n: number) => `${n}${n === 1 ? ' day/s' : ' days/s'}`,
   legend: {
     new: 'newly seen',
@@ -125,7 +125,7 @@ export const mapEn = {
       noFire: 'No new fire area seen yet this season.',
       cols: ['Class', 'Map, avg day', 'New fire area'],
       count:
-        'Both bars count up to the selected day. Press Play under the map to watch them fill in.',
+        'Both bars count up to the selected day. Press Run under the map to watch them fill in.',
       classes: 'Danger classes',
       key: [
         ['Low', 'FWI under 5'],
@@ -146,9 +146,9 @@ export const mapEn = {
     },
   },
   panel: {
-    playback: 'Playback',
+    playback: 'Time-lapse',
     playbackHelp:
-      'Speed is next to Play under the map. Pulses and lightning always run at the same pace, so they stay easy to follow at any speed.',
+      'Speed is next to Run under the map. Pulses and lightning always run at the same pace, so they stay easy to follow at any speed.',
     opt: {
       pulse: 'Pulse when a fire grows',
       bob: 'Burning blocks jostle',
