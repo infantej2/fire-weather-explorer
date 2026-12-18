@@ -19,6 +19,9 @@ The first public release.
 - Links to the source code, the report forms and the research papers, on every Sources tab and in each guide (#58).
 - `index.html` says what the site is in plain text, before the app loads and without JavaScript (#65).
 
+- Published at https://fireweatherexplorer.craegslab.com, built and deployed by Cloudflare after the full check passes (#67).
+- Documentation for scientists and developers: `docs/science.md` explains every number, its source and how it is checked, and where in the code it is worked out; `docs/architecture.md` maps the code (#69).
+
 ### Changed
 
 - **New name:** Fire Weather Explorer, and Explorateur Forêt-Météo in French. It was Fire Weather Playground (#68).
