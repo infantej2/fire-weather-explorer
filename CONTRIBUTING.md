@@ -5,7 +5,7 @@ Thanks for your interest in Fire Weather Playground. It is a small, non-profit l
 ## Before you start
 
 - **Open an issue first.** Use one of the forms (Bug, Feature, or Science or data correction). Every change starts as an issue with a pass/fail check, so we agree on what "done" means before anyone writes code.
-- **Parity first, until v0.2.** The React app must match the original app (`legacy/index.html`) in its numbers and its look. Design changes are separate issues, with a mockup agreed before any code.
+- **Design changes need a mockup first.** They are separate issues, with the mockup agreed before any code. The tests still compare the app with the original version (`legacy/index.html`), so a change that differs on purpose says so in the test.
 - **Science questions are welcome.** If a number looks wrong, say which mode, which inputs and what you expected. The FWI and FBP numbers come from [cffdrs_ts](https://github.com/cffdrs/cffdrs_ts); a problem in an equation belongs there.
 
 ## Setting up
@@ -34,6 +34,7 @@ npm run e2e       # Playwright end-to-end tests (first run: npx playwright insta
 | Never edit `legacy/`                                         | It is the reference for every parity check             |
 | No display text in components; use `src/i18n`, EN and FR     | The app is bilingual and both files keep the same keys |
 | `src/engine/` and `src/data/` stay free of React and the DOM | They are tested on their own against the legacy app    |
+| Keep the wording plain (`docs/decisions/wording.md`)         | Work networks filter pages by their words              |
 | Never commit secrets, keys, tokens or private addresses      | The whole history is public                            |
 | Credit every new data source or library in `ATTRIBUTION.md`  | The data licences require it                           |
 

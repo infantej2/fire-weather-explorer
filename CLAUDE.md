@@ -1,6 +1,6 @@
 # Fire Weather Playground
 
-Interactive, non-profit learning tool for the Canadian Forest Fire Danger Rating System (FWI and FBP), in English and French. It is being migrated from one HTML file (`legacy/index.html`) to React + Vite + TypeScript, one chunk at a time. The roadmap is issue #14.
+Interactive, non-profit learning tool for the Canadian Forest Fire Danger Rating System (FWI and FBP), in English and French. It was moved from one HTML file (`legacy/index.html`) to React + Vite + TypeScript in v0.2. The record of that work is issue #14.
 
 ## Stack
 
@@ -41,12 +41,13 @@ When porting a piece of the legacy app, look it up in `docs/legacy-inventory.md`
 - Every change starts as a GitHub issue with a pass/fail check, lands through a pull request that says `Closes #<n>`, and is merged by the maintainer.
 - Small PRs. Branch names: `chore/<issue>-<slug>`, `feat/<issue>-<slug>`, `fix/<issue>-<slug>`.
 - Commit messages: short imperative subject, body says why. Refer to the issue.
-- Parity first: the React app must match the legacy app's numbers and look until v0.2. Design changes are separate issues, with a mockup before any code.
+- The parity tests still compare the app with the legacy app. A change that differs on purpose says so in the test. Design changes are separate issues, with a mockup before any code.
+- Plain wording: no words that read like entertainment, in the app or the docs. `docs/decisions/wording.md` has the list, and a test checks the app's text.
 
 ## Public from the first commit
 
-The repo will go public, and its whole history with it.
+The repo is public, and so is its whole history.
 
 - Commits and PRs are authored as `infantej2 <91357427+infantej2@users.noreply.github.com>` only. No AI co-author trailers or "generated with" lines.
 - No secrets, keys, tokens, internal hostnames, or material from anyone's job, ever.
-- Licence is GPL-3.0-or-later. Credit every data source and library in the README (and ATTRIBUTION.md from chunk 11).
+- Licence is GPL-3.0-or-later. Credit every data source and library in ATTRIBUTION.md.

@@ -4,14 +4,29 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
-### Changed
+## [1.0.0] - 2026-12-30
 
-- Plainer wording: "Run" instead of "Play", "prediction" instead of "guess", and one name, Fire Weather Playground, in English and French. A test keeps the avoided words out (#65).
-- `index.html` says what the site is in plain text, before the app loads and without JavaScript (#65).
+The first public release.
 
 ### Added
 
-- Engine: the hourly FWI2025 calculations and daily summary, ported from cffdrs-ng and checked against its published results. Not shown in the app yet (#47).
+- Try it: "What would happen?" exercises in Season and Fire lab. You make a prediction, then the engine works out the result and the picture shows it (#44).
+- Old vs new FWI: a second view in Season that runs the older FWI and FWI2025 on the same hourly weather (#48).
+- Engine: the hourly FWI2025 calculations and daily summary, ported from cffdrs-ng and checked against its published results. They feed the old vs new FWI view only, never Fire lab (#47).
+- A 10-minute lesson for people who do not work in fire (#50).
+- A fuller glossary with search, and a source for each new term (#49).
+- A share button that copies a link to the exact setup on screen (#56).
+- Links to the source code, the report forms and the research papers, on every Sources tab and in each guide (#58).
+- `index.html` says what the site is in plain text, before the app loads and without JavaScript (#65).
+
+### Changed
+
+- Plainer wording: "Run" instead of "Play", "prediction" instead of "guess", and one name, Fire Weather Playground, in English and French. A test keeps the avoided words out (#65).
+- GitHub runs only the quick check. The browser tests run on the developer's computer, or by hand from the Actions tab, split over six machines (#61).
+
+### Fixed
+
+- The reset button no longer covers the date in the French header (#53).
 
 ## [0.2.0] - 2026-12-11
 
@@ -41,5 +56,6 @@ The move from one HTML file to React + Vite + TypeScript. Every mode is now port
 
 - The original single-file app, frozen as `legacy/index.html`, and a map of its code in `docs/legacy-inventory.md` (#1).
 
-[Unreleased]: https://github.com/infantej2/fire-weather-playground/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/infantej2/fire-weather-playground/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/infantej2/fire-weather-playground/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/infantej2/fire-weather-playground/releases/tag/v0.2.0
