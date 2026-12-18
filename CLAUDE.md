@@ -1,4 +1,4 @@
-# Fire Weather Playground
+# Fire Weather Explorer
 
 Interactive, non-profit learning tool for the Canadian Forest Fire Danger Rating System (FWI and FBP), in English and French. It was moved from one HTML file (`legacy/index.html`) to React + Vite + TypeScript in v0.2. The record of that work is issue #14.
 

@@ -1,12 +1,12 @@
 {
-  "name": "fire-weather-playground",
+  "name": "fire-weather-explorer",
   "private": true,
   "version": "1.0.0",
   "description": "Interactive, non-profit learning tool for the Canadian Forest Fire Danger Rating System",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/infantej2/fire-weather-playground.git"
+    "url": "https://github.com/infantej2/fire-weather-explorer.git"
   },
   "type": "module",
   "engines": {

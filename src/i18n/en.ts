@@ -2,8 +2,8 @@
 // Text is copied from legacy/index.html so v0.2 reads the same.
 
 export const en = {
-  title: 'Fire Weather Playground',
-  brand: { lead: 'Fire Weather ', accent: 'Playground' },
+  title: 'Fire Weather Explorer',
+  brand: { lead: 'Fire Weather ', accent: 'Explorer' },
   modes: {
     label: 'Simulation',
     season: { long: 'Season', short: 'Season', title: 'Season: many days, time-lapse' },

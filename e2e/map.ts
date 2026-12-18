@@ -15,9 +15,11 @@ export async function openMap(page: Page, mode: 'map' | 'danger' = 'map'): Promi
   // are; that can take several seconds on a busy machine, so allow for it
   await expect(page.locator('#mapN')).not.toHaveText('0', { timeout: 30_000 })
   await expect(page.locator('#dgBar i')).toHaveCount(5, { timeout: 30_000 })
-  // the canvas has its size once the map is awake
+  // the canvas has its size once the map is awake, which also takes longer on a busy machine
   await expect
-    .poll(() => page.locator('#mapFx').evaluate((c) => (c as HTMLCanvasElement).width))
+    .poll(() => page.locator('#mapFx').evaluate((c) => (c as HTMLCanvasElement).width), {
+      timeout: 30_000,
+    })
     .toBeGreaterThan(300)
 }
 

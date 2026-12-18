@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in Fire Weather Playground. It is a small, non-profit learning tool kept by one person, so the process is light, but it has a few firm rules.
+Thanks for your interest in Fire Weather Explorer. It is a small, non-profit learning tool kept by one person, so the process is light, but it has a few firm rules.
 
 ## Before you start
 

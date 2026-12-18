@@ -25,7 +25,7 @@ beforeEach(() => {
 describe('App shell', () => {
   it('renders the title and the five modes', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fire Weather Playground')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fire Weather Explorer')
     const tabs = within(screen.getByRole('tablist', { name: 'Simulation' })).getAllByRole('tab', {
       hidden: true,
     })
@@ -47,7 +47,7 @@ describe('App shell', () => {
     const { container } = render(<App />)
     fireEvent.click(container.querySelector('#langBtn')!)
     expect(useAppStore.getState().lang).toBe('fr')
-    expect(container.querySelector('h1')!.textContent).toBe('Fire Weather Playground')
+    expect(container.querySelector('h1')!.textContent).toBe('Explorateur Forêt-Météo')
     expect(localStorage.getItem('fwp-lang')).toBe('fr')
   })
 

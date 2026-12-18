@@ -1,6 +1,6 @@
 # Attribution
 
-Fire Weather Playground is an unofficial, personal, non-profit project. It is not made, checked or endorsed by Natural Resources Canada, the Canadian Forest Service, Environment and Climate Change Canada, or any fire agency. Agency names below only credit sources.
+Fire Weather Explorer is an unofficial, personal, non-profit project. It is not made, checked or endorsed by Natural Resources Canada, the Canadian Forest Service, Environment and Climate Change Canada, or any fire agency. Agency names below only credit sources.
 
 The app's **About** pane carries the same credits in English and French, and each mode's **Sources and method** pane says what the app does with the data.
 

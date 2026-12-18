@@ -12,7 +12,7 @@ Say what you found, how to reproduce it, and what it could let someone do. This 
 
 ## What is in scope
 
-Fire Weather Playground is a static web page: no server code, no accounts, no stored user data. Things worth reporting:
+Fire Weather Explorer is a static web page: no server code, no accounts, no stored user data. Things worth reporting:
 
 - A way to run script in the page, for example through place names returned by the Open-Meteo search
 - A dependency with a known vulnerability that affects the built app

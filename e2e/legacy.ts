@@ -77,8 +77,8 @@ export async function openLegacy(page: Page, hash = '#lang=en'): Promise<void> {
 const NEW_WORDS: [selector: string, was: string, now: string][] = [
   ['#play', 'Play days', 'Run days'],
   ['#mapPlay', 'Play', 'Run'],
-  ['h1', 'Terrain de jeu', 'Fire Weather'],
-  ['h1', 'Forêt-Météo', 'Playground'],
+  ['h1', 'Terrain de jeu', 'Explorateur'],
+  ['h1', 'Playground', 'Explorer'],
   ['[data-pane]', 'Press Play under the map', 'Press Run under the map'],
   ['[data-pane]', 'Speed is next to Play under', 'Speed is next to Run under'],
   ['[data-pane] h2', 'Playback', 'Time-lapse'],

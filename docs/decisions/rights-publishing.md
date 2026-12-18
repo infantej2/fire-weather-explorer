@@ -4,7 +4,7 @@ Date: 2026-12-05 · Issue: #2 · Status: **settled**
 
 ## Answer
 
-Yes. Fire Weather Playground is published as a **personal, non-profit project**. No wording beyond what the app and README already say is required. One line is added to the README to match the licence wording (below).
+Yes. Fire Weather Explorer is published as a **personal, non-profit project**. No wording beyond what the app and README already say is required. One line is added to the README to match the licence wording (below).
 
 ## Why
 
