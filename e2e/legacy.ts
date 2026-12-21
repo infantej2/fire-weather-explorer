@@ -71,7 +71,7 @@ export async function openLegacy(page: Page, hash = '#lang=en'): Promise<void> {
 }
 
 /**
- * Words the app changed on purpose (#65), as on the legacy page and now. The open legacy page gets
+ * Words the app changed on purpose (#65, #70), as on the legacy page and now. The open legacy page gets
  * the new ones, so the comparisons still measure numbers, layout and drawing. The file is not touched.
  */
 const NEW_WORDS: [selector: string, was: string, now: string][] = [
@@ -83,6 +83,27 @@ const NEW_WORDS: [selector: string, was: string, now: string][] = [
   ['[data-pane]', 'Speed is next to Play under', 'Speed is next to Run under'],
   ['[data-pane] h2', 'Playback', 'Time-lapse'],
   ['[data-pane]', 'This is a replay of detections, not', 'This shows past detections. It is not'],
+  // foliar moisture uses the loaded season's site and day, not a fixed site (#70)
+  [
+    '[data-pane]',
+    'for a boreal site at 55° N, 115° W and 600 m.',
+    "for the loaded season's place and elevation, on the day you pick.",
+  ],
+  [
+    '[data-pane]',
+    'uses a boreal site at 55° N, 115° W, 600 m.',
+    "uses the loaded season's place and the day you pick.",
+  ],
+  [
+    '[data-pane]',
+    'pour un site boréal à 55° N, 115° O et 600 m.',
+    'pour le lieu et l’altitude de la saison chargée, au jour choisi.',
+  ],
+  [
+    '[data-pane]',
+    'pour un site boréal à 55° N, 115° O, 600 m.',
+    'pour le lieu de la saison chargée et le jour choisi.',
+  ],
 ]
 
 async function giveNewWords(page: Page) {
