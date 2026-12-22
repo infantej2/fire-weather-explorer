@@ -377,7 +377,7 @@ export const en = {
       useDay: "↺ Use the selected day's values",
       time: 'Time',
       et: 'Time since ignition',
-      help: 'FBP assumes the same fuel, slope and weather all around one fire lit at one point, and grows it as an ellipse. Real fires meet changing fuels, terrain and weather. Tracking that needs a fire growth model, which this page does not attempt. Foliar moisture uses a boreal site at 55° N, 115° W, 600 m.',
+      help: "FBP assumes the same fuel, slope and weather all around one fire lit at one point, and grows it as an ellipse. Real fires meet changing fuels, terrain and weather. Tracking that needs a fire growth model, which this page does not attempt. Foliar moisture uses the loaded season's place and the day you pick.",
     },
     compare: {
       heading: 'Every fuel on the selected day',

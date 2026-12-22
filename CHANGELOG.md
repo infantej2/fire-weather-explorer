@@ -31,6 +31,7 @@ The first public release.
 ### Fixed
 
 - The reset button no longer covers the date in the French header (#53).
+- Fire lab says that foliar moisture uses the loaded season's place and day, as the calculation does. It named a fixed site before (#70).
 
 ## [0.2.0] - 2026-12-11
 

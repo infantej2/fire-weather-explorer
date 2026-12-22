@@ -414,7 +414,7 @@ export const fr: Strings = {
       useDay: '↺ Reprendre les valeurs du jour choisi',
       time: 'Durée',
       et: 'Temps depuis l’allumage',
-      help: 'La Méthode PCI suppose le même combustible, la même pente et la même météo tout autour d’un feu allumé en un point, et le fait grandir en ellipse. Les vrais feux rencontrent des combustibles, un relief et une météo qui changent. Suivre cela demande un modèle de croissance des feux, ce que cette page ne tente pas de faire. La teneur en eau du feuillage est calculée pour un site boréal à 55° N, 115° O, 600 m.',
+      help: 'La Méthode PCI suppose le même combustible, la même pente et la même météo tout autour d’un feu allumé en un point, et le fait grandir en ellipse. Les vrais feux rencontrent des combustibles, un relief et une météo qui changent. Suivre cela demande un modèle de croissance des feux, ce que cette page ne tente pas de faire. La teneur en eau du feuillage est calculée pour le lieu de la saison chargée et le jour choisi.',
     },
     compare: {
       heading: 'Tous les combustibles le jour choisi',
